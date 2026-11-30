@@ -45,8 +45,9 @@ const COMMAND_NAMES = Object.freeze([
 	'games', 'play', 'ls', 'tree', 'neofetch', 'history', 'date', 'clear', 'rss', 'music',
 ]);
 const MOBILE_COMMANDS = Object.freeze([
-	['help', 'help'], ['about', 'about'], ['skills', 'skills'],
-	['projects', 'projects'], ['articles', 'articles'], ['utils', 'utils'], ['games', 'games'], ['contact', 'contact'],
+	['help', 'help'], ['about', 'about'], ['projects', 'projects'], ['articles', 'articles'],
+	['playbook', 'playbook'], ['experience', 'experience'], ['skills', 'skills'],
+	['utils', 'utils'], ['games', 'games'], ['contact', 'contact'],
 ]);
 
 /** @type {Readonly<Record<GameName, string>>} */
@@ -265,30 +266,44 @@ function dailyMusicHTML() {
 <p class="output-note">${t('Three picks from my listening rotation, changing daily. Links open Spotify search.')}</p>`;
 }
 
+/**
+ * One row of the help listing. A row may expose several commands (`ls / tree`):
+ * each gets its own button, so the label shown is never parsed to find the
+ * command it runs.
+ * @typedef {{ commands: readonly { label: string, command: string }[], description: string }} HelpEntry
+ */
+
+/** @param {string} name @returns {{ label: string, command: string }} */
+const helpCommand = (name) => ({ label: name, command: name });
+
 function helpHTML() {
-	const commands = [
-		['about', t("Short profile and current role")],
-		['skills', t("Technical toolbox by area")],
-		['experience', t("Professional timeline")],
-		['projects', t("Selected open-source work and Homebrew formulae")],
-		['articles', t("Technical articles and notes")],
-		['playbook', t("A practical guide to working with coding agents")],
-		['rss', t("Subscribe to the articles feed")],
-		['music', t("Listen to a track I've picked")],
-		['utils', t("Useful free resources and links")],
-		['contact', t("Ways to get in touch")],
-		['cv', t("Download my resume")],
-		['privacy', t("Read the privacy policy")],
-		['games', t("List embedded retro games")],
-		['play &lt;game&gt;', t("Launch space, tetris, pong, or flappy")],
-		['ls / tree', t("Browse the portfolio filesystem")],
-		['neofetch', t("Compact system profile")],
-		['history / date / clear', t("Terminal utilities")],
+	/** @type {readonly HelpEntry[]} */
+	const entries = [
+		{ commands: [helpCommand('about')], description: t("Short profile and current role") },
+		{ commands: [helpCommand('skills')], description: t("Technical toolbox by area") },
+		{ commands: [helpCommand('experience')], description: t("Professional timeline") },
+		{ commands: [helpCommand('projects')], description: t("Selected open-source work and Homebrew formulae") },
+		{ commands: [helpCommand('articles')], description: t("Technical articles and notes") },
+		{ commands: [helpCommand('playbook')], description: t("A practical guide to working with coding agents") },
+		{ commands: [helpCommand('rss')], description: t("Subscribe to the articles feed") },
+		{ commands: [helpCommand('music')], description: t("Listen to a track I've picked") },
+		{ commands: [helpCommand('utils')], description: t("Useful free resources and links") },
+		{ commands: [helpCommand('contact')], description: t("Ways to get in touch") },
+		{ commands: [helpCommand('cv')], description: t("Download my resume") },
+		{ commands: [helpCommand('privacy')], description: t("Read the privacy policy") },
+		{ commands: [helpCommand('games')], description: t("List embedded retro games") },
+		// `play` needs a game name: the button lists the games, whose entries launch them.
+		{ commands: [{ label: 'play &lt;game&gt;', command: 'games' }], description: t("Launch space, tetris, pong, or flappy") },
+		{ commands: [helpCommand('ls'), helpCommand('tree')], description: t("Browse the portfolio filesystem") },
+		{ commands: [helpCommand('neofetch')], description: t("Compact system profile") },
+		{ commands: [helpCommand('history'), helpCommand('date'), helpCommand('clear')], description: t("Terminal utilities") },
 	];
 
 	return `<div class="output-title">${t("Available commands")}</div>
-<div class="command-list">${commands.map(([command, description]) =>
-		`<div><button class="inline-command command" data-command="${command.split(' ')[0]}">${command}</button><span class="muted">${description}</span></div>`
+<div class="command-list">${entries.map(({ commands, description }) =>
+		`<div><span class="command">${commands.map(({ label, command }) =>
+			`<button class="inline-command command" data-command="${command}">${label}</button>`
+		).join(' / ')}</span><span class="muted">${description}</span></div>`
 	).join('')}</div>
 <div class="output-note">${language === 'it' ? 'Premi' : 'Tip: press'} <span class="key">Tab</span> ${language === 'it' ? 'per completare e' : 'to autocomplete and'} <span class="key">↑</span>/<span class="key">↓</span> ${language === 'it' ? 'per la cronologia.' : 'for history.'}</div>`;
 }
@@ -997,18 +1012,33 @@ function gamesHTML() {
 <div class="output-note">${language === 'it' ? 'I giochi si aprono a schermo intero. Premi' : 'Games open fullscreen. Press'} <span class="key">Esc</span> ${language === 'it' ? 'per tornare.' : 'to return.'}</div>`;
 }
 
+/**
+ * The portfolio "filesystem" shown by both `ls` and `tree`: a single list so
+ * the two views cannot drift apart.
+ * @typedef {{ name: string, command: string, kind: 'file' | 'directory' }} FilesystemEntry
+ * @type {readonly FilesystemEntry[]}
+ */
+const FILESYSTEM_ENTRIES = Object.freeze([
+	{ name: 'about.txt', command: 'about', kind: 'file' },
+	{ name: 'skills/', command: 'skills', kind: 'directory' },
+	{ name: 'experience.log', command: 'experience', kind: 'file' },
+	{ name: 'projects/', command: 'projects', kind: 'directory' },
+	{ name: 'articles/', command: 'articles', kind: 'directory' },
+	{ name: 'agent-playbook.md', command: 'playbook', kind: 'file' },
+	{ name: 'utils/', command: 'utils', kind: 'directory' },
+	{ name: 'contact.vcf', command: 'contact', kind: 'file' },
+	{ name: 'albertobarrago_cv.pdf', command: 'cv', kind: 'file' },
+	{ name: 'games/', command: 'games', kind: 'directory' },
+]);
+
+/** @param {FilesystemEntry} entry @returns {string} */
+const filesystemEntryHTML = ({ name, command, kind }) =>
+	`<button class="inline-command ${kind}" data-command="${command}">${name}</button>`;
+
 function treeHTML() {
+	const last = FILESYSTEM_ENTRIES.length - 1;
 	return `<div class="tree"><span class="blue">~</span>
-├── <button class="inline-command file" data-command="about">about.txt</button>
-├── <button class="inline-command directory" data-command="skills">skills/</button>
-├── <button class="inline-command file" data-command="experience">experience.log</button>
-├── <button class="inline-command directory" data-command="projects">projects/</button>
-├── <button class="inline-command directory" data-command="articles">articles/</button>
-├── <button class="inline-command file" data-command="playbook">agent-playbook.md</button>
-├── <button class="inline-command directory" data-command="utils">utils/</button>
-├── <button class="inline-command file" data-command="contact">contact.vcf</button>
-├── <button class="inline-command file" data-command="cv">albertobarrago_cv.pdf</button>
-└── <button class="inline-command directory" data-command="games">games/</button></div>`;
+${FILESYSTEM_ENTRIES.map((entry, index) => `${index === last ? '└──' : '├──'} ${filesystemEntryHTML(entry)}`).join('\n')}</div>`;
 }
 
 /**
@@ -1104,7 +1134,7 @@ ${fields.map(([label, value]) =>
 }
 
 function lsHTML() {
-	return `<div class="ls-output"><button class="inline-command file" data-command="about">about.txt</button><button class="inline-command directory" data-command="skills">skills/</button><button class="inline-command file" data-command="experience">experience.log</button><button class="inline-command directory" data-command="projects">projects/</button><button class="inline-command directory" data-command="articles">articles/</button><button class="inline-command file" data-command="playbook">agent-playbook.md</button><button class="inline-command directory" data-command="utils">utils/</button><button class="inline-command file" data-command="contact">contact.vcf</button><button class="inline-command directory" data-command="games">games/</button></div>`;
+	return `<div class="ls-output">${FILESYSTEM_ENTRIES.map(filesystemEntryHTML).join('')}</div>`;
 }
 
 /** @param {readonly string[]} art @param {number} intensity @returns {string} */
