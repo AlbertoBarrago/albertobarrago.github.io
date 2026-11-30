@@ -265,30 +265,44 @@ function dailyMusicHTML() {
 <p class="output-note">${t('Three picks from my listening rotation, changing daily. Links open Spotify search.')}</p>`;
 }
 
+/**
+ * One row of the help listing. A row may expose several commands (`ls / tree`):
+ * each gets its own button, so the label shown is never parsed to find the
+ * command it runs.
+ * @typedef {{ commands: readonly { label: string, command: string }[], description: string }} HelpEntry
+ */
+
+/** @param {string} name @returns {{ label: string, command: string }} */
+const helpCommand = (name) => ({ label: name, command: name });
+
 function helpHTML() {
-	const commands = [
-		['about', t("Short profile and current role")],
-		['skills', t("Technical toolbox by area")],
-		['experience', t("Professional timeline")],
-		['projects', t("Selected open-source work and Homebrew formulae")],
-		['articles', t("Technical articles and notes")],
-		['playbook', t("A practical guide to working with coding agents")],
-		['rss', t("Subscribe to the articles feed")],
-		['music', t("Listen to a track I've picked")],
-		['utils', t("Useful free resources and links")],
-		['contact', t("Ways to get in touch")],
-		['cv', t("Download my resume")],
-		['privacy', t("Read the privacy policy")],
-		['games', t("List embedded retro games")],
-		['play &lt;game&gt;', t("Launch space, tetris, pong, or flappy")],
-		['ls / tree', t("Browse the portfolio filesystem")],
-		['neofetch', t("Compact system profile")],
-		['history / date / clear', t("Terminal utilities")],
+	/** @type {readonly HelpEntry[]} */
+	const entries = [
+		{ commands: [helpCommand('about')], description: t("Short profile and current role") },
+		{ commands: [helpCommand('skills')], description: t("Technical toolbox by area") },
+		{ commands: [helpCommand('experience')], description: t("Professional timeline") },
+		{ commands: [helpCommand('projects')], description: t("Selected open-source work and Homebrew formulae") },
+		{ commands: [helpCommand('articles')], description: t("Technical articles and notes") },
+		{ commands: [helpCommand('playbook')], description: t("A practical guide to working with coding agents") },
+		{ commands: [helpCommand('rss')], description: t("Subscribe to the articles feed") },
+		{ commands: [helpCommand('music')], description: t("Listen to a track I've picked") },
+		{ commands: [helpCommand('utils')], description: t("Useful free resources and links") },
+		{ commands: [helpCommand('contact')], description: t("Ways to get in touch") },
+		{ commands: [helpCommand('cv')], description: t("Download my resume") },
+		{ commands: [helpCommand('privacy')], description: t("Read the privacy policy") },
+		{ commands: [helpCommand('games')], description: t("List embedded retro games") },
+		// `play` needs a game name: the button lists the games, whose entries launch them.
+		{ commands: [{ label: 'play &lt;game&gt;', command: 'games' }], description: t("Launch space, tetris, pong, or flappy") },
+		{ commands: [helpCommand('ls'), helpCommand('tree')], description: t("Browse the portfolio filesystem") },
+		{ commands: [helpCommand('neofetch')], description: t("Compact system profile") },
+		{ commands: [helpCommand('history'), helpCommand('date'), helpCommand('clear')], description: t("Terminal utilities") },
 	];
 
 	return `<div class="output-title">${t("Available commands")}</div>
-<div class="command-list">${commands.map(([command, description]) =>
-		`<div><button class="inline-command command" data-command="${command.split(' ')[0]}">${command}</button><span class="muted">${description}</span></div>`
+<div class="command-list">${entries.map(({ commands, description }) =>
+		`<div><span class="command">${commands.map(({ label, command }) =>
+			`<button class="inline-command command" data-command="${command}">${label}</button>`
+		).join(' / ')}</span><span class="muted">${description}</span></div>`
 	).join('')}</div>
 <div class="output-note">${language === 'it' ? 'Premi' : 'Tip: press'} <span class="key">Tab</span> ${language === 'it' ? 'per completare e' : 'to autocomplete and'} <span class="key">↑</span>/<span class="key">↓</span> ${language === 'it' ? 'per la cronologia.' : 'for history.'}</div>`;
 }
