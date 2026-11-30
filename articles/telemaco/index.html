@@ -51,8 +51,8 @@
 		}
 		</script>
 
-  <script type="module" crossorigin src="/assets/index-umU8_ERe.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DGiZZ_Fi.css">
+  <script type="module" crossorigin src="/assets/index-CZprLTYv.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Cjm0N9Ab.css">
 <link rel="alternate" hreflang="en" href="https://albz.it/articles/telemaco/" />
 <link rel="alternate" hreflang="it" href="https://albz.it/it/articles/telemaco/" />
 <link rel="alternate" hreflang="x-default" href="https://albz.it/articles/telemaco/" />
@@ -64,7 +64,7 @@
 <body>
 	<div id="app"><noscript><article><h1>Telemaco: a headless browser engine in Rust, without the Chromium</h1><p>2026-09-04 · human-written, AI-reviewed</p><p><strong>Telemaco</strong> is a headless browser engine I&#39;ve been building in Rust. It runs real JavaScript through V8, keeps a real DOM tree, owns its own layout and paint pipeline, and speaks the Chrome DevTools Protocol, so Puppeteer and Playwright connect to it out of the box. No Chromium, no WebView, no 300 MB download. A 70 MB binary that starts instantly and loads a page in ~85 ms.</p>
 <p>This is the story of how it came to be, why it exists, and the choices that shaped it.</p>
-<h2>The problem: Chromium as a tax</h2>
+<h2 id="the-problem-chromium-as-a-tax">The problem: Chromium as a tax</h2>
 <p>For years, &quot;headless browser&quot; has meant one thing: headless Chrome. It works, but it carries a cost you only notice when you scale it.</p>
 <ul>
 <li><strong>The download.</strong> Every CI runner, every fresh container, every teammate&#39;s laptop pulls a ~300 MB Chromium. Playwright and Puppeteer make this painless, which is exactly why nobody questions it.</li>
@@ -73,11 +73,11 @@
 <li><strong>The fingerprint.</strong> Headless Chrome is trivially detectable. If you&#39;re scraping anything that cares, you&#39;re already fighting an anti-bot arms race.</li>
 </ul>
 <p>None of this is inherent to the job. A browser engine is a parser, a DOM, a layout engine, a paint pipeline, and a JS runtime. Chromium is one very heavy way to assemble those pieces. I wanted a lighter one.</p>
-<h2>The need that started it</h2>
+<h2 id="the-need-that-started-it">The need that started it</h2>
 <p>Two concrete needs drove the project.</p>
 <p>First, <strong>efficient web search and extraction</strong>. I work with colleagues who spend their days pulling structured data out of the web, like Salesforce records, MDN docs, product pages. The tooling for that is either a raw HTTP client (which can&#39;t run JavaScript) or a full browser (which is overkill). There was no middle ground: something that runs real JS and a real DOM, but is small enough to treat as a utility, not an infrastructure project.</p>
 <p>Second, <strong>end-to-end tests without Chromium</strong>. If you&#39;ve ever run a Playwright suite in CI, you know the drill: download the browser, hope the sandbox flags are right, watch the memory climb. I wanted the same CDP automation surface, the same <code>page.goto</code>, the same <code>page.evaluate</code>, but backed by something that doesn&#39;t need a browser install at all. A single binary that <em>is</em> the browser.</p>
-<h2>Standing on the shoulders of many projects</h2>
+<h2 id="standing-on-the-shoulders-of-many-projects">Standing on the shoulders of many projects</h2>
 <p>I didn&#39;t want to reinvent a browser from scratch, and I didn&#39;t have to. The Rust ecosystem has quietly assembled most of the pieces, and Telemaco is deliberately built on top of them.</p>
 <ul>
 <li><strong>Servo&#39;s components</strong>: <code>html5ever</code> for HTML parsing, <code>selectors</code> for CSS matching, <code>cssparser</code>, <code>servo_arc</code>. The DOM and CSS machinery that Mozilla&#39;s research browser spent years hardening.</li>
@@ -87,7 +87,7 @@
 <li><strong><code>chromiumoxide</code></strong> and the Chrome DevTools Protocol for the automation surface.</li>
 </ul>
 <p>The project started as a fork of <strong>Obscura</strong> (Apache-2.0), a headless browser engine by h4ckf0r0day. That&#39;s the honest origin: I didn&#39;t start from a blank page, I started from a solid foundation and took it in a different direction. The crate names changed, the CLI surface changed, the project identity changed, and the codebase was adapted and extended for a practical, scraping- and agent-oriented focus. The attribution is in the repo&#39;s <code>NOTICE</code> file; this is a derivative work, and it says so.</p>
-<h2>The architecture</h2>
+<h2 id="the-architecture">The architecture</h2>
 <p>Telemaco is a workspace of nine crates, one layer per crate, with cross-crate calls going through the layer above rather than sideways:</p>
 <table>
 <thead>
@@ -139,7 +139,7 @@
 <li><strong>One bad page must never hang a worker.</strong> There&#39;s a V8 termination watchdog per page and a process-level hard deadline. A page that spins in an infinite loop gets killed, not the worker.</li>
 <li><strong>SSRF by default.</strong> Loopback, RFC1918, and link-local fetches are blocked unless you explicitly pass <code>--allow-private-network</code>. A scraping tool that can reach your internal network is a liability; this closes it by default.</li>
 </ul>
-<h2>What it looks like</h2>
+<h2 id="what-it-looks-like">What it looks like</h2>
 <p>Fetch a page and run real JavaScript:</p>
 <pre><code class="language-bash">$ telemaco fetch https://news.ycombinator.com --eval &quot;document.title&quot;
 Hacker News
@@ -168,7 +168,7 @@ const stories = await page.evaluate(() =&gt;
   }
 }
 </code></pre>
-<h2>The numbers</h2>
+<h2 id="the-numbers">The numbers</h2>
 <table>
 <thead>
 <tr>
@@ -209,9 +209,9 @@ const stories = await page.evaluate(() =&gt;
 </tr>
 </tbody></table>
 <p>Roughly 12x faster page loads and 6x less memory on framework pages, with the same CDP automation surface.</p>
-<h2>Why &quot;Telemaco&quot;</h2>
+<h2 id="why-telemaco">Why &quot;Telemaco&quot;</h2>
 <p>The name is the son of Odysseus, the one who sets out to find news of his father. A searcher, by definition. It felt right for a tool whose whole job is to go out and bring back what&#39;s on the web.</p>
-<h2>Not a product, a direction</h2>
+<h2 id="not-a-product-a-direction">Not a product, a direction</h2>
 <p>Telemaco isn&#39;t trying to sell anything. It&#39;s a different vision of what a browser engine can be: small enough to be a utility, fast enough to be a tool, and honest about where it comes from. It&#39;s built on the work of a lot of respected projects and people, like Servo, taffy, tiny-skia, deno_core, Obscura, and it&#39;s open source under Apache-2.0, so anyone can take it and point it at their own problem.</p>
 <p>If you&#39;ve ever wished your scraping or your e2e tests didn&#39;t require a browser install, that&#39;s the itch it scratches. Clone it, build it, drive it.</p>
 <ul>

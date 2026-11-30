@@ -51,8 +51,8 @@
 		}
 		</script>
 
-  <script type="module" crossorigin src="/assets/index-umU8_ERe.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DGiZZ_Fi.css">
+  <script type="module" crossorigin src="/assets/index-CZprLTYv.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Cjm0N9Ab.css">
 <link rel="alternate" hreflang="en" href="https://albz.it/articles/otelma/" />
 <link rel="alternate" hreflang="it" href="https://albz.it/it/articles/otelma/" />
 <link rel="alternate" hreflang="x-default" href="https://albz.it/articles/otelma/" />
@@ -65,7 +65,7 @@
 	<div id="app"><noscript><article><h1>Otelma: building a local LLM runtime from scratch</h1><p>2026-08-31 · human-written, AI-reviewed</p><p><strong>Otelma</strong> is a local LLM inference runtime I&#39;m building in Go.</p>
 <p>The idea is deliberately smaller than Ollama: understand what actually sits between a GGUF file and a local application using an LLM, while treating unified memory as a real, finite resource rather than something the OS will eventually deal with.</p>
 <p>It currently runs on Apple Silicon, uses <code>llama.cpp</code> as its first inference backend, and exposes both its own local API and a minimal OpenAI-compatible interface.</p>
-<h2>The Architecture</h2>
+<h2 id="the-architecture">The Architecture</h2>
 <p>Otelma is split into four main layers:</p>
 <ul>
 <li><strong>CLI</strong>: <code>pull</code>, <code>list</code>, <code>ps</code>, <code>run</code>, <code>chat</code>, <code>serve</code>, <code>config</code>, <code>version</code></li>
@@ -78,7 +78,7 @@
 <p><code>otelma run qwen2.5-0.5b &quot;What is the capital of Italy?&quot;</code></p>
 <p>doesn&#39;t bypass the runtime and invoke <code>llama.cpp</code> directly. The CLI talks to the same API an external application would use.</p>
 <p>If the server isn&#39;t running yet, Otelma starts it automatically in the background.</p>
-<h2>Model Lifecycle as a State Machine</h2>
+<h2 id="model-lifecycle-as-a-state-machine">Model Lifecycle as a State Machine</h2>
 <p>One thing I didn&#39;t want was model management hidden behind a collection of booleans and process checks.</p>
 <p>Each model instead moves through an explicit state machine:</p>
 <p><code>NOT_PRESENT → DOWNLOADED → LOADING → READY → BUSY → UNLOADING</code></p>
@@ -92,7 +92,7 @@
 <li>can it be unloaded safely?</li>
 </ul>
 <p>The registry is persisted to disk, so downloaded models survive runtime restarts without having to rediscover everything from scratch.</p>
-<h2>Unified Memory Is Part of the Architecture</h2>
+<h2 id="unified-memory-is-part-of-the-architecture">Unified Memory Is Part of the Architecture</h2>
 <p>Apple Silicon makes local inference convenient because CPU and GPU share unified memory.</p>
 <p>It also means pretending memory is unlimited is a bad abstraction.</p>
 <p>On a machine with 24GB of unified memory, loading multiple large models at once can very quickly become the operating system&#39;s problem.</p>
@@ -102,14 +102,14 @@
 <p><code>canLoad(model) → yes/no</code></p>
 <p>rather than an eventual OOM.</p>
 <p>That constraint influenced the architecture much more than I initially expected.</p>
-<h2>llama.cpp Is a Backend, Not the Runtime</h2>
+<h2 id="llamacpp-is-a-backend-not-the-runtime">llama.cpp Is a Backend, Not the Runtime</h2>
 <p>Otelma doesn&#39;t implement tensor operations or transformer inference itself.</p>
 <p>For real inference, the current backend launches <code>llama-server</code> from <code>llama.cpp</code>.</p>
 <p>But the rest of Otelma doesn&#39;t know that.</p>
 <p>The runtime talks through a backend interface responsible for loading, unloading, and generating with a model. <code>llama.cpp</code> is simply the first implementation.</p>
 <p>This separation should make it possible to add an MLX backend later without changing model management, scheduling, storage, or the public API.</p>
 <p>That distinction was one of the main reasons for building the project: an inference engine and an inference runtime solve different problems.</p>
-<h2>OpenAI-Compatible by Default</h2>
+<h2 id="openai-compatible-by-default">OpenAI-Compatible by Default</h2>
 <p>Otelma also exposes a minimal subset of the OpenAI API:</p>
 <p><code>POST /v1/chat/completions</code></p>
 <p>and:</p>
@@ -117,7 +117,7 @@
 <p>The goal isn&#39;t to reproduce the entire OpenAI API.</p>
 <p>It&#39;s to make the runtime immediately usable by software that already supports a custom OpenAI endpoint.</p>
 <p>The application shouldn&#39;t need to know whether the model behind that endpoint is running in the cloud, through <code>llama.cpp</code>, or eventually through MLX.</p>
-<h2>Pull, Run, Chat</h2>
+<h2 id="pull-run-chat">Pull, Run, Chat</h2>
 <p>The current workflow is intentionally small:</p>
 <p><code>otelma list</code></p>
 <p><code>otelma pull qwen2.5-0.5b</code></p>
@@ -128,12 +128,12 @@
 <p>At this point the complete pipeline works end-to-end:</p>
 <p><code>pull → load → inference → unload</code></p>
 <p>with persistent model metadata, multi-turn context, background server startup, and real inference.</p>
-<h2>Why Build This?</h2>
+<h2 id="why-build-this">Why Build This?</h2>
 <p>There are already excellent tools for running LLMs locally.</p>
 <p>That&#39;s precisely why Otelma is intentionally small.</p>
 <p>I didn&#39;t want another UI around an existing runtime. I wanted to understand the runtime itself: model lifecycle, process management, memory reservations, scheduling, storage, API compatibility, and where the actual inference engine should begin and end.</p>
 <p>Building the smaller version makes those boundaries visible.</p>
-<h2>What&#39;s Next</h2>
+<h2 id="whats-next">What&#39;s Next</h2>
 <p>The current scheduler deliberately serializes requests and is still based on a single mutex.</p>
 <p>That&#39;s enough to make the lifecycle deterministic, but it&#39;s also the obvious next architectural constraint to remove.</p>
 <p>After that: better scheduling, model removal, streaming responses, and an MLX backend.</p>

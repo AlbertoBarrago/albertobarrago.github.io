@@ -51,8 +51,8 @@
 		}
 		</script>
 
-  <script type="module" crossorigin src="/assets/index-umU8_ERe.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DGiZZ_Fi.css">
+  <script type="module" crossorigin src="/assets/index-CZprLTYv.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Cjm0N9Ab.css">
 <link rel="alternate" hreflang="en" href="https://albz.it/articles/iron-doctrine/" />
 <link rel="alternate" hreflang="it" href="https://albz.it/it/articles/iron-doctrine/" />
 <link rel="alternate" hreflang="x-default" href="https://albz.it/articles/iron-doctrine/" />
@@ -63,7 +63,7 @@
 
 <body>
 	<div id="app"><noscript><article><h1>Iron Doctrine: multiplayer online deterministico con un motore ECS condiviso</h1><p>2026-08-31 · traduzione AI da un testo scritto dall’autore</p><p><strong>Iron Doctrine</strong> è un gioco di strategia in tempo reale che sto costruendo in un monorepo pnpm, con un motore ECS deterministico al centro e, da questa settimana, una modalità online 1v1 funzionante.</p>
-<h2>L’architettura</h2>
+<h2 id="larchitettura">L’architettura</h2>
 <p>Il repository è diviso in <code>packages/</code> e <code>apps/</code>:</p>
 <ul>
 <li><strong>packages/shared</strong>: il protocollo di rete (<code>ClientMessage</code>/<code>ServerMessage</code>), tipi e costanti condivisi (<code>SIM_HZ</code>, <code>DEFAULT_INPUT_DELAY</code>) e il <code>LockstepCoordinator</code></li>
@@ -71,9 +71,9 @@
 <li><strong>apps/client</strong>: React + Pixi.js, interamente nel browser</li>
 <li><strong>apps/server</strong>: un host WebSocket Node/<code>ws</code> che inoltra i comandi senza simulare nulla</li>
 </ul>
-<h2>Il gioco locale: il game loop</h2>
+<h2 id="il-gioco-locale-il-game-loop">Il gioco locale: il game loop</h2>
 <p><code>GameRenderer</code> (una grande classe che gestisce rendering, input e audio) gestisce un <code>SimBridge</code>, che a sua volta gestisce il Web Worker in cui gira la <code>Simulation</code>. Il worker avanza con un clock autonomo (<code>setTimeout</code>), applica i comandi appena arrivano e produce uno snapshot per tick, che il thread principale interpola e disegna.</p>
-<h2>Il passaggio online</h2>
+<h2 id="il-passaggio-online">Il passaggio online</h2>
 <p>L’aggiunta di questa settimana: partite 1v1 in rete basate sul modello deterministico lockstep.</p>
 <ol>
 <li><strong>apps/server</strong> esegue un singolo <code>MatchRelay</code> in memoria per processo. Non simula nulla: assegna ciascun comando in arrivo a un tick futuro e ritrasmette lo stesso insieme di comandi confermati a entrambi i client ogni <code>SIM_DT_MS</code>. La simulazione è deterministica perché entrambi i client eseguono lo stesso motore sullo stesso flusso di comandi.</li>
@@ -81,9 +81,9 @@
 <li><strong>Il problema “sei sempre il giocatore 0”</strong>: buona parte dell’interfaccia e dell’HUD assumeva che l’utente locale fosse il giocatore 0. L’ho risolto con <code>playerPerspective.ts</code>, un modulo puro che scambia le etichette <code>owner</code>/<code>player</code>/<code>winner</code> (0↔1) solo al confine con la rete, così ogni client continua a considerarsi internamente il giocatore 0.</li>
 <li><code>GameRenderer</code> ora riceve il bridge nel costruttore (locale o di rete) invece di istanziarlo sempre da sé. Quel singolo punto di iniezione ha reso possibile il resto della modalità online senza riscrivere le circa 1700 righe della classe.</li>
 </ol>
-<h2>Perché questa scelta</h2>
+<h2 id="perche-questa-scelta">Perché questa scelta</h2>
 <p>Mantenere la simulazione deterministica e indipendente dalla rete in <code>packages/engine</code> significa usare lo stesso codice per schermaglie, campagna e gioco online. Il server non deve mai conoscere lo stato del gioco: fornisce soltanto il riferimento temporale comune con cui ordinare i comandi. Il compromesso è che entrambi i client devono produrre risultati identici bit per bit a partire dagli stessi input. Per questo l’intero modello di rete si basa sulla riproduzione dei comandi, non sulla sincronizzazione dello stato.</p>
-<h2>I prossimi passi</h2>
+<h2 id="i-prossimi-passi">I prossimi passi</h2>
 <p>L’1v1 funziona; ora tocca gestire le riconnessioni e verificare che il modello lockstep regga con il jitter di una rete reale, non solo su localhost.</p>
 </article></noscript></div>
 

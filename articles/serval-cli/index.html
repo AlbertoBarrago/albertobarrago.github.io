@@ -51,8 +51,8 @@
 		}
 		</script>
 
-  <script type="module" crossorigin src="/assets/index-umU8_ERe.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DGiZZ_Fi.css">
+  <script type="module" crossorigin src="/assets/index-CZprLTYv.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Cjm0N9Ab.css">
 <link rel="alternate" hreflang="en" href="https://albz.it/articles/serval-cli/" />
 <link rel="alternate" hreflang="it" href="https://albz.it/it/articles/serval-cli/" />
 <link rel="alternate" hreflang="x-default" href="https://albz.it/articles/serval-cli/" />
@@ -75,7 +75,7 @@
 <p>So I started building Serval.</p>
 <p>Serval is a local-first CLI that tries to answer one simple question:</p>
 <p><em>If I change this file, what am I likely to affect?</em></p>
-<h2>The problem</h2>
+<h2 id="the-problem">The problem</h2>
 <p>When I want to understand the impact of a change, I usually end up doing some combination of:</p>
 <pre><code>rg &quot;someModule&quot;
 git log
@@ -120,7 +120,7 @@ Risk
 <p>&quot;AI thinks this change might be dangerous.&quot;</p>
 </blockquote>
 <p>Evidence.</p>
-<h2>Four signals instead of one</h2>
+<h2 id="four-signals-instead-of-one">Four signals instead of one</h2>
 <p>Looking only at imports isn&#39;t enough.</p>
 <p>A dependency graph can tell me:</p>
 <pre><code>A -&gt; B -&gt; C
@@ -128,7 +128,7 @@ Risk
 <p>If I change C, I know that B and potentially A are affected.</p>
 <p>Useful.</p>
 <p>But repositories contain more information than their dependency graph.</p>
-<h3>1. Dependency graph</h3>
+<h3 id="1-dependency-graph">1. Dependency graph</h3>
 <p>Serval scans the repository and builds a graph from language-native dependencies.</p>
 <p>It currently understands repositories containing:</p>
 <ul>
@@ -141,7 +141,7 @@ Risk
 <p>For a target file, Serval walks the graph in the opposite direction and calculates its dependents.</p>
 <p>That gives us the structural blast radius.</p>
 <p>But structure is only the first signal.</p>
-<h3>2. Git history</h3>
+<h3 id="2-git-history">2. Git history</h3>
 <p>Git contains something surprisingly close to the memory of a codebase.</p>
 <p>If two files repeatedly change together, that&#39;s information.</p>
 <p>If a module has been modified constantly during the last few months, that&#39;s information too.</p>
@@ -154,7 +154,7 @@ Risk
 <p>One hasn&#39;t changed in two years.</p>
 <p>The other changed nine times during the last 90 days and frequently changes together with 15 other modules.</p>
 <p>Those files probably shouldn&#39;t receive the same risk score.</p>
-<h3>3. CI configuration</h3>
+<h3 id="3-ci-configuration">3. CI configuration</h3>
 <p>Then there is another graph hiding inside most repositories: CI/CD.</p>
 <p>A change can trigger integration tests, builds, deployments or validation pipelines depending on path filters.</p>
 <p>Serval currently understands configuration from:</p>
@@ -165,14 +165,14 @@ Risk
 <li>Jenkins</li>
 </ul>
 <p>This gives another useful piece of evidence: which automation does this change actually touch?</p>
-<h3>4. Critical paths</h3>
+<h3 id="4-critical-paths">4. Critical paths</h3>
 <p>Some parts of a system simply deserve more attention.</p>
 <p>Authentication is not the same as changing a README.</p>
 <p>Payment logic is not the same as changing a CSS utility.</p>
 <p>Serval therefore allows repository-specific critical-path rules through <code>.serval.yml</code>.</p>
 <p>Again, this isn&#39;t trying to prove that something will break.</p>
 <p>It is accumulating evidence that says: you should probably look at this change more carefully.</p>
-<h2>Why the score is deterministic</h2>
+<h2 id="why-the-score-is-deterministic">Why the score is deterministic</h2>
 <p>This became one of the most important design decisions in the project.</p>
 <p>It would have been extremely easy to send the repository context to an LLM and ask:</p>
 <blockquote>
@@ -197,7 +197,7 @@ Risk
 <p>You can change the configuration.</p>
 <p>But you can understand where it came from.</p>
 <p>For engineering tooling, I think that property matters.</p>
-<h2>So... no AI?</h2>
+<h2 id="so-no-ai">So... no AI?</h2>
 <p>Not exactly.</p>
 <p>Serval does support AI explanations.</p>
 <p>For example:</p>
@@ -220,7 +220,7 @@ result
 optional AI explanation
 </code></pre>
 <p>The model explains evidence. It doesn&#39;t invent the evidence.</p>
-<h2>Local-first was intentional</h2>
+<h2 id="local-first-was-intentional">Local-first was intentional</h2>
 <p>Serval doesn&#39;t require:</p>
 <ul>
 <li>an account</li>
@@ -237,7 +237,7 @@ optional AI explanation
 <li>repository configuration</li>
 </ul>
 <p>Why send all of that somewhere else if we can calculate the answer locally?</p>
-<h2>It can also become a CI gate</h2>
+<h2 id="it-can-also-become-a-ci-gate">It can also become a CI gate</h2>
 <p>The same analysis can run against your current diff:</p>
 <pre><code>serval diff
 </code></pre>
@@ -250,7 +250,7 @@ optional AI explanation
 <p>If one of the changed files reaches HIGH risk, Serval exits with a non-zero status.</p>
 <p>That means the tool can move from &quot;interesting information for the developer&quot; to &quot;a deterministic signal inside the delivery pipeline.&quot;</p>
 <p>I&#39;m particularly interested in exploring this direction. Not as another quality gate that randomly blocks developers, but as a way to make the expected impact of a change visible before merge.</p>
-<h2>Installing it</h2>
+<h2 id="installing-it">Installing it</h2>
 <p>Serval is written in Go and distributed through Homebrew.</p>
 <pre><code>brew install AlbertoBarrago/tap/serval
 </code></pre>
@@ -269,7 +269,7 @@ serval doctor
 <pre><code>man serval
 </code></pre>
 <p>exists too.</p>
-<h2>What I&#39;m trying to explore</h2>
+<h2 id="what-im-trying-to-explore">What I&#39;m trying to explore</h2>
 <p>Serval is still young.</p>
 <p>I&#39;m less interested in pretending that a 0-100 score can magically predict whether software will break and more interested in a different question:</p>
 <p><em>How much useful information about change risk is already sitting inside our repositories?</em></p>

@@ -51,8 +51,8 @@
 		}
 		</script>
 
-  <script type="module" crossorigin src="/assets/index-umU8_ERe.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DGiZZ_Fi.css">
+  <script type="module" crossorigin src="/assets/index-CZprLTYv.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Cjm0N9Ab.css">
 <link rel="alternate" hreflang="en" href="https://albz.it/articles/wir-what-is-running/" />
 <link rel="alternate" hreflang="it" href="https://albz.it/it/articles/wir-what-is-running/" />
 <link rel="alternate" hreflang="x-default" href="https://albz.it/articles/wir-what-is-running/" />
@@ -63,9 +63,9 @@
 
 <body>
 	<div id="app"><noscript><article><h1>wir: What Is Running, a Port and Process Inspector Written in C</h1><p>2025-12-30 · human-written, AI-reviewed</p><p>I recently released <strong>wir</strong> (What Is Running), a command-line tool written in C to inspect what&#39;s running on specific ports and get detailed process information. A project born from a practical need that turned into an opportunity to explore system programming in C.</p>
-<h2>The Problem</h2>
+<h2 id="the-problem">The Problem</h2>
 <p>How many times have you had a port occupied without knowing which process is using it? Or needed to trace a process hierarchy to understand who spawned what? We usually resort to combinations of <code>lsof</code>, <code>netstat</code>, and <code>ps</code>, but why not have everything in a single command?</p>
-<h2>The Solution</h2>
+<h2 id="the-solution">The Solution</h2>
 <p><code>wir</code> is a cross-platform tool (macOS and Linux) that allows you to:</p>
 <ul>
 <li>Discover which process is using a specific port</li>
@@ -76,7 +76,7 @@
 <li>Output in normal, short, JSON, or tree format</li>
 <li>Receive security warnings for potentially risky configurations</li>
 </ul>
-<h2>Practical Examples</h2>
+<h2 id="practical-examples">Practical Examples</h2>
 <pre><code class="language-bash"># Who&#39;s using port 8080?
 wir --port 8080
 
@@ -95,7 +95,7 @@ wir --all --short
 # Security warnings only
 wir --port 8080 --warnings
 </code></pre>
-<h2>The Architecture</h2>
+<h2 id="the-architecture">The Architecture</h2>
 <p>The project is structured in a modular way:</p>
 <ul>
 <li><strong>Platform abstraction layer</strong>: handles differences between Linux (<code>/proc</code> parsing) and macOS (<code>libproc</code> and <code>sysctl</code>)</li>
@@ -103,7 +103,7 @@ wir --port 8080 --warnings
 <li><strong>Consistent error handling</strong>: every allocation is checked, every resource is freed</li>
 <li><strong>Strict memory management</strong>: no leaks, no undefined behavior</li>
 </ul>
-<h2>What I Learned</h2>
+<h2 id="what-i-learned">What I Learned</h2>
 <p>Writing <code>wir</code> was an excellent opportunity to practice fundamental concepts:</p>
 <ol>
 <li><strong>System programming</strong>: interfacing with <code>/proc</code>, system calls, process management</li>
@@ -112,9 +112,9 @@ wir --port 8080 --warnings
 <li><strong>Build systems</strong>: Makefile with automatic platform detection</li>
 <li><strong>API design</strong>: clean and composable interface</li>
 </ol>
-<h2>I Don&#39;t Memorize Commands</h2>
+<h2 id="i-dont-memorize-commands">I Don&#39;t Memorize Commands</h2>
 <p>As my approach goes: I&#39;m not interested in memorizing the exact <code>lsof</code> or <code>netstat</code> commands. I prefer understanding the underlying architecture and building tools that solve the problem more elegantly. <code>wir</code> isn&#39;t just a wrapper, it&#39;s an abstraction that hides the complexity of OS differences.</p>
-<h2>The Future</h2>
+<h2 id="the-future">The Future</h2>
 <p>The project is open to extensions:</p>
 <ul>
 <li>UDP port support</li>
@@ -123,7 +123,7 @@ wir --port 8080 --warnings
 <li>Performance optimizations</li>
 <li>Additional output formats</li>
 </ul>
-<h2>Try It Out</h2>
+<h2 id="try-it-out">Try It Out</h2>
 <p><a href="https://github.com/AlbertoBarrago/wir">wir</a></p>
 <p>It&#39;s a learning project, so feel free to experiment and extend it. Building system tools in C is a great way to understand what&#39;s really happening under the hood.</p>
 <pre><code class="language-bash"># Build and install

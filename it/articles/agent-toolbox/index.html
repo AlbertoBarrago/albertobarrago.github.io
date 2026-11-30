@@ -51,8 +51,8 @@
 		}
 		</script>
 
-  <script type="module" crossorigin src="/assets/index-umU8_ERe.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DGiZZ_Fi.css">
+  <script type="module" crossorigin src="/assets/index-CZprLTYv.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Cjm0N9Ab.css">
 <link rel="alternate" hreflang="en" href="https://albz.it/articles/agent-toolbox/" />
 <link rel="alternate" hreflang="it" href="https://albz.it/it/articles/agent-toolbox/" />
 <link rel="alternate" hreflang="x-default" href="https://albz.it/articles/agent-toolbox/" />
@@ -67,22 +67,22 @@
 <p>Queste esigenze mi hanno portato a costruire tre progetti: <strong>Themis, Serval e Telemaco</strong>.</p>
 <p>Li ho sviluppati separatamente, ma credo che abbiano senso insieme. Ognuno affronta una parte del lavoro che chiedo a un agente di fare.</p>
 <p>L’idea è semplice: installare gli strumenti, renderli disponibili a Claude Code e dirgli quando usare ciascuno.</p>
-<h2>Themis: definire cosa significa “finito”</h2>
+<h2 id="themis-definire-cosa-significa-finito">Themis: definire cosa significa “finito”</h2>
 <p>Una richiesta in linguaggio naturale lascia spazio all’interpretazione. Anche un codice che funziona può risolvere un problema diverso da quello che avevo in mente.</p>
 <p>Themis parte da una specifica con decisioni e criteri di accettazione. Organizza il lavoro degli agenti intorno a un ciclo di verifica. Approvo il piano e i test di accettazione; a quel punto i test vengono bloccati e un verificatore controlla il risultato.</p>
 <p>Al momento, l’adapter disponibile è quello per Claude Code. Themis ne gestisce le invocazioni ed esegue direttamente la verifica. Il progetto è ancora nelle prime fasi di sviluppo e, per ora, si installa dai sorgenti.</p>
 <p>Codice: <a href="https://github.com/AlbertoBarrago/themis">github.com/AlbertoBarrago/themis</a>.</p>
-<h2>Serval: capire l’impatto di una modifica</h2>
+<h2 id="serval-capire-limpatto-di-una-modifica">Serval: capire l’impatto di una modifica</h2>
 <p>Prima di toccare un file, la domanda è: cosa dipende da questo codice?</p>
 <p>Serval analizza un repository in locale, combinando dipendenze, cronologia Git, configurazione CI e regole per le aree critiche. Produce una stima del rischio insieme ai segnali su cui si basa.</p>
 <p>Posso chiedere a Claude di usare quell’analisi per individuare i moduli da leggere e le verifiche da eseguire. Il punteggio è un indicatore: non garantisce che una modifica sia sicura e non predice un guasto con certezza. Aiuta a decidere dove prestare attenzione.</p>
 <p>Codice: <a href="https://github.com/AlbertoBarrago/serval">github.com/AlbertoBarrago/serval</a>.</p>
-<h2>Telemaco: consultare il web mentre si lavora</h2>
+<h2 id="telemaco-consultare-il-web-mentre-si-lavora">Telemaco: consultare il web mentre si lavora</h2>
 <p>Quando una modifica dipende dal comportamento di una libreria o da un’API esterna, voglio che l’agente consulti le fonti.</p>
 <p>Telemaco è un motore browser headless in Rust, pensato per lo scraping e gli agenti AI. Offre una CLI e un server MCP per accedere alle pagine ed estrarne i contenuti.</p>
 <p>In questo workflow può aiutare Claude a recuperare documentazione e informazioni dal web. L’agente deve comunque valutare quelle informazioni, citare le fonti e distinguere ciò che ha verificato da ciò che ha dedotto.</p>
 <p>Codice: <a href="https://github.com/AlbertoBarrago/telemaco">github.com/AlbertoBarrago/telemaco</a>.</p>
-<h2>Una richiesta, tre strumenti</h2>
+<h2 id="una-richiesta-tre-strumenti">Una richiesta, tre strumenti</h2>
 <p>Sono strumenti separati, installati e configurati individualmente. Una volta disponibili, il punto di partenza può essere una normale richiesta a Claude Code.</p>
 <p>Per esempio, questo è il tipo di istruzione che gli darei:</p>
 <blockquote>
@@ -93,7 +93,7 @@
 </blockquote>
 <p>È un esempio di come voglio usare insieme questi strumenti. Per rendere ripetibile il workflow, gli agenti che fanno il lavoro devono avere sia le istruzioni sia l’accesso agli strumenti. Installare un eseguibile non basta: bisogna anche stabilire come usarlo nel workflow.</p>
 <p>Themis gestisce il ciclo di esecuzione e verifica. Serval e Telemaco forniscono informazioni che possono orientare la specifica, il piano e l’implementazione. Il loro uso deve essere previsto nelle istruzioni degli agenti coinvolti.</p>
-<h2>Perché metterli insieme?</h2>
+<h2 id="perche-metterli-insieme">Perché metterli insieme?</h2>
 <p>Come progetti singoli, descrivono tre problemi diversi. Insieme descrivono un modo di lavorare: capire l’impatto, consultare le fonti, definire il risultato atteso e verificarlo.</p>
 <p>Mi piace questa composizione perché ogni strumento mantiene una responsabilità chiara. Posso usarli insieme oppure scegliere solo quello che mi serve.</p>
 <p>È questa la cassetta degli attrezzi che voglio costruire intorno a Claude Code: strumenti concreti, istruzioni precise e un lavoro di cui si possano vedere le decisioni e verificare i risultati.</p>

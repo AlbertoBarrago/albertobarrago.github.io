@@ -51,8 +51,8 @@
 		}
 		</script>
 
-  <script type="module" crossorigin src="/assets/index-umU8_ERe.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DGiZZ_Fi.css">
+  <script type="module" crossorigin src="/assets/index-CZprLTYv.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Cjm0N9Ab.css">
 <link rel="alternate" hreflang="en" href="https://albz.it/articles/iron-doctrine/" />
 <link rel="alternate" hreflang="it" href="https://albz.it/it/articles/iron-doctrine/" />
 <link rel="alternate" hreflang="x-default" href="https://albz.it/articles/iron-doctrine/" />
@@ -63,7 +63,7 @@
 
 <body>
 	<div id="app"><noscript><article><h1>Iron Doctrine: building deterministic online multiplayer with a shared ECS engine</h1><p>2026-08-31 · human-written, AI-reviewed</p><p><strong>Iron Doctrine</strong> is a real-time strategy game I&#39;m building in a pnpm monorepo, with a deterministic ECS engine at its core and, as of this week, a working 1v1 online mode.</p>
-<h2>The Architecture</h2>
+<h2 id="the-architecture">The Architecture</h2>
 <p>The repo is split into <code>packages/</code> and <code>apps/</code>:</p>
 <ul>
 <li><strong>packages/shared</strong>: the network protocol (<code>ClientMessage</code>/<code>ServerMessage</code>), shared types and constants (<code>SIM_HZ</code>, <code>DEFAULT_INPUT_DELAY</code>), and the <code>LockstepCoordinator</code></li>
@@ -71,9 +71,9 @@
 <li><strong>apps/client</strong>: React + Pixi.js, running entirely in the browser</li>
 <li><strong>apps/server</strong>: a Node/<code>ws</code> WebSocket host that relays commands without simulating anything itself</li>
 </ul>
-<h2>Local Play: the Game Loop</h2>
+<h2 id="local-play-the-game-loop">Local Play: the Game Loop</h2>
 <p><code>GameRenderer</code> (a large class handling rendering, input, and audio) owns a <code>SimBridge</code>, which in turn owns a Web Worker running the <code>Simulation</code>. The worker advances on a free-running clock (<code>setTimeout</code>), applies commands as soon as they arrive, and produces one snapshot per tick that the main thread interpolates and draws.</p>
-<h2>Going Online</h2>
+<h2 id="going-online">Going Online</h2>
 <p>This week&#39;s addition: real 1v1 matches over the network, built around lockstep determinism.</p>
 <ol>
 <li><strong>apps/server</strong> runs a single in-memory <code>MatchRelay</code> per process. It doesn&#39;t simulate anything, it just assigns each incoming command to a future tick and rebroadcasts the same confirmed command set to both clients every <code>SIM_DT_MS</code>. Determinism comes from both clients running the same engine against the same command stream.</li>
@@ -81,9 +81,9 @@
 <li><strong>The &quot;you&#39;re always player 0&quot; problem</strong>: most of the UI/HUD assumed the local user was player 0. Solved with <code>playerPerspective.ts</code>, a pure module that swaps <code>owner</code>/<code>player</code>/<code>winner</code> labels (0↔1) only at the network boundary, so each client keeps internally believing it&#39;s player 0.</li>
 <li><code>GameRenderer</code> now accepts the bridge via its constructor (local or networked) instead of always instantiating one itself. That single injection point made the rest of the online mode possible without rewriting the class&#39;s ~1700 lines.</li>
 </ol>
-<h2>Why This Design</h2>
+<h2 id="why-this-design">Why This Design</h2>
 <p>Keeping the simulation deterministic and network-agnostic in <code>packages/engine</code> means the same code powers skirmish, campaign, and online play. The server never needs to understand game state, it&#39;s just an authoritative clock for command ordering. The tradeoff is that both clients must produce bit-identical results from the same inputs, which is why command replay (not state sync) is the whole networking model.</p>
-<h2>What&#39;s Next</h2>
+<h2 id="whats-next">What&#39;s Next</h2>
 <p>1v1 is working; next up is handling reconnects and validating the lockstep model holds under real network jitter, not just on localhost.</p>
 </article></noscript></div>
 

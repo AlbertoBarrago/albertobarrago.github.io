@@ -51,8 +51,8 @@
 		}
 		</script>
 
-  <script type="module" crossorigin src="/assets/index-umU8_ERe.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-DGiZZ_Fi.css">
+  <script type="module" crossorigin src="/assets/index-CZprLTYv.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Cjm0N9Ab.css">
 <link rel="alternate" hreflang="en" href="https://albz.it/articles/otelma/" />
 <link rel="alternate" hreflang="it" href="https://albz.it/it/articles/otelma/" />
 <link rel="alternate" hreflang="x-default" href="https://albz.it/articles/otelma/" />
@@ -65,7 +65,7 @@
 	<div id="app"><noscript><article><h1>Otelma: costruire da zero un runtime locale per LLM</h1><p>2026-08-31 · traduzione AI da un testo scritto dall’autore</p><p><strong>Otelma</strong> è un runtime locale per l’inferenza LLM che sto costruendo in Go.</p>
 <p>L’obiettivo è costruire qualcosa di volutamente più piccolo di Ollama: capire cosa c’è davvero tra un file GGUF e un’applicazione locale che usa un LLM, trattando la memoria unificata come una risorsa reale e finita, invece di qualcosa di cui prima o poi si occuperà il sistema operativo.</p>
 <p>Al momento gira su Apple Silicon, usa <code>llama.cpp</code> come primo backend di inferenza ed espone sia la propria API locale sia un’interfaccia minima compatibile con OpenAI.</p>
-<h2>L’architettura</h2>
+<h2 id="larchitettura">L’architettura</h2>
 <p>Otelma è diviso in quattro livelli principali:</p>
 <ul>
 <li><strong>CLI</strong>: <code>pull</code>, <code>list</code>, <code>ps</code>, <code>run</code>, <code>chat</code>, <code>serve</code>, <code>config</code>, <code>version</code></li>
@@ -78,7 +78,7 @@
 <p><code>otelma run qwen2.5-0.5b &quot;What is the capital of Italy?&quot;</code></p>
 <p>non aggira il runtime per invocare direttamente <code>llama.cpp</code>. La CLI parla con la stessa API che userebbe un’applicazione esterna.</p>
 <p>Se il server non è ancora in esecuzione, Otelma lo avvia automaticamente in background.</p>
-<h2>Il ciclo di vita dei modelli come macchina a stati</h2>
+<h2 id="il-ciclo-di-vita-dei-modelli-come-macchina-a-stati">Il ciclo di vita dei modelli come macchina a stati</h2>
 <p>Una cosa che non volevo era una gestione dei modelli nascosta dietro un insieme di booleani e controlli sui processi.</p>
 <p>Ogni modello passa invece attraverso una macchina a stati esplicita:</p>
 <p><code>NOT_PRESENT → DOWNLOADED → LOADING → READY → BUSY → UNLOADING</code></p>
@@ -92,7 +92,7 @@
 <li>può essere scaricato dalla memoria in sicurezza?</li>
 </ul>
 <p>Il registro viene salvato su disco, così il runtime ritrova i modelli scaricati anche dopo un riavvio, senza doverli cercare di nuovo.</p>
-<h2>La memoria unificata fa parte dell’architettura</h2>
+<h2 id="la-memoria-unificata-fa-parte-dellarchitettura">La memoria unificata fa parte dell’architettura</h2>
 <p>Apple Silicon rende comoda l’inferenza locale perché CPU e GPU condividono la memoria unificata.</p>
 <p>Significa anche che fingere che la memoria sia illimitata è una cattiva astrazione.</p>
 <p>Su una macchina con 24 GB di memoria unificata, caricare più modelli grandi insieme può diventare molto rapidamente un problema del sistema operativo.</p>
@@ -102,14 +102,14 @@
 <p><code>canLoad(model) → yes/no</code></p>
 <p>invece di un eventuale OOM.</p>
 <p>Questo vincolo ha influenzato l’architettura molto più di quanto mi aspettassi all’inizio.</p>
-<h2>llama.cpp è un backend, non il runtime</h2>
+<h2 id="llamacpp-e-un-backend-non-il-runtime">llama.cpp è un backend, non il runtime</h2>
 <p>Otelma non implementa direttamente le operazioni sui tensori o l’inferenza dei transformer.</p>
 <p>Per eseguire l’inferenza, il backend attuale avvia <code>llama-server</code> di <code>llama.cpp</code>.</p>
 <p>Ma il resto di Otelma non lo sa.</p>
 <p>Il runtime comunica attraverso un’interfaccia del backend che gestisce il caricamento dei modelli, il loro scaricamento dalla memoria e la generazione. <code>llama.cpp</code> è semplicemente la prima implementazione.</p>
 <p>Questa separazione dovrebbe permettere di aggiungere in seguito un backend MLX senza cambiare la gestione dei modelli, lo scheduling, l’archivio o l’API pubblica.</p>
 <p>Quella distinzione è stata una delle ragioni principali per costruire il progetto: un motore di inferenza e un runtime di inferenza risolvono problemi diversi.</p>
-<h2>Compatibile con OpenAI fin dall’inizio</h2>
+<h2 id="compatibile-con-openai-fin-dallinizio">Compatibile con OpenAI fin dall’inizio</h2>
 <p>Otelma espone anche un sottoinsieme minimo dell’API OpenAI:</p>
 <p><code>POST /v1/chat/completions</code></p>
 <p>e:</p>
@@ -117,7 +117,7 @@
 <p>L’obiettivo non è riprodurre l’intera API OpenAI.</p>
 <p>È rendere il runtime subito utilizzabile dal software che supporta già un endpoint OpenAI personalizzato.</p>
 <p>L’applicazione non dovrebbe aver bisogno di sapere se il modello dietro quell’endpoint gira nel cloud, tramite <code>llama.cpp</code> o, in futuro, tramite MLX.</p>
-<h2>Pull, run, chat</h2>
+<h2 id="pull-run-chat">Pull, run, chat</h2>
 <p>Il workflow attuale è volutamente ridotto:</p>
 <p><code>otelma list</code></p>
 <p><code>otelma pull qwen2.5-0.5b</code></p>
@@ -128,12 +128,12 @@
 <p>A questo punto l’intera pipeline funziona dall’inizio alla fine:</p>
 <p><code>pull → load → inference → unload</code></p>
 <p>con metadati persistenti dei modelli, contesto su più turni, avvio del server in background e inferenza reale.</p>
-<h2>Perché costruirlo?</h2>
+<h2 id="perche-costruirlo">Perché costruirlo?</h2>
 <p>Esistono già ottimi strumenti per eseguire LLM in locale.</p>
 <p>È proprio per questo che voglio mantenere Otelma piccolo.</p>
 <p>Non volevo un’altra interfaccia sopra un runtime esistente. Volevo capire il runtime stesso: ciclo di vita dei modelli, gestione dei processi, riserve di memoria, scheduling, archivio, compatibilità delle API e dove dovrebbe iniziare e finire il motore di inferenza vero e proprio.</p>
 <p>Costruire una versione essenziale rende visibili quei confini.</p>
-<h2>I prossimi passi</h2>
+<h2 id="i-prossimi-passi">I prossimi passi</h2>
 <p>Lo scheduler attuale serializza volutamente le richieste ed è ancora basato su un singolo mutex.</p>
 <p>È sufficiente a rendere deterministico il ciclo di vita, ma è anche il prossimo limite architetturale da superare.</p>
 <p>Poi: scheduling migliore, rimozione dei modelli, risposte in streaming e un backend MLX.</p>
