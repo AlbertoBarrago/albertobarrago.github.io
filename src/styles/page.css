@@ -216,6 +216,11 @@ button {
 	color: var(--bright);
 }
 
+/* The banner mentions the shortcut bar only where .mobile-commands is shown. */
+.boot-hint-mobile {
+	display: none;
+}
+
 .terminal-bottom {
 	position: relative;
 	z-index: 3;
@@ -1817,6 +1822,14 @@ summary.guide-snippet-title::marker {
 
 	.mobile-commands {
 		display: flex;
+	}
+
+	.boot-hint-desktop {
+		display: none;
+	}
+
+	.boot-hint-mobile {
+		display: inline;
 	}
 
 	.command-list > div,

@@ -7,7 +7,7 @@ import { language, locale, homePath, articlePath, articlesIndexPath, guidePath, 
 
 import {
 	name, role, location, profile, skills, experience,
-	openSource, brewFormulas, utils, agentPlaybook, links, version, downloadCv,
+	openSource, brewFormulas, utils, agentPlaybook, contactLinks, musicPicks, version, downloadCv,
 } from './index.js';
 import { inlineMarkup, guideDiagrams, guideSections, isoDay, wrapIndex } from './agent-playbook.js';
 import { guideArticleHTML, guideCardHTML, guideContentsHTML, ROADMAP_ID, CHANGELOG_ID } from './agent-playbook-view.js';
@@ -29,17 +29,6 @@ import {
 const PROMPT = 'alberto@portfolio:~';
 /** Page load timestamp, used as the shell's uptime origin. */
 const BOOT_TIME = Date.now();
-const MUSIC_PICKS = Object.freeze([
-	['Beyond Beliefs', 'Ben Böhmer'],
-	['Father Ocean (Ben Böhmer Remix)', 'Monolink, Ben Böhmer'],
-	['Wicked Games', 'Parra for Cuva, Anna Naklab'],
-	['Mi Mujer', 'Nicolas Jaar'],
-	['Empty Floor', 'Jan Blomqvist'],
-	['Abu Simbel', 'Adriatique, WhoMadeWho'],
-	['Fingerprint', 'Lane 8'],
-	['Rej', 'Âme'],
-	['The Rapture Pt.III', '&ME'],
-]);
 const COMMAND_NAMES = Object.freeze([
 	'help', 'about', 'skills', 'experience', 'projects', 'articles', 'playbook', 'utils', 'contact', 'cv', 'privacy',
 	'games', 'play', 'ls', 'tree', 'neofetch', 'history', 'date', 'clear', 'rss', 'music',
@@ -135,7 +124,7 @@ function metaLanguage(slug) {
 
 /** @param {PageMeta['alternates']} alternates */
 function languageSelectorHTML(alternates) {
-	return `<nav class="language-selector" aria-label="${language === 'it' ? 'Lingua' : 'Language'}">
+	return `<nav class="language-selector" aria-label="${t('Language')}">
 		<a href="${alternates.it ?? '/it/'}" lang="it" hreflang="it" ${language === 'it' ? 'aria-current="page"' : ''} ${alternates.it ? '' : 'title="Versione italiana non disponibile: vai al portfolio italiano"'}>IT</a>
 		<span aria-hidden="true">|</span>
 		<a href="${alternates.en}" lang="en" hreflang="en" ${language === 'en' ? 'aria-current="page"' : ''}>EN</a>
@@ -143,9 +132,7 @@ function languageSelectorHTML(alternates) {
 }
 
 const homeTitle = 'Alberto Barrago | Senior Software Engineer & Product Builder';
-const homeDescription = language === 'it'
-	? 'Senior Software Engineer e product builder: progetto sistemi affidabili e realizzo software per web, mobile, cloud e AI.'
-	: 'Senior Software Engineer and product builder designing reliable systems and shipping production software across web, mobile, cloud, and AI.';
+const homeDescription = t('Senior Software Engineer and product builder designing reliable systems and shipping production software across web, mobile, cloud, and AI.');
 
 /** @returns {PageMeta} */
 function homePage() {
@@ -218,7 +205,7 @@ function terminalHTML() {
 
 	return `<main class="terminal" aria-label="${t('Alberto Barrago portfolio terminal')}">
 		<div class="terminal-topbar">
-			<a class="terminal-link muted terminal-privacy" href="${privacyPath()}">${language === 'it' ? 'Privacy: niente cookie' : 'Privacy: no cookies'}</a>
+			<a class="terminal-link muted terminal-privacy" href="${privacyPath()}">${t('Privacy: no cookies')}</a>
 			${languageSelectorHTML(homePage().alternates)}
 		</div>
 		<div class="terminal-glow" aria-hidden="true"></div>
@@ -249,9 +236,9 @@ ${t("Technical leadership · Architecture · Web · Mobile · Cloud · AI")}
 ${t("I turn ambiguity into reliable systems and useful products.")}
 <span class="muted">${t('Based in')} ${location}</span>
 ${articles.length ? `
-<span class="muted">${t("Latest write-up:")}</span> <button class="inline-command command" data-command="cat ${articles[articles.length - 1].slug}.md">${articles[articles.length - 1].title} →</button>${language === 'it' && articles[articles.length - 1].language === 'en' ? ' <span class="muted">(in inglese)</span>' : ''}` : ''}<span class="muted" data-now-playing hidden></span>
+<span class="muted">${t("Latest write-up:")}</span> <button class="inline-command command" data-command="cat ${articles[articles.length - 1].slug}.md">${articles[articles.length - 1].title} →</button>${language === 'it' && articles[articles.length - 1].language === 'en' ? ` <span class="muted">(${t('in English')})</span>` : ''}` : ''}<span class="muted" data-now-playing hidden></span>
 
-${language === 'it' ? 'Scrivi' : 'Type'} <button class="inline-command command" data-command="help">help</button> ${language === 'it' ? 'per esplorare, oppure usa i comandi qui sotto.' : 'to explore, or use the shortcuts below.'}</div>`;
+${t('Type')} <button class="inline-command command" data-command="help">help</button> <span class="boot-hint-desktop">${t('to explore.')}</span><span class="boot-hint-mobile">${t('to explore, or use the shortcuts below.')}</span></div>`;
 }
 
 function dailyMusicHTML() {
@@ -261,8 +248,8 @@ function dailyMusicHTML() {
 	}).formatToParts(new Date());
 	const date = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
 	const day = Math.floor(Date.UTC(Number(date.year), Number(date.month) - 1, Number(date.day)) / 86400000);
-	const start = day % MUSIC_PICKS.length;
-	const picks = Array.from({ length: 3 }, (_, index) => MUSIC_PICKS[(start + index * 4) % MUSIC_PICKS.length]);
+	const start = day % musicPicks.length;
+	const picks = Array.from({ length: 3 }, (_, index) => musicPicks[(start + index * 4) % musicPicks.length]);
 	return `<p class="output-title">${t("Today's recommendations")}</p>
 <ul class="music-picks">${picks.map(([title, artist]) => `<li><a class="terminal-link" href="https://open.spotify.com/search/${encodeURIComponent(`${title} ${artist}`)}" target="_blank" rel="noopener noreferrer">${escapeHTML(title)}</a> <span class="muted">— ${escapeHTML(artist)}</span></li>`).join('')}</ul>
 <p class="output-note">${t('Three picks from my listening rotation, changing daily. Links open Spotify search.')}</p>`;
@@ -307,7 +294,7 @@ function helpHTML() {
 			`<button class="inline-command command" data-command="${command}">${label}</button>`
 		).join(' / ')}</span><span class="muted">${description}</span></div>`
 	).join('')}</div>
-<div class="output-note">${language === 'it' ? 'Premi' : 'Tip: press'} <span class="key">Tab</span> ${language === 'it' ? 'per completare e' : 'to autocomplete and'} <span class="key">↑</span>/<span class="key">↓</span> ${language === 'it' ? 'per la cronologia.' : 'for history.'}</div>`;
+<div class="output-note">${t('Tip: press')} <span class="key">Tab</span> ${t('to autocomplete and')} <span class="key">↑</span>/<span class="key">↓</span> ${t('for history.')}</div>`;
 }
 
 function aboutHTML() {
@@ -407,7 +394,7 @@ function blogPostHTML(article) {
 			<time datetime="${article.date}">${formatDate(article.date)}</time>
 			<span>~${articleStats(html).minutes} ${t('min read')}</span>
 			${isLatest ? `<span class="blog-post-badge">${t('latest')}</span>` : ''}
-			${language === 'it' && article.language === 'en' ? '<span>Disponibile in inglese</span>' : ''}
+			${language === 'it' && article.language === 'en' ? `<span>${t('Available in English')}</span>` : ''}
 		</p>
 		<h2 class="blog-post-title" id="post-${article.slug}"><button class="blog-post-link" type="button" data-action="read-article" data-slug="${article.slug}">${article.title}</button></h2>
 		<p class="blog-post-excerpt">${escapeHTML(articleExcerpt(html))}</p>
@@ -1078,10 +1065,9 @@ async function copyGuideLink(button, target) {
 
 function contactHTML() {
 	return `<div class="output-title">${t("Let's build something useful")}</div>
-<div class="key-value"><span class="label">email</span><a class="terminal-link" href="${links.email}">albertobarrago@gmail.com</a>
-<span class="label">github</span><a class="terminal-link" href="${links.github}" target="_blank" rel="noopener noreferrer">github.com/AlbertoBarrago ↗</a>
-<span class="label">bluesky</span><a class="terminal-link" href="${links.bsky}" target="_blank" rel="noopener noreferrer">@albzoser.bsky.social ↗</a>
-<span class="label">${t("location")}</span><span>${location}</span></div>`;
+<div class="key-value">${contactLinks.map(({ label, href, text, external }) =>
+		`<span class="label">${label}</span><a class="terminal-link" href="${href}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${text}${external ? ' ↗' : ''}</a>\n`
+	).join('')}<span class="label">${t("location")}</span><span>${location}</span></div>`;
 }
 
 function gamesHTML() {
@@ -1090,7 +1076,7 @@ function gamesHTML() {
 		`<button class="game-command" data-command="play ${game}"><span>${title}</span><span class="muted">play ${game}</span></button>`
 	).join('')}</div>
 <article class="project-item"><a class="terminal-link project-name" href="https://iron-doctrine-omega.vercel.app/" target="_blank" rel="noopener noreferrer">Iron Doctrine ↗</a><p>${t("A real-time strategy game with a deterministic ECS engine and lockstep online 1v1 multiplayer.")}</p></article>
-<div class="output-note">${language === 'it' ? 'I giochi si aprono a schermo intero. Premi' : 'Games open fullscreen. Press'} <span class="key">Esc</span> ${language === 'it' ? 'per tornare.' : 'to return.'}</div>`;
+<div class="output-note">${t('Games open fullscreen. Press')} <span class="key">Esc</span> ${t('to return.')}</div>`;
 }
 
 /**
@@ -1380,7 +1366,7 @@ ${dailyMusicHTML()}`);
 			appendOutput(`<span class="green">${t('Launching')} ${GAME_TITLES[argument]}…</span>`);
 			launchGame(argument);
 		} else {
-			appendOutput(`<span class="red">${t('Unknown game')}${argument ? `: ${escapeHTML(argument)}` : ''}.</span> ${language === 'it' ? 'Prova' : 'Try'} <button class="inline-command command" data-command="games">games</button>.`);
+			appendOutput(`<span class="red">${t('Unknown game')}${argument ? `: ${escapeHTML(argument)}` : ''}.</span> ${t('Try')} <button class="inline-command command" data-command="games">games</button>.`);
 		}
 		return;
 	}
@@ -1393,7 +1379,7 @@ ${dailyMusicHTML()}`);
 		appendOutput(contactHTML());
 		return;
 	}
-	appendOutput(`<span class="red">${t('command not found:')} ${escapeHTML(command)}</span><br>${language === 'it' ? 'Scrivi' : 'Type'} <button class="inline-command command" data-command="help">help</button> ${language === 'it' ? 'per vedere i comandi disponibili.' : 'to see available commands.'}`);
+	appendOutput(`<span class="red">${t('command not found:')} ${escapeHTML(command)}</span><br>${t('Type')} <button class="inline-command command" data-command="help">help</button> ${t('to see available commands.')}`);
 }
 
 /** @param {string} value @returns {value is GameName} */
@@ -1553,7 +1539,7 @@ input.addEventListener('keydown', (event) => {
 		event.preventDefault();
 		const prefix = input.value.trim().toLowerCase();
 		if (!prefix) {
-			appendOutput(`<span class="muted">${language === 'it' ? 'Scrivi help per vedere i comandi disponibili.' : 'Type help to see the list of available commands.'}</span>`);
+			appendOutput(`<span class="muted">${t('Type help to see the list of available commands.')}</span>`);
 			lastTabPrefix = null;
 			return;
 		}
