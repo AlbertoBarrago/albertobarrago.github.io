@@ -1169,6 +1169,20 @@ summary.guide-snippet-title::marker {
 	box-shadow: 0 0 8px rgba(94, 234, 212, 0.6);
 }
 
+/* Reading progress, drawn over the topbar's bottom rule; scaled by trackReadingProgress. */
+.reader-progress {
+	position: absolute;
+	inset: auto 0 0 0;
+	z-index: 1;
+	height: 2px;
+	background: var(--cyan);
+	box-shadow: 0 0 6px rgba(94, 234, 212, 0.7);
+	transform: scaleX(0);
+	transform-origin: left center;
+	transition: transform 80ms linear;
+	pointer-events: none;
+}
+
 .reader-back {
 	padding: 0.3rem 0.7rem;
 	background: transparent;
@@ -1879,7 +1893,8 @@ summary.guide-snippet-title::marker {
 
 	.blog-search,
 	.tag-chip,
-	.blog-post-link {
+	.blog-post-link,
+	.reader-progress {
 		transition: none;
 	}
 
