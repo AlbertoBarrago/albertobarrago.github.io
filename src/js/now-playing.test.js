@@ -15,7 +15,7 @@ it('updates playback, hides on pause, and skips hidden tabs', async () => {
 	vi.stubGlobal('fetch', fetch);
 	startNowPlaying('https://music.example/now-playing');
 	await vi.advanceTimersByTimeAsync(0);
-	expect(element.append.mock.calls[1][0].textContent).toBe('Artist — <script>');
+	expect(element.append.mock.calls[1][0].textContent).toBe('Artist · <script>');
 	expect(element.hidden).toBe(false);
 	expect(ambience.classList.toggle).toHaveBeenLastCalledWith('is-playing', true);
 	expect(ambience.setAttribute).toHaveBeenCalledWith('aria-hidden', 'true');

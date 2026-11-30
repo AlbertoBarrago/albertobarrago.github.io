@@ -34,7 +34,7 @@ export function startNowPlaying(endpoint) {
 				link.href = track.url;
 				link.target = '_blank';
 				link.rel = 'noopener noreferrer';
-				link.textContent = `${track.artist} — ${track.title}`;
+				link.textContent = `${track.artist} · ${track.title}`;
 				element.append(link);
 			}
 		}
