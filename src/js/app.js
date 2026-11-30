@@ -6,7 +6,7 @@ import { language, locale, homePath, articlePath, articlesIndexPath, guidePath, 
  */
 
 import {
-	name, role, location, profile, skills, experience,
+	homeDescription, name, role, location, profile, skills, experience,
 	openSource, brewFormulas, utils, agentPlaybook, contactLinks, musicPicks, version, downloadCv,
 } from './index.js';
 import { inlineMarkup, guideDiagrams, guideSections, isoDay, wrapIndex } from './agent-playbook.js';
@@ -133,11 +133,10 @@ function languageSelectorHTML(alternates) {
 }
 
 const homeTitle = 'Alberto Barrago | Senior Software Engineer & Product Builder';
-const homeDescription = t('Senior Software Engineer and product builder designing reliable systems and shipping production software across web, mobile, cloud, and AI.');
 
 /** @returns {PageMeta} */
 function homePage() {
-	return { path: homePath, title: homeTitle, description: homeDescription, type: 'website', alternates: { en: '/', it: '/it/' } };
+	return { path: homePath, title: homeTitle, description: t(homeDescription), type: 'website', alternates: { en: '/', it: '/it/' } };
 }
 
 /** @returns {PageMeta} */

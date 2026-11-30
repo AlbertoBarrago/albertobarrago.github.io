@@ -726,6 +726,12 @@ const musicPicks = Object.freeze([
 	["The Rapture Pt.III", "&ME"]
 ]);
 
+/**
+ * Home page meta description, in English: the client and the prerender
+ * translate it with t(), so the Italian text lives only in i18n.js.
+ */
+const homeDescription = "Senior Software Engineer and product builder designing reliable systems and shipping production software across web, mobile, cloud, and AI.";
+
 const version = pkg.version;
 
 const downloadCv = () => {
@@ -736,6 +742,7 @@ const downloadCv = () => {
 };
 
 export {
+	homeDescription,
 	name,
 	role,
 	location,

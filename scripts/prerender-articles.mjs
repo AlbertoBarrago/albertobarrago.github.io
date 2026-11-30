@@ -136,14 +136,13 @@ function renderArticlePage(shell, article, hasItalian) {
  * @param {string} shell
  * @param {{ slug: string, language: string, title: string, date: string, html: string }[]} list
  * @param {'en' | 'it'} language
+ * @param {LocalizedText} text
  * @returns {string}
  */
-function renderIndexPage(shell, list, language) {
+function renderIndexPage(shell, list, language, text) {
 	const url = `${SITE_URL}${language === 'it' ? '/it' : ''}/articles/`;
-	const title = `${language === 'it' ? 'Articoli' : 'Articles'} | Alberto Barrago`;
-	const description = language === 'it'
-		? 'Articoli tecnici e appunti di Alberto Barrago.'
-		: 'Technical articles and notes by Alberto Barrago.';
+	const title = `${text.articlesTitle} | Alberto Barrago`;
+	const description = text.articlesDescription;
 
 	let page = applyPageMeta(shell, { language, url, title, description, type: 'website' });
 	page = page.replace('</head>', `${alternateLinks('/articles/', '/it/articles/')}</head>`);
@@ -152,7 +151,7 @@ function renderIndexPage(shell, list, language) {
 		const href = `${article.language === 'it' ? '/it' : ''}/articles/${article.slug}/`;
 		return `<li><a href="${href}" hreflang="${article.language}">${escapeAttr(article.title)}</a> <time datetime="${article.date}">${article.date}</time><p>${escapeAttr(excerpt(article.html))}</p></li>`;
 	});
-	const fallback = `<noscript><h1>${language === 'it' ? 'Articoli' : 'Articles'}</h1><ul>${items.join('')}</ul></noscript>`;
+	const fallback = `<noscript><h1>${text.articlesTitle}</h1><ul>${items.join('')}</ul></noscript>`;
 	return page.replace('<div id="app"></div>', `<div id="app">${fallback}</div>`);
 }
 
@@ -168,13 +167,20 @@ function renderIndexPage(shell, list, language) {
  */
 
 /**
+ * Page strings the prerender needs per language, translated with the
+ * client's own t() so no Italian copy is duplicated here.
+ * @typedef {{ homeDescription: string, articlesTitle: string, articlesDescription: string }} LocalizedText
+ */
+
+/**
  * Renders the guide in both languages with the client's own data and
  * templates, loaded through Vite because they import `?raw` blocks and JSON.
  * i18n.js picks the language from `location.pathname` when it is evaluated,
  * so each language is a fresh evaluation with `location` pointing at it.
- * @returns {Promise<GuidePage[]>}
+ * The same pass returns the other page strings the prerender needs.
+ * @returns {Promise<{ guides: GuidePage[], text: Record<'en' | 'it', LocalizedText> }>}
  */
-async function loadGuidePages() {
+async function loadLocalizedContent() {
 	const server = await createServer({
 		root: ROOT,
 		logLevel: 'error',
@@ -184,6 +190,8 @@ async function loadGuidePages() {
 	try {
 		/** @type {GuidePage[]} */
 		const pages = [];
+		/** @type {Partial<Record<'en' | 'it', LocalizedText>>} */
+		const text = {};
 		for (const language of /** @type {const} */ (['en', 'it'])) {
 			Object.defineProperty(globalThis, 'location', {
 				value: { pathname: language === 'it' ? '/it/' : '/' },
@@ -191,7 +199,7 @@ async function loadGuidePages() {
 				writable: true,
 			});
 			server.moduleGraph.invalidateAll();
-			const { agentPlaybook } = await server.ssrLoadModule('/src/js/index.js');
+			const { agentPlaybook, homeDescription } = await server.ssrLoadModule('/src/js/index.js');
 			const { t } = await server.ssrLoadModule('/src/js/i18n.js');
 			const { guideLastModified, isoDay } = await server.ssrLoadModule('/src/js/agent-playbook.js');
 			const { guideArticleHTML } = await server.ssrLoadModule('/src/js/agent-playbook-view.js');
@@ -203,8 +211,13 @@ async function loadGuidePages() {
 				modified: guideLastModified(agentPlaybook),
 				html: guideArticleHTML(agentPlaybook, { interactive: false, today: isoDay() }),
 			});
+			text[language] = {
+				homeDescription: t(homeDescription),
+				articlesTitle: t('Articles'),
+				articlesDescription: t('Technical articles and notes by Alberto Barrago.'),
+			};
 		}
-		return pages;
+		return { guides: pages, text: /** @type {Record<'en' | 'it', LocalizedText>} */ (text) };
 	} finally {
 		Reflect.deleteProperty(globalThis, 'location');
 		await server.close();
@@ -321,12 +334,14 @@ async function main() {
 	for (const article of italianArticles) {
 		if (!englishSlugs.has(article.slug)) throw new Error(`Italian article has no English counterpart: ${article.slug}`);
 	}
+	const { guides: guidePages, text } = await loadLocalizedContent();
 	writeFileSync(join(BUILD_DIR, 'index.html'), shell.replace('</head>', `${alternateLinks('/', '/it/')}</head>`));
-	const description = 'Senior Software Engineer e product builder: progetto sistemi affidabili e realizzo software per web, mobile, cloud e AI.';
+	const description = text.it.homeDescription;
+	// Callback replacements: the text is inserted literally, never read as a `$` pattern.
 	const italianShell = shell
 		.replace('<html lang="en">', '<html lang="it">')
-		.replace(/("description": "[^"]*")/, `"description": "${description}", "inLanguage": "it"`)
-		.replace(/(<meta (?:name="description"|property="og:description"|name="twitter:description")\s+content=")[^"]*(" \/>)/g, `$1${description}$2`)
+		.replace(/("description": "[^"]*")/, () => `"description": ${JSON.stringify(description)}, "inLanguage": "it"`)
+		.replace(/(<meta (?:name="description"|property="og:description"|name="twitter:description")\s+content=")[^"]*(" \/>)/g, (_, start, end) => `${start}${escapeAttr(description)}${end}`)
 		.replace('rel="canonical" href="https://albz.it/"', 'rel="canonical" href="https://albz.it/it/"')
 		.replace('property="og:url" content="https://albz.it/"', 'property="og:url" content="https://albz.it/it/"')
 		.replace('</head>', `${alternateLinks('/', '/it/')}</head>`);
@@ -340,13 +355,12 @@ async function main() {
 	}
 
 	mkdirSync(join(BUILD_DIR, 'articles'), { recursive: true });
-	writeFileSync(join(BUILD_DIR, 'articles', 'index.html'), renderIndexPage(shell, articles, 'en'));
+	writeFileSync(join(BUILD_DIR, 'articles', 'index.html'), renderIndexPage(shell, articles, 'en', text.en));
 	// Italian index lists the Italian version where it exists, the English one otherwise, as the client does.
 	const italianIndex = articles.map((article) => italianArticles.find((entry) => entry.slug === article.slug) ?? article);
 	mkdirSync(join(BUILD_DIR, 'it', 'articles'), { recursive: true });
-	writeFileSync(join(BUILD_DIR, 'it', 'articles', 'index.html'), renderIndexPage(shell, italianIndex, 'it'));
+	writeFileSync(join(BUILD_DIR, 'it', 'articles', 'index.html'), renderIndexPage(shell, italianIndex, 'it', text.it));
 
-	const guidePages = await loadGuidePages();
 	for (const guide of guidePages) {
 		const dir = join(BUILD_DIR, guide.language === 'it' ? 'it' : '', 'agent-playbook');
 		mkdirSync(dir, { recursive: true });
