@@ -1011,18 +1011,33 @@ function gamesHTML() {
 <div class="output-note">${language === 'it' ? 'I giochi si aprono a schermo intero. Premi' : 'Games open fullscreen. Press'} <span class="key">Esc</span> ${language === 'it' ? 'per tornare.' : 'to return.'}</div>`;
 }
 
+/**
+ * The portfolio "filesystem" shown by both `ls` and `tree`: a single list so
+ * the two views cannot drift apart.
+ * @typedef {{ name: string, command: string, kind: 'file' | 'directory' }} FilesystemEntry
+ * @type {readonly FilesystemEntry[]}
+ */
+const FILESYSTEM_ENTRIES = Object.freeze([
+	{ name: 'about.txt', command: 'about', kind: 'file' },
+	{ name: 'skills/', command: 'skills', kind: 'directory' },
+	{ name: 'experience.log', command: 'experience', kind: 'file' },
+	{ name: 'projects/', command: 'projects', kind: 'directory' },
+	{ name: 'articles/', command: 'articles', kind: 'directory' },
+	{ name: 'agent-playbook.md', command: 'playbook', kind: 'file' },
+	{ name: 'utils/', command: 'utils', kind: 'directory' },
+	{ name: 'contact.vcf', command: 'contact', kind: 'file' },
+	{ name: 'albertobarrago_cv.pdf', command: 'cv', kind: 'file' },
+	{ name: 'games/', command: 'games', kind: 'directory' },
+]);
+
+/** @param {FilesystemEntry} entry @returns {string} */
+const filesystemEntryHTML = ({ name, command, kind }) =>
+	`<button class="inline-command ${kind}" data-command="${command}">${name}</button>`;
+
 function treeHTML() {
+	const last = FILESYSTEM_ENTRIES.length - 1;
 	return `<div class="tree"><span class="blue">~</span>
-├── <button class="inline-command file" data-command="about">about.txt</button>
-├── <button class="inline-command directory" data-command="skills">skills/</button>
-├── <button class="inline-command file" data-command="experience">experience.log</button>
-├── <button class="inline-command directory" data-command="projects">projects/</button>
-├── <button class="inline-command directory" data-command="articles">articles/</button>
-├── <button class="inline-command file" data-command="playbook">agent-playbook.md</button>
-├── <button class="inline-command directory" data-command="utils">utils/</button>
-├── <button class="inline-command file" data-command="contact">contact.vcf</button>
-├── <button class="inline-command file" data-command="cv">albertobarrago_cv.pdf</button>
-└── <button class="inline-command directory" data-command="games">games/</button></div>`;
+${FILESYSTEM_ENTRIES.map((entry, index) => `${index === last ? '└──' : '├──'} ${filesystemEntryHTML(entry)}`).join('\n')}</div>`;
 }
 
 /**
@@ -1118,7 +1133,7 @@ ${fields.map(([label, value]) =>
 }
 
 function lsHTML() {
-	return `<div class="ls-output"><button class="inline-command file" data-command="about">about.txt</button><button class="inline-command directory" data-command="skills">skills/</button><button class="inline-command file" data-command="experience">experience.log</button><button class="inline-command directory" data-command="projects">projects/</button><button class="inline-command directory" data-command="articles">articles/</button><button class="inline-command file" data-command="playbook">agent-playbook.md</button><button class="inline-command directory" data-command="utils">utils/</button><button class="inline-command file" data-command="contact">contact.vcf</button><button class="inline-command directory" data-command="games">games/</button></div>`;
+	return `<div class="ls-output">${FILESYSTEM_ENTRIES.map(filesystemEntryHTML).join('')}</div>`;
 }
 
 /** @param {readonly string[]} art @param {number} intensity @returns {string} */
