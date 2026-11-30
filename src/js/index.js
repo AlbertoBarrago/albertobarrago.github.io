@@ -20,6 +20,8 @@ import secretKeyChecks from "../content/agent-playbook/secret-key-checks.sh?raw"
 import improvementLog from "../content/agent-playbook/improvement-log.md?raw";
 import globalSettingsGuard from "../content/agent-playbook/global-settings-guard.sh?raw";
 import prChecksWait from "../content/agent-playbook/pr-checks-wait.sh?raw";
+import agentShellAliases from "../content/agent-playbook/agent-shell-aliases.sh?raw";
+import stableWorktrees from "../content/agent-playbook/stable-worktrees.sh?raw";
 
 const name = "Alberto Barrago";
 const role = "Senior Software Engineer";
@@ -288,7 +290,7 @@ const agentPlaybook = {
 		{
 			id: "claude-md-rules",
 			added: "2026-11-17",
-			updated: "2026-11-18",
+			updated: "2026-11-30",
 			status: "adopted",
 			title: t("Verification rules in CLAUDE.md"),
 			why: t("An agent does what its instructions make cheap. Without written rules it declares victory on a green build, retries a flaky test until it passes, or edits the test instead of the code. A few explicit lines in the global CLAUDE.md change the default for every session."),
@@ -296,7 +298,7 @@ const agentPlaybook = {
 				t("Put the rules in the global `~/.claude/CLAUDE.md`, so they apply to every repo, and keep project specifics in the repo's own CLAUDE.md."),
 				t("Verify by running: the repo's `verify` skill when there is one, otherwise drive the real app."),
 				t("Three rounds, then stop: after three failed fix attempts the agent hands over the failing output and what it tried."),
-				t("Keep the checks out of reach: a change must never weaken the tests, lint config, `verify` skill or `REVIEW.md` that judge it in the same commit.")
+				t("Keep the checks out of reach: a change must never weaken the tests, lint config, `verify` skill or `REVIEW.md` that judge it in the same commit. One exception: an assertion on the exact old behavior being changed may change with it, never loosened and named in the commit message.")
 			],
 			snippets: [
 				{ id: "claude-md-rules", title: t("Excerpt for your CLAUDE.md"), language: "markdown", code: claudeMdRules }
@@ -603,18 +605,46 @@ const agentPlaybook = {
 			snippets: [
 				{ id: "pr-checks-wait", title: t("Wait for checks, then merge"), language: "bash", code: prChecksWait }
 			]
+		},
+		{
+			id: "agent-shell-aliases",
+			added: "2026-11-30",
+			title: t("Your aliases follow the agent into its shell"),
+			why: t("Aliases like `ls` for eza or `grep` for ripgrep make an interactive shell nicer, but the agent's shell loads them too: Claude Code snapshots them from your shell config. Standard flags then mean something else (`ls -t` is a time field in eza), and every failed command costs a round or reads like a real error."),
+			steps: [
+				t("Wrap the replacement aliases in a guard on a variable the agent sets, such as `CLAUDECODE`."),
+				t("A guard on interactive shells is not enough: the snapshot is taken from an interactive shell, so the aliases come along anyway."),
+				t("Check both sides: the same config with the variable set gives the system commands, and without it your own.")
+			],
+			snippets: [
+				{ id: "agent-shell-aliases", title: t("Aliases for humans only"), language: "bash", code: agentShellAliases }
+			]
+		},
+		{
+			id: "scratchpad-worktrees",
+			added: "2026-11-30",
+			title: t("Worktrees in the scratchpad die with the session"),
+			why: t("Agents often create git worktrees in their session's temporary folder. A new session gets a new folder: the old worktrees are gone, their branches stay checked out in worktrees that no longer exist, and any uncommitted work there is lost."),
+			steps: [
+				t("Put a worktree that must outlive the session in a stable path next to the repo, for example `<repo>-wt/<name>`."),
+				t("Keep the scratchpad for throwaway worktrees, and remove them with `git worktree remove` before the session ends."),
+				t("When git says a branch is checked out in a folder that is gone, `git worktree prune` frees it.")
+			],
+			snippets: [
+				{ id: "stable-worktrees", title: t("Stable worktrees and cleanup"), language: "bash", code: stableWorktrees }
+			]
 		}
 	],
 	roadmap: [
 		{
 			title: t("Stop hook in observe mode"),
 			sectionId: "verify-gate",
-			summary: t("A global hook that logs when a session ends without verification, without blocking anything yet, so false positives surface before it ever enforces.")
+			summary: t("Done: the hook runs in every session and only logs, so its false positives can be counted before it ever blocks.")
 		},
 		{
 			title: t("A REVIEW.md per repo"),
 			sectionId: "review-md",
-			summary: t("What the reviewer should look at for this code, always read from the base branch so a change cannot rewrite its own review rules.")
+			summary: t("Done: six of my repos have one, always read from the base branch so a change cannot rewrite its own review rules.")
 		},
 		{
 			title: t("Adopt Playwright MCP"),
@@ -636,26 +666,40 @@ const agentPlaybook = {
 		},
 		{
 			title: t("A hook that asks before every commit"),
-			summary: t("The rule says never commit without the human's ok, and the agent still slipped once. A hook on `git commit` that always asks would make it enforced instead of remembered.")
+			summary: t("Done, as a permission rule rather than a hook: `git commit` joins `git push` and `gh pr create` in the `ask` list, so every commit waits for the human's ok instead of relying on the agent remembering.")
 		},
 		{
 			title: t("Guardrails for system-level changes"),
-			summary: t("An agent that changes operating system defaults, such as which app opens a file type, triggers one confirmation dialog per change and can move unrelated defaults with it, like the web browser. The plan: probe a single change first, check the real effect instead of the command's exit status, and keep a backup to roll back to.")
+			summary: t("Done as a rule in the global CLAUDE.md: back up the defaults first, bind exact types only, probe a single change and check its real effect, never loop, and check the browser afterwards.")
 		},
 		{
 			title: t("Merges that ask instead of failing"),
-			summary: t("Pushing and opening a pull request already ask for confirmation. Merging has no such rule, so the auto mode classifier refuses it even after an explicit ok and the human has to run it by hand. An `ask` rule for `gh pr merge` turns that refusal into a question.")
+			summary: t("Done: `gh pr merge` sits in the `ask` list next to `git push` and `gh pr create`, so a merge asks instead of being refused.")
 		},
 		{
 			title: t("Pre-commit hooks that never widen a commit"),
-			summary: t("A hook that runs a fixing linter and then `git add -u` sweeps every other modified file into the commit being made, which breaks atomic commits. The plan: hooks that only check, or that restage only the files already staged.")
+			summary: t("Done in Markasso: the hook runs the linter in check mode and never stages anything, so a commit holds only what was staged.")
 		},
 		{
 			title: t("When a test encodes the old behavior"),
-			summary: t("Existing checks change only in a commit of their own, but an assertion on the exact command or arguments being changed fails without the change and passes only with it. The plan: allow that one case in the same commit, never loosened, with each changed check named in the message and the human told first.")
+			sectionId: "claude-md-rules",
+			summary: t("Done: the rule in the CLAUDE.md excerpt allows that one case in the same commit, never loosened, with each changed check named in the message and the human told first.")
+		},
+		{
+			title: t("MCP servers kept in the dotfiles"),
+			summary: t("A server that vanished from the agent's local config went unnoticed until a verify step needed it, because that file lives outside the dotfiles. The plan: a script that registers every pinned server, and a doctor that reports missing tools and broken links without fixing anything.")
+		},
+		{
+			title: t("A stale checkout flagged at session start"),
+			summary: t("A session started about 80 commits behind the remote while the startup status said clean. The plan: a session-start hook that fetches with a short timeout and says how far behind the branch is.")
 		}
 	],
 	changelog: [
+		{
+			date: "2026-11-30",
+			summary: t("Two new pitfalls: aliases that follow the agent into its shell, and worktrees that die with the session's scratchpad. The CLAUDE.md excerpt allows one case where a check changes with the code. Seven roadmap items are done, among them commits and merges that ask first, and two new ones cover the agent's MCP config and stale checkouts."),
+			sections: ["agent-shell-aliases", "scratchpad-worktrees", "claude-md-rules"]
+		},
 		{
 			date: "2026-11-26",
 			summary: t("Codex is now the default second opinion, and reviewer CLIs run with stdin closed, a log file and a timeout. Auto mode rules only work in user settings, so project risks become permission rules. The improvement log asks before writing, agent dev servers open no browser tabs, and the roadmap gains three items."),
