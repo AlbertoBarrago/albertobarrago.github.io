@@ -1816,6 +1816,35 @@ summary.guide-snippet-title::marker {
 		grid-template-columns: 1fr;
 	}
 
+	/*
+	 * Tag chips stay on one scrolling row instead of wrapping over the first
+	 * posts. The padding (offset by the negative margin) keeps the focus
+	 * outline inside the scroller's clip box; the end padding and
+	 * scroll-padding let a focused chip scroll clear of the right-edge fade.
+	 */
+	/* flex: none: as a scroller its min-height drops to 0, and the column layout would squash it. */
+	.blog-tags {
+		flex: none;
+		flex-wrap: nowrap;
+		margin: 0.7rem -0.3rem 0;
+		padding: 0.3rem 2rem 0.3rem 0.3rem;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-padding-inline: 0.3rem 2rem;
+		scrollbar-width: none;
+		-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+		mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+	}
+
+	.blog-tags::-webkit-scrollbar {
+		display: none;
+	}
+
+	.tag-chip {
+		flex: none;
+		white-space: nowrap;
+	}
+
 	/* The 12-field list has no room beside the mark at this width. */
 	.neofetch {
 		flex-direction: column;
