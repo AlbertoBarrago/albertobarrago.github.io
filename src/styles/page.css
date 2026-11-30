@@ -543,6 +543,25 @@ button {
 	margin-top: 1rem;
 }
 
+/*
+ * Wide screens: card grids (projects, Homebrew formulae, utils) get a third
+ * column. The output column widens to make room, but only blocks holding a
+ * grid drop the 92ch cap: text output keeps its reading width.
+ */
+@media (min-width: 1200px) {
+	.terminal-output {
+		width: min(100%, 150ch);
+	}
+
+	.output-block:has(.project-list) {
+		max-width: none;
+	}
+
+	.project-list {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
 .utils-category {
 	color: var(--purple);
 	font-size: 0.78rem;
@@ -1031,6 +1050,7 @@ summary.guide-snippet-title::marker {
 .brew-install code {
 	color: var(--green);
 	font-size: 0.82rem;
+	overflow-wrap: anywhere;
 }
 
 .game-list {
