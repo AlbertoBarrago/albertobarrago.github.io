@@ -1486,6 +1486,8 @@ const bootSlug = articleSlugFromLocation();
 if (bootSlug && getArticleHTML(bootSlug)) openArticleReader(bootSlug, articleHeadingFromLocation());
 else if (isBlogIndexLocation()) openBlogIndex();
 else if (isGuideLocation()) openGuide(guideTargetFromLocation());
+// The dev server answers /it/ with the English root index.html, so the home boot sets its own metadata too.
+else updatePageMetadata();
 
 window.addEventListener('popstate', () => {
 	if (isGuideLocation()) {
