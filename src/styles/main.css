@@ -9,3 +9,15 @@ html, body {
 	height: 100%;
 	overflow: hidden;
 }
+
+/*
+ * Without JavaScript the prerendered <noscript> article is plain document
+ * flow, not the terminal's own scroll container: let the page scroll so the
+ * whole article (and its chapter anchors) is reachable.
+ */
+@media (scripting: none) {
+	html, body {
+		height: auto;
+		overflow: auto;
+	}
+}

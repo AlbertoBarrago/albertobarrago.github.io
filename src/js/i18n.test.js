@@ -46,7 +46,7 @@ describe('language URLs', () => {
 			expect(article.language).toBe('it');
 			expect(article.hasItalian).toBe(true);
 		}
-		expect(getArticleHTML('iris')).toContain('<h2>Cosa fa Iris</h2>');
+		expect(getArticleHTML('iris')).toContain('<h2 id="cosa-fa-iris">Cosa fa Iris</h2>');
 		expect(getArticleHTML('my-first-and-last-forty-years')).toContain('diottrie, affetti e ragione');
 	});
 	it('keeps English articles available when an Italian translation exists', async () => {
@@ -56,6 +56,6 @@ describe('language URLs', () => {
 		const iris = articles.find((article) => article.slug === 'iris');
 		expect(iris.language).toBe('en');
 		expect(iris.hasItalian).toBe(true);
-		expect(getArticleHTML('iris')).toContain('<h2>What Iris does</h2>');
+		expect(getArticleHTML('iris')).toContain('<h2 id="what-iris-does">What Iris does</h2>');
 	});
 });

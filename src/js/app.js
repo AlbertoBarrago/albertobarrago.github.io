@@ -20,8 +20,9 @@ import { escapeHTML } from './utils.js';
 import { startNowPlaying } from './now-playing.js';
 import {
 	articles, getArticleHTML, sortArticlesByDateAscending, sortArticlesByDateDescending,
-	filterArticles, articleTags, articleExcerpt, slugifyHeading,
+	filterArticles, articleTags, articleExcerpt,
 } from './articles.js';
+import { uniqueHeadingId } from './heading-ids.js';
 
 /** @typedef {'space' | 'tetris' | 'pong' | 'flappy'} GameName */
 /** @typedef {{ label: string, key: string }} GameControl */
@@ -617,12 +618,12 @@ function buildArticleTOC(overlay) {
 	);
 	if (headings.length === 0) return;
 
-	const used = new Set();
+	// Ids are baked in by the Markdown renderer (scripts/markdown.mjs) so chapter
+	// links work without JavaScript; only a heading that lacks one gets it here.
+	const used = new Set(Array.from(headings, (heading) => heading.id).filter(Boolean));
 	const entries = Array.from(headings).map((heading) => {
-		let id = slugifyHeading(heading.textContent ?? '');
-		while (used.has(id) || !id) id = `${id || 'section'}-${used.size + 1}`;
-		used.add(id);
-		heading.id = id;
+		if (!heading.id) heading.id = uniqueHeadingId(heading.textContent ?? '', used);
+		const id = heading.id;
 		return /** @type {TocEntry} */ ({
 			id, text: heading.textContent ?? '', level: heading.tagName === 'H2' ? 2 : 3,
 		});
