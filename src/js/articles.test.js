@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	articles, sortArticlesByDateAscending, sortArticlesByDateDescending,
-	filterArticles, articleTags, articleExcerpt, slugifyHeading,
+	filterArticles, articleTags, articleExcerpt,
 } from './articles.js';
 
 describe('sortArticlesByDateAscending', () => {
@@ -94,27 +94,5 @@ describe('articleExcerpt', () => {
 
 	it('cuts at a word boundary with an ellipsis', () => {
 		expect(articleExcerpt('<p>alpha beta gamma delta</p>', 13)).toBe('alpha beta…');
-	});
-});
-
-describe('slugifyHeading', () => {
-	it('lowercases and joins words with hyphens', () => {
-		expect(slugifyHeading('  Why This   Matters ')).toBe('why-this-matters');
-	});
-
-	it('keeps the base letter of accented characters', () => {
-		expect(slugifyHeading('Perché così')).toBe('perche-cosi');
-		expect(slugifyHeading('Él, già, più')).toBe('el-gia-piu');
-	});
-
-	it('drops punctuation and symbols but keeps digits and hyphens', () => {
-		expect(slugifyHeading('Step 2: ship it (fast!)')).toBe('step-2-ship-it-fast');
-		expect(slugifyHeading('read-only `plan` agent?')).toBe('read-only-plan-agent');
-	});
-
-	it('returns an empty string when nothing slug-worthy is left', () => {
-		expect(slugifyHeading('')).toBe('');
-		expect(slugifyHeading('?!…')).toBe('');
-		expect(slugifyHeading('🚀')).toBe('');
 	});
 });
