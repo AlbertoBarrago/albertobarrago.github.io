@@ -562,6 +562,25 @@ button {
 	margin-top: 1rem;
 }
 
+/*
+ * Wide screens: card grids (projects, Homebrew formulae, utils) get a third
+ * column. The output column widens to make room, but only blocks holding a
+ * grid drop the 92ch cap: text output keeps its reading width.
+ */
+@media (min-width: 1200px) {
+	.terminal-output {
+		width: min(100%, 150ch);
+	}
+
+	.output-block:has(.project-list) {
+		max-width: none;
+	}
+
+	.project-list {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
 .utils-category {
 	color: var(--purple);
 	font-size: 0.78rem;
@@ -1050,6 +1069,7 @@ summary.guide-snippet-title::marker {
 .brew-install code {
 	color: var(--green);
 	font-size: 0.82rem;
+	overflow-wrap: anywhere;
 }
 
 .game-list {
@@ -1166,6 +1186,20 @@ summary.guide-snippet-title::marker {
 	height: 1px;
 	background: linear-gradient(90deg, var(--cyan), rgba(187, 154, 247, 0.6) 45%, transparent 85%);
 	box-shadow: 0 0 8px rgba(94, 234, 212, 0.6);
+}
+
+/* Reading progress, drawn over the topbar's bottom rule; scaled by trackReadingProgress. */
+.reader-progress {
+	position: absolute;
+	inset: auto 0 0 0;
+	z-index: 1;
+	height: 2px;
+	background: var(--cyan);
+	box-shadow: 0 0 6px rgba(94, 234, 212, 0.7);
+	transform: scaleX(0);
+	transform-origin: left center;
+	transition: transform 80ms linear;
+	pointer-events: none;
 }
 
 .reader-back {
@@ -1806,6 +1840,35 @@ summary.guide-snippet-title::marker {
 		grid-template-columns: 1fr;
 	}
 
+	/*
+	 * Tag chips stay on one scrolling row instead of wrapping over the first
+	 * posts. The padding (offset by the negative margin) keeps the focus
+	 * outline inside the scroller's clip box; the end padding and
+	 * scroll-padding let a focused chip scroll clear of the right-edge fade.
+	 */
+	/* flex: none: as a scroller its min-height drops to 0, and the column layout would squash it. */
+	.blog-tags {
+		flex: none;
+		flex-wrap: nowrap;
+		margin: 0.7rem -0.3rem 0;
+		padding: 0.3rem 2rem 0.3rem 0.3rem;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-padding-inline: 0.3rem 2rem;
+		scrollbar-width: none;
+		-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+		mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+	}
+
+	.blog-tags::-webkit-scrollbar {
+		display: none;
+	}
+
+	.tag-chip {
+		flex: none;
+		white-space: nowrap;
+	}
+
 	/* The 12-field list has no room beside the mark at this width. */
 	.neofetch {
 		flex-direction: column;
@@ -1840,7 +1903,8 @@ summary.guide-snippet-title::marker {
 
 	.blog-search,
 	.tag-chip,
-	.blog-post-link {
+	.blog-post-link,
+	.reader-progress {
 		transition: none;
 	}
 
