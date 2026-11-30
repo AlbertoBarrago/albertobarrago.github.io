@@ -279,6 +279,15 @@ button {
 	padding: 0.45rem 0 max(0.65rem, env(safe-area-inset-bottom));
 	overflow-x: auto;
 	scrollbar-width: none;
+	/*
+	 * The scrollbar is hidden: fading the right edge hints that more commands
+	 * follow. The end padding matches the fade so the last command scrolls
+	 * fully clear of it, and scroll-padding keeps a focused command clear too.
+	 */
+	padding-inline-end: 2.5rem;
+	scroll-padding-inline-end: 2.5rem;
+	-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+	mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
 }
 
 .mobile-commands::-webkit-scrollbar {
