@@ -125,7 +125,7 @@ function metaLanguage(slug) {
 /** @param {PageMeta['alternates']} alternates */
 function languageSelectorHTML(alternates) {
 	return `<nav class="language-selector" aria-label="${t('Language')}">
-		<a href="${alternates.it ?? '/it/'}" lang="it" hreflang="it" ${language === 'it' ? 'aria-current="page"' : ''} ${alternates.it ? '' : 'title="Versione italiana non disponibile: vai al portfolio italiano"'}>IT</a>
+		<a href="${alternates.it ?? '/it/'}" hreflang="it" ${language === 'it' ? 'aria-current="page"' : ''} ${alternates.it ? '' : `title="${t('Italian version not available: go to the Italian portfolio')}"`}><span lang="it">IT</span></a>
 		<span aria-hidden="true">|</span>
 		<a href="${alternates.en}" lang="en" hreflang="en" ${language === 'en' ? 'aria-current="page"' : ''}>EN</a>
 	</nav>`;
