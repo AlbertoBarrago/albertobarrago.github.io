@@ -20,7 +20,7 @@ import { escapeHTML } from './utils.js';
 import { startNowPlaying } from './now-playing.js';
 import {
 	articles, getArticleHTML, sortArticlesByDateAscending, sortArticlesByDateDescending,
-	filterArticles, articleTags, articleExcerpt,
+	filterArticles, articleTags, articleExcerpt, slugifyHeading,
 } from './articles.js';
 
 /** @typedef {'space' | 'tetris' | 'pong' | 'flappy'} GameName */
@@ -110,6 +110,8 @@ let gameCleanup = null;
 let tocObserver = null;
 /** @type {{ container: HTMLElement, handler: () => void } | null} */
 let tocScrollFallback = null;
+/** @type {(() => void) | null} */
+let readerProgressCleanup = null;
 
 const app = /** @type {HTMLDivElement} */ (document.getElementById('app'));
 
@@ -588,16 +590,20 @@ function articleReaderHTML(slug) {
 			? `<button class="reader-nav-link reader-nav-next" type="button" data-action="read-article" data-slug="${next.slug}">${next.title} →</button>`
 			: '<span></span>',
 	].join('');
-	return `<div class="article-reader" id="article-reader">
+	// One link action: the native share sheet where there is one, otherwise copy (shareArticle also falls back to copy).
+	const linkAction = typeof navigator.share === 'function'
+		? `<button class="reader-action" type="button" data-action="share-article" data-slug="${slug}">${t("share")}</button>`
+		: `<button class="reader-action" type="button" data-action="copy-article-link" data-slug="${slug}">${t("copy link")}</button>`;
+	return `<div class="article-reader" id="article-reader" data-slug="${slug}">
 		<div class="article-reader-topbar">
 			<button class="reader-back" type="button" data-action="close-reader">${t("back")}</button>
 			<div class="reader-actions">
 				${languageSelectorHTML(articlePage(slug).alternates)}
 				<button class="reader-action reader-toc-toggle" type="button" data-action="toggle-toc" id="reader-toc-toggle" hidden>${t("chapters")}</button>
-				<button class="reader-action" type="button" data-action="share-article" data-slug="${slug}">${t("share")}</button>
-				<button class="reader-action" type="button" data-action="copy-article-link" data-slug="${slug}">${t("copy link")}</button>
+				${linkAction}
 				<span class="reader-hint muted">${t("ESC · CLOSE")}</span>
 			</div>
+			<div class="reader-progress" aria-hidden="true"></div>
 		</div>
 		<div class="article-reader-body">
 			<aside class="reader-toc" id="reader-toc" hidden></aside>
@@ -615,15 +621,6 @@ function articleReaderHTML(slug) {
 }
 
 /** @typedef {{ id: string, text: string, level: 2 | 3 }} TocEntry */
-
-/** @param {string} text @returns {string} */
-function slugifyHeading(text) {
-	return text
-		.toLowerCase()
-		.replace(/[^a-z0-9\s-]/g, '')
-		.trim()
-		.replace(/\s+/g, '-');
-}
 
 /** @param {HTMLElement} overlay */
 function buildArticleTOC(overlay) {
@@ -702,17 +699,93 @@ function observeReaderTargets(overlay, headings) {
 	tocScrollFallback = { container, handler: scrollHandler };
 }
 
-/** @param {string} slug */
-function openArticleReader(slug) {
+/**
+ * Drives the reading-progress bar under the reader topbar from the scroll
+ * position of the reader body, one update per animation frame.
+ * @param {HTMLElement} overlay
+ */
+function trackReadingProgress(overlay) {
+	stopReadingProgress();
+	const container = /** @type {HTMLElement} */ (overlay.querySelector('.article-reader-body'));
+	const bar = /** @type {HTMLElement} */ (overlay.querySelector('.reader-progress'));
+	let frame = 0;
+	const update = () => {
+		frame = 0;
+		const scrollable = container.scrollHeight - container.clientHeight;
+		// An article that fits on screen is read in full.
+		const ratio = scrollable > 0 ? Math.min(1, container.scrollTop / scrollable) : 1;
+		bar.style.transform = `scaleX(${ratio})`;
+	};
+	const handler = () => { if (!frame) frame = requestAnimationFrame(update); };
+	container.addEventListener('scroll', handler, { passive: true });
+	// A resize changes the scrollable distance without a scroll event: recompute on both the viewport and the content.
+	const resizeObserver = new ResizeObserver(handler);
+	resizeObserver.observe(container);
+	const content = container.querySelector('article.prose');
+	if (content) resizeObserver.observe(content);
+	readerProgressCleanup = () => {
+		container.removeEventListener('scroll', handler);
+		resizeObserver.disconnect();
+		cancelAnimationFrame(frame);
+	};
+	update();
+}
+
+/** Detaches the reading-progress listener of the open article reader. */
+function stopReadingProgress() {
+	readerProgressCleanup?.();
+	readerProgressCleanup = null;
+}
+
+/**
+ * @returns {string | undefined} the URL fragment on an article path, the id
+ *   of the chapter to open at. The legacy `#article/<slug>` hash lives on
+ *   other paths, so it is never mistaken for a chapter.
+ */
+function articleHeadingFromLocation() {
+	if (!/^(?:\/it)?\/articles\/[^/]+\/?$/.test(window.location.pathname)) return undefined;
+	try {
+		return decodeURIComponent(window.location.hash.slice(1)) || undefined;
+	} catch {
+		// A malformed percent-encoding cannot match a heading id: open at the top.
+		return undefined;
+	}
+}
+
+/**
+ * Scrolls the article reader to the chapter with this id, if there is one.
+ * @param {string} id
+ * @param {ScrollBehavior} behavior
+ * @returns {boolean} whether the chapter exists
+ */
+function scrollArticleTo(id, behavior) {
+	const overlay = document.getElementById('article-reader');
+	const heading = overlay?.querySelector(`.prose #${CSS.escape(id)}`);
+	heading?.scrollIntoView({ behavior, block: 'start' });
+	overlay?.querySelector('#reader-toc')?.classList.remove('is-open');
+	return Boolean(heading);
+}
+
+/**
+ * Opens an article in the reader. The URL becomes the article path: pushed
+ * when coming from another view, left as is (fragment included) on boot and
+ * back/forward. A `heading` from the URL fragment is scrolled to once the
+ * chapter ids exist.
+ * @param {string} slug
+ * @param {string} [heading] chapter id, see slugifyHeading
+ */
+function openArticleReader(slug, heading) {
 	if (language === 'it' && metaLanguage(slug) === 'en') {
-		window.location.assign(articlePath(slug, 'en'));
+		window.location.assign(`${articlePath(slug, 'en')}${heading ? `#${encodeURIComponent(heading)}` : ''}`);
 		return;
 	}
-	document.getElementById('article-reader')?.remove();
+	removeArticleReader();
 	input.blur();
 	const overlay = appendOverlay(articleReaderHTML(slug));
 	overlay.scrollTop = 0;
 	buildArticleTOC(overlay);
+	if (heading) scrollArticleTo(heading, 'auto');
+	trackReadingProgress(overlay);
 	syncOverlayInert();
 	// The post link that opened the reader is now inert: move focus into the reader instead of losing it.
 	if (document.getElementById('blog-index')) {
@@ -736,6 +809,7 @@ function teardownReaderToc() {
 function removeArticleReader() {
 	if (!document.getElementById('article-reader')) return;
 	teardownReaderToc();
+	stopReadingProgress();
 	document.getElementById('article-reader')?.remove();
 	syncOverlayInert();
 }
@@ -760,7 +834,11 @@ function closeArticleReader() {
 
 /** @param {string} slug @returns {string} */
 function articleURL(slug) {
-	return `${window.location.origin}${articlePath(slug, metaLanguage(slug))}`;
+	const base = `${window.location.origin}${articlePath(slug, metaLanguage(slug))}`;
+	// Sharing the open article keeps the chapter in the URL, when it names a real heading.
+	const reader = document.getElementById('article-reader');
+	const heading = reader?.dataset.slug === slug ? articleHeadingFromLocation() : undefined;
+	return heading && reader?.querySelector(`.prose #${CSS.escape(heading)}`) ? `${base}#${heading}` : base;
 }
 
 /** @param {HTMLElement} button @param {string} [label] */
@@ -791,10 +869,13 @@ async function shareArticle(slug, button) {
 	if (navigator.share) {
 		try {
 			await navigator.share({ title: article?.title ?? slug, url });
-		} catch {
-			/* user cancelled the native share sheet */
+			return;
+		} catch (error) {
+			// The reader closed the share sheet: nothing to do.
+			if (error instanceof DOMException && error.name === 'AbortError') return;
+			// Share is exposed but refused (e.g. a permissions policy): this is the only link action, so copy instead.
+			console.warn('Native share failed, copying the link instead.', error);
 		}
-		return;
 	}
 	await copyArticleLink(slug, button);
 }
@@ -1416,7 +1497,7 @@ function articleSlugFromLocation() {
 }
 
 const bootSlug = articleSlugFromLocation();
-if (bootSlug && getArticleHTML(bootSlug)) openArticleReader(bootSlug);
+if (bootSlug && getArticleHTML(bootSlug)) openArticleReader(bootSlug, articleHeadingFromLocation());
 else if (isBlogIndexLocation()) openBlogIndex();
 else if (isGuideLocation()) openGuide(guideTargetFromLocation());
 
@@ -1429,7 +1510,7 @@ window.addEventListener('popstate', () => {
 	}
 	removeGuide();
 	const slug = articleSlugFromLocation();
-	if (slug && getArticleHTML(slug)) openArticleReader(slug);
+	if (slug && getArticleHTML(slug)) openArticleReader(slug, articleHeadingFromLocation());
 	else if (isBlogIndexLocation()) {
 		removeArticleReader();
 		openBlogIndex();
@@ -1597,9 +1678,12 @@ app.addEventListener('click', (event) => {
 	}
 	const headingTarget = /** @type {HTMLElement | null} */ (target.closest('[data-action="goto-heading"]'));
 	if (headingTarget?.dataset.target) {
-		const reader = document.getElementById('article-reader');
-		document.getElementById(headingTarget.dataset.target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-		reader?.querySelector('#reader-toc')?.classList.remove('is-open');
+		const id = headingTarget.dataset.target;
+		const slug = document.getElementById('article-reader')?.dataset.slug;
+		// Replaced, not pushed, like the guide: chapters are shareable without filling the back stack.
+		if (scrollArticleTo(id, 'smooth') && slug) {
+			window.history.replaceState(null, '', `${articlePath(slug, metaLanguage(slug))}#${id}`);
+		}
 		return;
 	}
 	const commandTarget = /** @type {HTMLElement | null} */ (target.closest('[data-command]'));
