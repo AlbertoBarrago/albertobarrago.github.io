@@ -7,7 +7,7 @@ import { language, locale, homePath, articlePath, articlesIndexPath, guidePath, 
 
 import {
 	name, role, location, profile, skills, experience,
-	openSource, brewFormulas, utils, agentPlaybook, links, version, downloadCv,
+	openSource, brewFormulas, utils, agentPlaybook, contactLinks, musicPicks, version, downloadCv,
 } from './index.js';
 import { inlineMarkup, guideDiagrams, guideSections, isoDay, wrapIndex } from './agent-playbook.js';
 import { guideArticleHTML, guideCardHTML, guideContentsHTML, ROADMAP_ID, CHANGELOG_ID } from './agent-playbook-view.js';
@@ -29,17 +29,6 @@ import {
 const PROMPT = 'alberto@portfolio:~';
 /** Page load timestamp, used as the shell's uptime origin. */
 const BOOT_TIME = Date.now();
-const MUSIC_PICKS = Object.freeze([
-	['Beyond Beliefs', 'Ben Böhmer'],
-	['Father Ocean (Ben Böhmer Remix)', 'Monolink, Ben Böhmer'],
-	['Wicked Games', 'Parra for Cuva, Anna Naklab'],
-	['Mi Mujer', 'Nicolas Jaar'],
-	['Empty Floor', 'Jan Blomqvist'],
-	['Abu Simbel', 'Adriatique, WhoMadeWho'],
-	['Fingerprint', 'Lane 8'],
-	['Rej', 'Âme'],
-	['The Rapture Pt.III', '&ME'],
-]);
 const COMMAND_NAMES = Object.freeze([
 	'help', 'about', 'skills', 'experience', 'projects', 'articles', 'playbook', 'utils', 'contact', 'cv', 'privacy',
 	'games', 'play', 'ls', 'tree', 'neofetch', 'history', 'date', 'clear', 'rss', 'music',
@@ -258,8 +247,8 @@ function dailyMusicHTML() {
 	}).formatToParts(new Date());
 	const date = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
 	const day = Math.floor(Date.UTC(Number(date.year), Number(date.month) - 1, Number(date.day)) / 86400000);
-	const start = day % MUSIC_PICKS.length;
-	const picks = Array.from({ length: 3 }, (_, index) => MUSIC_PICKS[(start + index * 4) % MUSIC_PICKS.length]);
+	const start = day % musicPicks.length;
+	const picks = Array.from({ length: 3 }, (_, index) => musicPicks[(start + index * 4) % musicPicks.length]);
 	return `<p class="output-title">${t("Today's recommendations")}</p>
 <ul class="music-picks">${picks.map(([title, artist]) => `<li><a class="terminal-link" href="https://open.spotify.com/search/${encodeURIComponent(`${title} ${artist}`)}" target="_blank" rel="noopener noreferrer">${escapeHTML(title)}</a> <span class="muted">— ${escapeHTML(artist)}</span></li>`).join('')}</ul>
 <p class="output-note">${t('Three picks from my listening rotation, changing daily. Links open Spotify search.')}</p>`;
@@ -982,10 +971,9 @@ async function copyGuideLink(button, target) {
 
 function contactHTML() {
 	return `<div class="output-title">${t("Let's build something useful")}</div>
-<div class="key-value"><span class="label">email</span><a class="terminal-link" href="${links.email}">albertobarrago@gmail.com</a>
-<span class="label">github</span><a class="terminal-link" href="${links.github}" target="_blank" rel="noopener noreferrer">github.com/AlbertoBarrago ↗</a>
-<span class="label">bluesky</span><a class="terminal-link" href="${links.bsky}" target="_blank" rel="noopener noreferrer">@albzoser.bsky.social ↗</a>
-<span class="label">${t("location")}</span><span>${location}</span></div>`;
+<div class="key-value">${contactLinks.map(({ label, href, text, external }) =>
+		`<span class="label">${label}</span><a class="terminal-link" href="${href}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${text}${external ? ' ↗' : ''}</a>\n`
+	).join('')}<span class="label">${t("location")}</span><span>${location}</span></div>`;
 }
 
 function gamesHTML() {
