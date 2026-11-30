@@ -1770,12 +1770,19 @@ summary.guide-snippet-title::marker {
 		box-shadow: 0 0 30px rgba(11, 15, 20, 0.8);
 		padding: 4.5rem 1.25rem 1.5rem;
 		transform: translateX(-100%);
-		transition: transform 180ms ease;
+		/*
+		 * Hidden once closed so its links leave the tab order and the a11y tree.
+		 * Visibility flips only after the slide out, and at once on open.
+		 */
+		visibility: hidden;
+		transition: transform 180ms ease, visibility 0s linear 180ms;
 		overflow-y: auto;
 	}
 
 	.reader-toc.is-open {
 		transform: translateX(0);
+		visibility: visible;
+		transition: transform 180ms ease, visibility 0s;
 	}
 }
 
