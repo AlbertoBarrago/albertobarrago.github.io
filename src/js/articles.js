@@ -89,25 +89,6 @@ function articleExcerpt(html, limit = 220) {
 	return `${text.slice(0, limit).replace(/\s+\S*$/, '')}…`;
 }
 
-/**
- * Turns a heading's text into the id the article reader gives it, so a
- * chapter can be linked as `#<id>`. Accented letters keep their base letter
- * ("perché" becomes "perche") instead of being dropped; any other character
- * that is not a letter, digit, space or hyphen is removed. Returns an empty
- * string when nothing is left: the caller picks a fallback id.
- * @param {string} text
- * @returns {string}
- */
-function slugifyHeading(text) {
-	return text
-		.normalize('NFD')
-		.replace(/\p{M}/gu, '')
-		.toLowerCase()
-		.replace(/[^a-z0-9\s-]/g, '')
-		.trim()
-		.replace(/\s+/g, '-');
-}
-
 const italianModules = /** @type {Record<string, RenderedArticle>} */ (
 	import.meta.glob('/src/content/articles/it/*.md', { eager: true })
 );
@@ -144,5 +125,5 @@ function getArticleHTML(slug) {
 
 export {
 	articles, getArticleHTML, sortArticlesByDateAscending, sortArticlesByDateDescending,
-	filterArticles, articleTags, articleExcerpt, slugifyHeading,
+	filterArticles, articleTags, articleExcerpt,
 };
