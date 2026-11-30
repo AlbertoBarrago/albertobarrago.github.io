@@ -279,6 +279,15 @@ button {
 	padding: 0.45rem 0 max(0.65rem, env(safe-area-inset-bottom));
 	overflow-x: auto;
 	scrollbar-width: none;
+	/*
+	 * The scrollbar is hidden: fading the right edge hints that more commands
+	 * follow. The end padding matches the fade so the last command scrolls
+	 * fully clear of it, and scroll-padding keeps a focused command clear too.
+	 */
+	padding-inline-end: 2.5rem;
+	scroll-padding-inline-end: 2.5rem;
+	-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+	mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
 }
 
 .mobile-commands::-webkit-scrollbar {
@@ -337,6 +346,16 @@ button {
 .reader-toc-link:focus-visible {
 	outline: 1px solid var(--cyan);
 	outline-offset: 3px;
+}
+
+/*
+ * Headings with tabindex="-1" only receive focus from script, so screen readers
+ * announce an overlay's title when it opens. They are not interactive, and
+ * Chrome reports programmatic focus as :focus-visible when the page was opened
+ * by deep link, which would draw a ring on load: never outline them.
+ */
+:is(h1, h2, h3, h4, h5, h6)[tabindex="-1"]:focus {
+	outline: none;
 }
 
 .command,
@@ -1373,15 +1392,6 @@ summary.guide-snippet-title::marker {
 	font-size: clamp(1.5rem, 4vw, 2rem);
 	line-height: 1.2;
 	text-shadow: 0 0 12px rgba(94, 234, 212, 0.45);
-}
-
-.blog-title:focus {
-	outline: none;
-}
-
-.blog-title:focus-visible {
-	outline: 1px solid var(--cyan);
-	outline-offset: 4px;
 }
 
 .blog-intro {
