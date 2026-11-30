@@ -1572,109 +1572,81 @@ input.addEventListener('keydown', (event) => {
 	}
 });
 
+/**
+ * Click handlers for `[data-action]` elements, keyed by action name. A handler
+ * gets the element carrying the action and the click event; returning `false`
+ * means it did not handle the click (a missing `data-*` value, a modified
+ * click on a link), which then falls through to `[data-command]` and the
+ * terminal focus logic like any other click. Actions are never nested, so the
+ * nearest `[data-action]` ancestor is the one that applies.
+ * @type {Readonly<Record<string, (element: HTMLElement, event: MouseEvent) => boolean | void>>}
+ */
+const CLICK_ACTIONS = Object.freeze({
+	'read-article': (element) => {
+		if (!element.dataset.slug) return false;
+		openArticleReader(element.dataset.slug);
+	},
+	'close-reader': () => closeArticleReader(),
+	'close-blog': () => closeBlogIndex(),
+	'filter-tag': (element) => toggleBlogTag(element.dataset.tag ?? ''),
+	'toggle-sort': () => toggleBlogOrder(),
+	'reset-blog-filters': () => resetBlogFilters(),
+	'share-article': (element) => {
+		if (!element.dataset.slug) return false;
+		shareArticle(element.dataset.slug, element);
+	},
+	'copy-article-link': (element) => {
+		if (!element.dataset.slug) return false;
+		copyArticleLink(element.dataset.slug, element);
+	},
+	'open-diagram': (element, event) => {
+		// Modified or middle clicks keep the link's default: the SVG in a new tab.
+		if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
+		event.preventDefault();
+		openDiagramViewer(Number(element.dataset.diagram), element);
+	},
+	'diagram-prev': () => showDiagram(diagramIndex - 1),
+	'diagram-next': () => showDiagram(diagramIndex + 1),
+	'close-diagram': () => closeDiagramViewer(),
+	'copy-snippet': (element) => { copySnippet(element); },
+	'goto-guide': (element) => {
+		if (!element.dataset.target) return false;
+		openGuide(element.dataset.target);
+	},
+	'open-guide': (element) => openGuide(element.dataset.target),
+	'copy-guide-link': (element) => { copyGuideLink(element, element.dataset.target); },
+	'close-guide': () => closeGuide(),
+	'toggle-toc': (element) => {
+		element.closest('.article-reader')?.querySelector('.reader-toc')?.classList.toggle('is-open');
+	},
+	'goto-heading': (element) => {
+		const id = element.dataset.target;
+		if (!id) return false;
+		const slug = document.getElementById('article-reader')?.dataset.slug;
+		// Replaced, not pushed, like the guide: chapters are shareable without filling the back stack.
+		if (scrollArticleTo(id, 'smooth') && slug) {
+			window.history.replaceState(null, '', `${articlePath(slug, metaLanguage(slug))}#${id}`);
+		}
+	},
+	'exit-game': () => exitGame(),
+});
+
 app.addEventListener('click', (event) => {
 	const target = /** @type {HTMLElement} */ (event.target);
 	const openToc = document.querySelector('.reader-toc.is-open');
 	if (openToc && !target.closest('.reader-toc') && !target.closest('[data-action="toggle-toc"]')) {
 		openToc.classList.remove('is-open');
 	}
-	const readArticleTarget = /** @type {HTMLElement | null} */ (target.closest('[data-action="read-article"]'));
-	if (readArticleTarget?.dataset.slug) {
-		openArticleReader(readArticleTarget.dataset.slug);
-		return;
-	}
-	if (target.closest('[data-action="close-reader"]')) {
-		closeArticleReader();
-		return;
-	}
-	if (target.closest('[data-action="close-blog"]')) {
-		closeBlogIndex();
-		return;
-	}
-	const tagTarget = /** @type {HTMLElement | null} */ (target.closest('[data-action="filter-tag"]'));
-	if (tagTarget) {
-		toggleBlogTag(tagTarget.dataset.tag ?? '');
-		return;
-	}
-	if (target.closest('[data-action="toggle-sort"]')) {
-		toggleBlogOrder();
-		return;
-	}
-	if (target.closest('[data-action="reset-blog-filters"]')) {
-		resetBlogFilters();
-		return;
-	}
-	const shareTarget = /** @type {HTMLElement | null} */ (target.closest('[data-action="share-article"]'));
-	if (shareTarget?.dataset.slug) {
-		shareArticle(shareTarget.dataset.slug, shareTarget);
-		return;
-	}
-	const copyTarget = /** @type {HTMLElement | null} */ (target.closest('[data-action="copy-article-link"]'));
-	if (copyTarget?.dataset.slug) {
-		copyArticleLink(copyTarget.dataset.slug, copyTarget);
-		return;
-	}
-	const diagramTarget = /** @type {HTMLElement | null} */ (target.closest('[data-action="open-diagram"]'));
-	// Modified or middle clicks keep the link's default: the SVG in a new tab.
-	if (diagramTarget && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) {
-		event.preventDefault();
-		openDiagramViewer(Number(diagramTarget.dataset.diagram), diagramTarget);
-		return;
-	}
-	if (target.closest('[data-action="diagram-prev"]')) {
-		showDiagram(diagramIndex - 1);
-		return;
-	}
-	if (target.closest('[data-action="diagram-next"]')) {
-		showDiagram(diagramIndex + 1);
-		return;
-	}
-	// The close button, or a click on the empty stage around the diagram.
-	if (target.closest('[data-action="close-diagram"]') || target.classList.contains('diagram-viewer-stage')) {
+	const actionTarget = /** @type {HTMLElement | null} */ (target.closest('[data-action]'));
+	const action = actionTarget ? CLICK_ACTIONS[actionTarget.dataset.action ?? ''] : undefined;
+	if (actionTarget && action && action(actionTarget, event) !== false) return;
+	// A click on the empty stage around the diagram closes the viewer, like its close button.
+	if (target.classList.contains('diagram-viewer-stage')) {
 		closeDiagramViewer();
-		return;
-	}
-	const snippetCopyTarget = /** @type {HTMLElement | null} */ (target.closest('[data-action="copy-snippet"]'));
-	if (snippetCopyTarget) {
-		copySnippet(snippetCopyTarget);
-		return;
-	}
-	const guideTarget = /** @type {HTMLElement | null} */ (target.closest('[data-action="goto-guide"]'));
-	if (guideTarget?.dataset.target) {
-		openGuide(guideTarget.dataset.target);
-		return;
-	}
-	const openGuideTarget = /** @type {HTMLElement | null} */ (target.closest('[data-action="open-guide"]'));
-	if (openGuideTarget) {
-		openGuide(openGuideTarget.dataset.target);
-		return;
-	}
-	const guideLinkTarget = /** @type {HTMLElement | null} */ (target.closest('[data-action="copy-guide-link"]'));
-	if (guideLinkTarget) {
-		copyGuideLink(guideLinkTarget, guideLinkTarget.dataset.target);
-		return;
-	}
-	if (target.closest('[data-action="close-guide"]')) {
-		closeGuide();
-		return;
-	}
-	if (target.closest('[data-action="toggle-toc"]')) {
-		target.closest('.article-reader')?.querySelector('.reader-toc')?.classList.toggle('is-open');
-		return;
-	}
-	const headingTarget = /** @type {HTMLElement | null} */ (target.closest('[data-action="goto-heading"]'));
-	if (headingTarget?.dataset.target) {
-		const id = headingTarget.dataset.target;
-		const slug = document.getElementById('article-reader')?.dataset.slug;
-		// Replaced, not pushed, like the guide: chapters are shareable without filling the back stack.
-		if (scrollArticleTo(id, 'smooth') && slug) {
-			window.history.replaceState(null, '', `${articlePath(slug, metaLanguage(slug))}#${id}`);
-		}
 		return;
 	}
 	const commandTarget = /** @type {HTMLElement | null} */ (target.closest('[data-command]'));
 	if (commandTarget?.dataset.command) executeCommand(commandTarget.dataset.command);
-	if (target.closest('[data-action="exit-game"]')) exitGame();
 	if (!target.closest('a') && !document.getElementById('game-overlay') && !document.getElementById('article-reader') && !document.getElementById('blog-index') && !document.getElementById('guide-reader')) {
 		input.focus({ preventScroll: true });
 	}
