@@ -345,6 +345,7 @@ const italian = {
 	"Copy the guide link": "Copia il link alla guida",
 	"More": "Altro",
 	"Language": "Lingua",
+	"Italian version not available: go to the Italian portfolio": "Versione italiana non disponibile: vai al portfolio italiano",
 	"Senior Software Engineer and product builder designing reliable systems and shipping production software across web, mobile, cloud, and AI.": "Senior Software Engineer e product builder: progetto sistemi affidabili e realizzo software per web, mobile, cloud e AI.",
 	"Privacy: no cookies": "Privacy: niente cookie",
 	"in English": "in inglese",
