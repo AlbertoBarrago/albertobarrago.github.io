@@ -698,6 +698,34 @@ const links = {
 	bsky: "https://bsky.app/profile/albzoser.bsky.social"
 };
 
+/**
+ * @typedef {{ label: string, href: string, text: string, external: boolean }} ContactLink
+ * `text` is the display form of `href`; external links open in a new tab.
+ */
+
+/** @type {readonly ContactLink[]} */
+const contactLinks = Object.freeze([
+	{ label: "email", href: links.email, text: email, external: false },
+	{ label: "github", href: links.github, text: "github.com/AlbertoBarrago", external: true },
+	{ label: "bluesky", href: links.bsky, text: "@albzoser.bsky.social", external: true }
+]);
+
+/**
+ * Tracks the `music` command rotates through, as [title, artist] pairs.
+ * @type {readonly (readonly [title: string, artist: string])[]}
+ */
+const musicPicks = Object.freeze([
+	["Beyond Beliefs", "Ben Böhmer"],
+	["Father Ocean (Ben Böhmer Remix)", "Monolink, Ben Böhmer"],
+	["Wicked Games", "Parra for Cuva, Anna Naklab"],
+	["Mi Mujer", "Nicolas Jaar"],
+	["Empty Floor", "Jan Blomqvist"],
+	["Abu Simbel", "Adriatique, WhoMadeWho"],
+	["Fingerprint", "Lane 8"],
+	["Rej", "Âme"],
+	["The Rapture Pt.III", "&ME"]
+]);
+
 const version = pkg.version;
 
 const downloadCv = () => {
@@ -720,6 +748,8 @@ export {
 	utils,
 	agentPlaybook,
 	links,
+	contactLinks,
+	musicPicks,
 	version,
 	downloadCv
 };

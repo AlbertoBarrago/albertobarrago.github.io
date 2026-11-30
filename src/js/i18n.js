@@ -343,7 +343,23 @@ const italian = {
 	"Copy the link to this section": "Copia il link a questa sezione",
 	"open the guide": "apri la guida",
 	"Copy the guide link": "Copia il link alla guida",
-	"More": "Altro"
+	"More": "Altro",
+	"Language": "Lingua",
+	"Senior Software Engineer and product builder designing reliable systems and shipping production software across web, mobile, cloud, and AI.": "Senior Software Engineer e product builder: progetto sistemi affidabili e realizzo software per web, mobile, cloud e AI.",
+	"Privacy: no cookies": "Privacy: niente cookie",
+	"in English": "in inglese",
+	"Available in English": "Disponibile in inglese",
+	"Type": "Scrivi",
+	"to explore.": "per esplorare.",
+	"to explore, or use the shortcuts below.": "per esplorare, oppure usa i comandi qui sotto.",
+	"Tip: press": "Premi",
+	"to autocomplete and": "per completare e",
+	"for history.": "per la cronologia.",
+	"Games open fullscreen. Press": "I giochi si aprono a schermo intero. Premi",
+	"to return.": "per tornare.",
+	"Try": "Prova",
+	"to see available commands.": "per vedere i comandi disponibili.",
+	"Type help to see the list of available commands.": "Scrivi help per vedere i comandi disponibili."
 };
 
 /**
