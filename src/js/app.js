@@ -586,7 +586,7 @@ function articleReaderHTML(slug) {
 			<button class="reader-back" type="button" data-action="close-reader">${t("back")}</button>
 			<div class="reader-actions">
 				${languageSelectorHTML(articlePage(slug).alternates)}
-				<button class="reader-action reader-toc-toggle" type="button" data-action="toggle-toc" id="reader-toc-toggle" hidden>${t("chapters")}</button>
+				<button class="reader-action reader-toc-toggle" type="button" data-action="toggle-toc" id="reader-toc-toggle" aria-expanded="false" hidden>${t("chapters")}</button>
 				${linkAction}
 				<span class="reader-hint muted">${t("ESC · CLOSE")}</span>
 			</div>
@@ -748,9 +748,46 @@ function articleHeadingFromLocation() {
 function scrollArticleTo(id, behavior) {
 	const overlay = document.getElementById('article-reader');
 	const heading = overlay?.querySelector(`.prose #${CSS.escape(id)}`);
+	if (heading instanceof HTMLElement) focusReaderTarget(heading);
 	heading?.scrollIntoView({ behavior, block: 'start' });
-	overlay?.querySelector('#reader-toc')?.classList.remove('is-open');
+	setReaderTocOpen(overlay, false);
 	return Boolean(heading);
+}
+
+/**
+ * Moves focus to a chapter heading or guide section the reader just jumped to,
+ * so keyboard focus follows the view instead of staying on a TOC link that may
+ * sit in a closed, offscreen drawer. Focus happens before the scroll and with
+ * `preventScroll`, so it never cuts a smooth scroll short.
+ * @param {HTMLElement} target
+ */
+function focusReaderTarget(target) {
+	// Headings are not focusable: -1 makes them focusable from script only (no outline, see page.css).
+	if (!target.hasAttribute('tabindex')) target.tabIndex = -1;
+	target.focus({ preventScroll: true });
+}
+
+/**
+ * Opens or closes a reader's chapters drawer (narrow screens only: on desktop
+ * the TOC is a sidebar and `.is-open` has no effect). The closed drawer is
+ * `visibility: hidden` in page.css, which keeps its links out of the tab order.
+ * @param {Element | null} overlay the article or guide reader
+ * @param {boolean} open
+ * @param {{ focus?: boolean }} [options] move focus into the drawer on open, back to the toggle on close
+ */
+function setReaderTocOpen(overlay, open, { focus = false } = {}) {
+	const toc = overlay?.querySelector('.reader-toc');
+	if (!(toc instanceof HTMLElement)) return;
+	toc.classList.toggle('is-open', open);
+	const toggle = overlay?.querySelector('[data-action="toggle-toc"]');
+	toggle?.setAttribute('aria-expanded', String(open));
+	if (!focus) return;
+	const link = toc.querySelector('.reader-toc-link.is-active') ?? toc.querySelector('.reader-toc-link');
+	const destination = open ? link : toggle;
+	if (!(destination instanceof HTMLElement)) return;
+	destination.focus({ preventScroll: true });
+	// The drawer keeps its last scroll position: bring the focused chapter into view inside it.
+	if (open) destination.scrollIntoView({ block: 'nearest' });
 }
 
 /**
@@ -771,11 +808,12 @@ function openArticleReader(slug, heading) {
 	const overlay = appendOverlay(articleReaderHTML(slug));
 	overlay.scrollTop = 0;
 	buildArticleTOC(overlay);
-	if (heading) scrollArticleTo(heading, 'auto');
+	// scrollArticleTo also focuses the chapter heading when the fragment names one.
+	const headingFound = heading ? scrollArticleTo(heading, 'auto') : false;
 	trackReadingProgress(overlay);
 	syncOverlayInert();
 	// The post link that opened the reader is now inert: move focus into the reader instead of losing it.
-	if (document.getElementById('blog-index')) {
+	if (document.getElementById('blog-index') && !headingFound) {
 		/** @type {HTMLElement} */ (overlay.querySelector('.reader-back')).focus({ preventScroll: true });
 	}
 	updatePageMetadata(articlePage(slug));
@@ -968,7 +1006,7 @@ function guideReaderHTML() {
 			<button class="reader-back" type="button" data-action="close-guide">${t('back')}</button>
 			<div class="reader-actions">
 				${languageSelectorHTML(guidePage().alternates)}
-				<button class="reader-action reader-toc-toggle" type="button" data-action="toggle-toc" aria-controls="guide-toc">${t('chapters')}</button>
+				<button class="reader-action reader-toc-toggle" type="button" data-action="toggle-toc" aria-controls="guide-toc" aria-expanded="false">${t('chapters')}</button>
 				<button class="reader-action" type="button" data-action="copy-guide-link" aria-label="${t('Copy the guide link')}">${t('copy link')}</button>
 				<span class="reader-hint muted" aria-hidden="true">${t('ESC · CLOSE')}</span>
 			</div>
@@ -994,8 +1032,10 @@ function guideTargetFromLocation() {
 /** @param {string} id @param {ScrollBehavior} behavior */
 function scrollGuideTo(id, behavior) {
 	const overlay = document.getElementById('guide-reader');
-	overlay?.querySelector(`#${CSS.escape(id)}`)?.scrollIntoView({ behavior, block: 'start' });
-	overlay?.querySelector('.reader-toc')?.classList.remove('is-open');
+	const target = overlay?.querySelector(`#${CSS.escape(id)}`);
+	if (target instanceof HTMLElement) focusReaderTarget(target);
+	target?.scrollIntoView({ behavior, block: 'start' });
+	setReaderTocOpen(overlay, false);
 }
 
 /**
@@ -1617,7 +1657,9 @@ const CLICK_ACTIONS = Object.freeze({
 	'copy-guide-link': (element) => { copyGuideLink(element, element.dataset.target); },
 	'close-guide': () => closeGuide(),
 	'toggle-toc': (element) => {
-		element.closest('.article-reader')?.querySelector('.reader-toc')?.classList.toggle('is-open');
+		const overlay = /** @type {HTMLElement | null} */ (element.closest('.article-reader'));
+		const open = !overlay?.querySelector('.reader-toc')?.classList.contains('is-open');
+		setReaderTocOpen(overlay, open, { focus: true });
 	},
 	'goto-heading': (element) => {
 		const id = element.dataset.target;
@@ -1635,7 +1677,8 @@ app.addEventListener('click', (event) => {
 	const target = /** @type {HTMLElement} */ (event.target);
 	const openToc = document.querySelector('.reader-toc.is-open');
 	if (openToc && !target.closest('.reader-toc') && !target.closest('[data-action="toggle-toc"]')) {
-		openToc.classList.remove('is-open');
+		// Return focus to the toggle only when it was inside the drawer, which is about to be hidden.
+		setReaderTocOpen(openToc.closest('.article-reader'), false, { focus: openToc.contains(document.activeElement) });
 	}
 	const actionTarget = /** @type {HTMLElement | null} */ (target.closest('[data-action]'));
 	const action = actionTarget ? CLICK_ACTIONS[actionTarget.dataset.action ?? ''] : undefined;
