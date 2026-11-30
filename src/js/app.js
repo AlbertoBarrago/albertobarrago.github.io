@@ -20,7 +20,7 @@ import { escapeHTML } from './utils.js';
 import { startNowPlaying } from './now-playing.js';
 import {
 	articles, getArticleHTML, sortArticlesByDateAscending, sortArticlesByDateDescending,
-	filterArticles, articleTags, articleExcerpt,
+	filterArticles, articleTags, articleExcerpt, slugifyHeading,
 } from './articles.js';
 
 /** @typedef {'space' | 'tetris' | 'pong' | 'flappy'} GameName */
@@ -600,15 +600,6 @@ function articleReaderHTML(slug) {
 }
 
 /** @typedef {{ id: string, text: string, level: 2 | 3 }} TocEntry */
-
-/** @param {string} text @returns {string} */
-function slugifyHeading(text) {
-	return text
-		.toLowerCase()
-		.replace(/[^a-z0-9\s-]/g, '')
-		.trim()
-		.replace(/\s+/g, '-');
-}
 
 /** @param {HTMLElement} overlay */
 function buildArticleTOC(overlay) {
