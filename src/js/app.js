@@ -45,8 +45,9 @@ const COMMAND_NAMES = Object.freeze([
 	'games', 'play', 'ls', 'tree', 'neofetch', 'history', 'date', 'clear', 'rss', 'music',
 ]);
 const MOBILE_COMMANDS = Object.freeze([
-	['help', 'help'], ['about', 'about'], ['skills', 'skills'],
-	['projects', 'projects'], ['articles', 'articles'], ['utils', 'utils'], ['games', 'games'], ['contact', 'contact'],
+	['help', 'help'], ['about', 'about'], ['projects', 'projects'], ['articles', 'articles'],
+	['playbook', 'playbook'], ['experience', 'experience'], ['skills', 'skills'],
+	['utils', 'utils'], ['games', 'games'], ['contact', 'contact'],
 ]);
 
 /** @type {Readonly<Record<GameName, string>>} */
