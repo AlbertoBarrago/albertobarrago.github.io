@@ -251,7 +251,7 @@ function dailyMusicHTML() {
 	const start = day % musicPicks.length;
 	const picks = Array.from({ length: 3 }, (_, index) => musicPicks[(start + index * 4) % musicPicks.length]);
 	return `<p class="output-title">${t("Today's recommendations")}</p>
-<ul class="music-picks">${picks.map(([title, artist]) => `<li><a class="terminal-link" href="https://open.spotify.com/search/${encodeURIComponent(`${title} ${artist}`)}" target="_blank" rel="noopener noreferrer">${escapeHTML(title)}</a> <span class="muted">— ${escapeHTML(artist)}</span></li>`).join('')}</ul>
+<ul class="music-picks">${picks.map(([title, artist]) => `<li><a class="terminal-link" href="https://open.spotify.com/search/${encodeURIComponent(`${title} ${artist}`)}" target="_blank" rel="noopener noreferrer">${escapeHTML(title)}</a> <span class="muted">· ${escapeHTML(artist)}</span></li>`).join('')}</ul>
 <p class="output-note">${t('Three picks from my listening rotation, changing daily. Links open Spotify search.')}</p>`;
 }
 
