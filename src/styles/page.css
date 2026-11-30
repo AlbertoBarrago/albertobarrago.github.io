@@ -339,6 +339,16 @@ button {
 	outline-offset: 3px;
 }
 
+/*
+ * Headings with tabindex="-1" only receive focus from script, so screen readers
+ * announce an overlay's title when it opens. They are not interactive, and
+ * Chrome reports programmatic focus as :focus-visible when the page was opened
+ * by deep link, which would draw a ring on load: never outline them.
+ */
+:is(h1, h2, h3, h4, h5, h6)[tabindex="-1"]:focus {
+	outline: none;
+}
+
 .command,
 .terminal-link {
 	color: var(--cyan);
@@ -1373,15 +1383,6 @@ summary.guide-snippet-title::marker {
 	font-size: clamp(1.5rem, 4vw, 2rem);
 	line-height: 1.2;
 	text-shadow: 0 0 12px rgba(94, 234, 212, 0.45);
-}
-
-.blog-title:focus {
-	outline: none;
-}
-
-.blog-title:focus-visible {
-	outline: 1px solid var(--cyan);
-	outline-offset: 4px;
 }
 
 .blog-intro {
