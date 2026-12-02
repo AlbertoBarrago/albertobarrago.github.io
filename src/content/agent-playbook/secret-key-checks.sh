@@ -21,3 +21,9 @@ grep -o '^[A-Z_]*=' "$ENV_FILE"
 #   grep -c '^STRIPE_API_KEY=' "$ENV_FILE"   one key, a count, no value
 
 # If a value does get printed: say so at once and rotate the secret.
+
+# A secret pasted from the clipboard: strip whitespace first, since a token
+# copied from a wrapped terminal line carries spaces. Check its shape, not its value.
+TOKEN=$(pbpaste | tr -d '[:space:]')
+echo "length ${#TOKEN}, prefix ok: $([[ $TOKEN == ghp_* ]] && echo yes || echo no)"
+# Then smoke-test it locally (one authenticated call) before storing it as a CI secret.

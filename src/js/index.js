@@ -22,6 +22,8 @@ import globalSettingsGuard from "../content/agent-playbook/global-settings-guard
 import prChecksWait from "../content/agent-playbook/pr-checks-wait.sh?raw";
 import agentShellAliases from "../content/agent-playbook/agent-shell-aliases.sh?raw";
 import stableWorktrees from "../content/agent-playbook/stable-worktrees.sh?raw";
+import memoryByFolder from "../content/agent-playbook/memory-by-folder.sh?raw";
+import interactivePrompts from "../content/agent-playbook/interactive-prompts.sh?raw";
 
 const name = "Alberto Barrago";
 const role = "Senior Software Engineer";
@@ -563,13 +565,15 @@ const agentPlaybook = {
 		{
 			id: "secrets-in-transcript",
 			added: "2026-11-18",
+			updated: "2026-12-02",
 			title: t("A secret printed once is already gone"),
 			why: t("Whatever an agent prints enters the transcript, and the transcript goes to the model provider. A quick `cat .env` or a loose `grep` to check that a key exists is enough to ship its value out of your machine, and deleting the message afterwards does not take it back."),
 			steps: [
 				t("Write the rule in the global CLAUDE.md: never print anything that can hold a secret, so no `cat`, `head`, `env`, `printenv`, `echo` or plain `grep` on it."),
 				t("Check a key by name or count only: `grep -q`, `grep -c`, or the list of key names."),
 				t("Anchor the pattern to the exact key: a loose one matches other keys and prints their values."),
-				t("If a value does get printed, the agent says so at once and the secret is rotated, not just deleted from the chat.")
+				t("If a value does get printed, the agent says so at once and the secret is rotated, not just deleted from the chat."),
+				t("A secret pasted from the clipboard is stripped of whitespace first: a token copied from a wrapped terminal line carries spaces, and a CI job fails on it with no visible error. Check its length and prefix without printing it, and smoke-test it locally before storing it as a CI secret.")
 			],
 			snippets: [
 				{ id: "secret-key-checks", title: t("Checks that print no values"), language: "bash", code: secretKeyChecks }
@@ -633,6 +637,34 @@ const agentPlaybook = {
 			snippets: [
 				{ id: "stable-worktrees", title: t("Stable worktrees and cleanup"), language: "bash", code: stableWorktrees }
 			]
+		},
+		{
+			id: "memory-by-folder",
+			added: "2026-12-02",
+			title: t("Agent memory follows the folder you launch from"),
+			why: t("Claude Code saves its auto memory per launch folder. Start sessions from a parent folder that holds all your repos and two things go wrong: facts about one project land in the parent's memory, out of reach when you later open that repo, and rules saved there for every project only load when a session starts in that same folder."),
+			steps: [
+				t("Rules meant for every project, like \"use this tool instead of that one\", go in the global CLAUDE.md, never in a memory."),
+				t("Work on one project from inside its repo: when a session started in the parent folder turns out to be about one project, the agent says so first and proposes relaunching there."),
+				t("Audit what the parent folder's memory has collected: move the general rules into the global CLAUDE.md, delete the ones it already covers, and keep only what really belongs to that folder.")
+			],
+			snippets: [
+				{ id: "memory-by-folder", title: t("Where memory goes, and where rules belong"), language: "bash", code: memoryByFolder }
+			]
+		},
+		{
+			id: "interactive-prompts",
+			added: "2026-12-02",
+			title: t("The agent's shell has no keyboard"),
+			why: t("Commands that ask for a password, a one-time code or a yes/no confirmation need a terminal. The agent's shell has none: the prompt reads end-of-file and the command dies with an error that looks like a bug, or it waits forever."),
+			steps: [
+				t("Run interactive commands in a terminal pane next to the session, where the human types, and keep the pane open when the command ends."),
+				t("Read the outcome back from the pane, filtering for the lines that say how it went, and never print what the human typed or a secret the command shows."),
+				t("Prefer a non-interactive path when the tool has one: a flag, a token from the keychain, or an environment variable set by the human.")
+			],
+			snippets: [
+				{ id: "interactive-prompts", title: t("Prompts in a pane, results read back"), language: "bash", code: interactivePrompts }
+			]
 		}
 	],
 	roadmap: [
@@ -692,9 +724,18 @@ const agentPlaybook = {
 		{
 			title: t("A stale checkout flagged at session start"),
 			summary: t("A session started about 80 commits behind the remote while the startup status said clean. The plan: a session-start hook that fetches with a short timeout and says how far behind the branch is.")
+		},
+		{
+			title: t("Look before touching a shared checkout"),
+			summary: t("An agent pulled in a checkout that held another session's uncommitted work: an autostash saved it, a conflict would not have. The plan: check `git status` before any pull, checkout, reset or stash, and work in a fresh worktree when the changes are not the agent's own.")
 		}
 	],
 	changelog: [
+		{
+			date: "2026-12-02",
+			summary: t("Two new pitfalls: agent memory that follows the launch folder, and interactive prompts the agent's shell cannot answer. Secrets pasted from the clipboard are stripped and checked before use, and the roadmap gains a check before touching a shared checkout."),
+			sections: ["memory-by-folder", "interactive-prompts", "secrets-in-transcript"]
+		},
 		{
 			date: "2026-11-30",
 			summary: t("Two new pitfalls: aliases that follow the agent into its shell, and worktrees that die with the session's scratchpad. The CLAUDE.md excerpt allows one case where a check changes with the code. Seven roadmap items are done, among them commits and merges that ask first, and two new ones cover the agent's MCP config and stale checkouts."),
