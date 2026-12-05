@@ -24,6 +24,7 @@ import agentShellAliases from "../content/agent-playbook/agent-shell-aliases.sh?
 import stableWorktrees from "../content/agent-playbook/stable-worktrees.sh?raw";
 import memoryByFolder from "../content/agent-playbook/memory-by-folder.sh?raw";
 import interactivePrompts from "../content/agent-playbook/interactive-prompts.sh?raw";
+import orchestratorBrief from "../content/agent-playbook/orchestrator-brief.md?raw";
 
 const name = "Alberto Barrago";
 const role = "Senior Software Engineer";
@@ -468,6 +469,22 @@ const agentPlaybook = {
 			]
 		},
 		{
+			id: "orchestrator-subagents",
+			added: "2026-12-03",
+			status: "trial",
+			title: t("One session plans, subagents do the work"),
+			why: t("A long task in one session fills the context with tool output and drifts from the plan. Subagents do the hands-on steps; the main session keeps the plan and the checks. A subagent knows only its brief: what the brief omits, it guesses."),
+			steps: [
+				t("Several steps or repos: the main session plans and delegates, in parallel when steps are independent. Small checks stay inline."),
+				t("A tight brief: one goal, the files in scope, what is already ruled out, what the report must contain."),
+				t("Safety rules in every brief: its own worktree, no commit or push unless stated, stop on any doubt."),
+				t("Check each report against the real diff and output before trusting it.")
+			],
+			snippets: [
+				{ id: "orchestrator-brief", title: t("Rule and brief template"), language: "markdown", code: orchestratorBrief }
+			]
+		},
+		{
 			id: "themis-gates",
 			added: "2026-11-17",
 			status: "adopted",
@@ -728,9 +745,18 @@ const agentPlaybook = {
 		{
 			title: t("Look before touching a shared checkout"),
 			summary: t("An agent pulled in a checkout that held another session's uncommitted work: an autostash saved it, a conflict would not have. The plan: check `git status` before any pull, checkout, reset or stash, and work in a fresh worktree when the changes are not the agent's own.")
+		},
+		{
+			title: t("Config links that always point at main"),
+			summary: t("Config files are linked from the checkout where setup branches are worked on, so merged changes stay off while it sits on a branch. The plan: link to a worktree that always tracks main.")
 		}
 	],
 	changelog: [
+		{
+			date: "2026-12-03",
+			summary: t("A new practice: one session plans and checks, subagents with tight briefs do the work. The roadmap gains config links that always point at main."),
+			sections: ["orchestrator-subagents"]
+		},
 		{
 			date: "2026-12-02",
 			summary: t("Two new pitfalls: agent memory that follows the launch folder, and interactive prompts the agent's shell cannot answer. Secrets pasted from the clipboard are stripped and checked before use, and the roadmap gains a check before touching a shared checkout."),
