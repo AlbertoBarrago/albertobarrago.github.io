@@ -49,11 +49,6 @@ Trigger: `src/content/agent-playbook/**`, `agentPlaybook` in `src/js/index.js`
 Check: copyable blocks contain no personal paths, emails, hostnames or private config; a changed section sets its `updated` date and adds a `changelog` entry; diagram labels are English.
 Why: the guide is public and its freshness badges come from these dates. (source: CLAUDE.md, "Agent Playbook" guide)
 
-### R10: Markasso release notes page is regenerated
-Trigger: `static/updates/markasso/**`
-Check: a new Mac update ships with the regenerated `static/updates/markasso/index.html` (`node scripts/markasso-release-notes.mjs`) in the same change.
-Why: the release notes page is generated and `npm test` fails while it is stale. (source: CLAUDE.md, "Markasso for Mac release notes")
-
 ## Do not flag
 
 - Formatting and import order: there is no linter in this repo, follow the surrounding style instead.
