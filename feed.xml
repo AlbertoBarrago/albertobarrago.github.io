@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Alberto Barrago | Articles</title>
+    <link>https://albz.it/</link>
+    <description>Technical articles and notes by Alberto Barrago.</description>
+    <language>en</language>
+    <atom:link href="https://albz.it/feed.xml" rel="self" type="application/rss+xml" />
+  <item>
+    <title>From Ollama to Azure OpenAI in a Day, All of It Scripted</title>
+    <link>https://albz.it/articles/local-to-azure-openai/</link>
+    <guid isPermaLink="true">https://albz.it/articles/local-to-azure-openai/</guid>
+    <pubDate>Fri, 20 Nov 2026 00:00:00 GMT</pubDate>
+    <description>Notes from a migration: a RAG assistant built and measured locally, moved onto a large client&apos;s cloud models without creating anything by hand in the…</description>
+  </item>
+  <item>
+    <title>The Problem Isn&apos;t How Much Code AI Writes. It&apos;s How Much of It We Understand.</title>
+    <link>https://albz.it/articles/ai-code-understanding/</link>
+    <guid isPermaLink="true">https://albz.it/articles/ai-code-understanding/</guid>
+    <pubDate>Fri, 13 Nov 2026 00:00:00 GMT</pubDate>
+    <description>A reflection on AI in software development, on the risk of losing skills, and on what it really means to be a developer today. I read Is There a Right…</description>
+  </item>
+  <item>
+    <title>Markasso Cloud, and a gift for the Mac</title>
+    <link>https://albz.it/articles/markasso-cloud/</link>
+    <guid isPermaLink="true">https://albz.it/articles/markasso-cloud/</guid>
+    <pubDate>Wed, 04 Nov 2026 00:00:00 GMT</pubDate>
+    <description>Markasso 1.17 is out, and it&apos;s a slightly different release: for the first time there&apos;s something you can pay for. It&apos;s called Markasso Cloud , and before…</description>
+  </item>
+  <item>
+    <title>Tokens Don&apos;t Make the Driver</title>
+    <link>https://albz.it/articles/tokens-dont-make-the-driver/</link>
+    <guid isPermaLink="true">https://albz.it/articles/tokens-dont-make-the-driver/</guid>
+    <pubDate>Thu, 15 Oct 2026 00:00:00 GMT</pubDate>
+    <description>I don&apos;t think counting the tokens spent is a valid way to judge how well someone uses agents. In work teams, those numbers can become a sort of ranking,…</description>
+  </item>
+  <item>
+    <title>A Small Toolbox for Claude Code</title>
+    <link>https://albz.it/articles/agent-toolbox/</link>
+    <guid isPermaLink="true">https://albz.it/articles/agent-toolbox/</guid>
+    <pubDate>Tue, 13 Oct 2026 00:00:00 GMT</pubDate>
+    <description>When I work with a coding agent, writing code is only part of the job. Before changing a repository, I want to understand what the change might affect.…</description>
+  </item>
+  <item>
+    <title>Iris: a mail and calendar app for the Mac, in Rust</title>
+    <link>https://albz.it/articles/iris/</link>
+    <guid isPermaLink="true">https://albz.it/articles/iris/</guid>
+    <pubDate>Thu, 08 Oct 2026 00:00:00 GMT</pubDate>
+    <description>I wanted a mail and calendar app for my Mac that keeps my mail on my own computer, talks to Gmail and Microsoft directly, and is open source. That app is…</description>
+  </item>
+  <item>
+    <title>The Skill Delusion: Why the Blank Slate Beats Packaged AI Prompts</title>
+    <link>https://albz.it/articles/the-skill-delusion/</link>
+    <guid isPermaLink="true">https://albz.it/articles/the-skill-delusion/</guid>
+    <pubDate>Mon, 05 Oct 2026 00:00:00 GMT</pubDate>
+    <description>A comforting illusion has taken over AI tooling during the last eighteen months: the belief that large language models need &quot;skills.&quot; You see them…</description>
+  </item>
+  <item>
+    <title>Tenore: Stop Maintaining the Same Agent Configuration Three Times</title>
+    <link>https://albz.it/articles/tenore/</link>
+    <guid isPermaLink="true">https://albz.it/articles/tenore/</guid>
+    <pubDate>Thu, 01 Oct 2026 00:00:00 GMT</pubDate>
+    <description>I built Tenore , a CLI that takes a shared configuration for AI coding agents and compiles it into their native files. The problem is ordinary…</description>
+  </item>
+  <item>
+    <title>My first (and last?) forty years</title>
+    <link>https://albz.it/articles/my-first-and-last-forty-years/</link>
+    <guid isPermaLink="true">https://albz.it/articles/my-first-and-last-forty-years/</guid>
+    <pubDate>Tue, 29 Sep 2026 00:00:00 GMT</pubDate>
+    <description>Tomorrow I turn forty. Having reached this point in my life, after loving code enough to lose eyesight, relationships, and sanity over it… I find myself…</description>
+  </item>
+  <item>
+    <title>Development Is Dead</title>
+    <link>https://albz.it/articles/development-is-dead/</link>
+    <guid isPermaLink="true">https://albz.it/articles/development-is-dead/</guid>
+    <pubDate>Tue, 22 Sep 2026 00:00:00 GMT</pubDate>
+    <description>I started in 2011, freelance until 2014, and I never left. Fifteen years. Long enough to have opinions, short enough that whoever started in 1995 gets to…</description>
+  </item>
+  <item>
+    <title>GitLab Alert: the GitLab work that involves you, in your menu bar</title>
+    <link>https://albz.it/articles/gitlab-alert/</link>
+    <guid isPermaLink="true">https://albz.it/articles/gitlab-alert/</guid>
+    <pubDate>Wed, 16 Sep 2026 00:00:00 GMT</pubDate>
+    <description>GitLab Alert is a macOS menu bar app that keeps the GitLab work needing your attention out of a browser tab and in the corner of your screen: merge…</description>
+  </item>
+  <item>
+    <title>Telemaco: a headless browser engine in Rust, without the Chromium</title>
+    <link>https://albz.it/articles/telemaco/</link>
+    <guid isPermaLink="true">https://albz.it/articles/telemaco/</guid>
+    <pubDate>Fri, 04 Sep 2026 00:00:00 GMT</pubDate>
+    <description>Telemaco is a headless browser engine I&apos;ve been building in Rust. It runs real JavaScript through V8, keeps a real DOM tree, owns its own layout and paint…</description>
+  </item>
+  <item>
+    <title>Iron Doctrine: building deterministic online multiplayer with a shared ECS engine</title>
+    <link>https://albz.it/articles/iron-doctrine/</link>
+    <guid isPermaLink="true">https://albz.it/articles/iron-doctrine/</guid>
+    <pubDate>Mon, 31 Aug 2026 00:00:00 GMT</pubDate>
+    <description>Iron Doctrine is a real-time strategy game I&apos;m building in a pnpm monorepo, with a deterministic ECS engine at its core and, as of this week, a working…</description>
+  </item>
+  <item>
+    <title>Otelma: building a local LLM runtime from scratch</title>
+    <link>https://albz.it/articles/otelma/</link>
+    <guid isPermaLink="true">https://albz.it/articles/otelma/</guid>
+    <pubDate>Mon, 31 Aug 2026 00:00:00 GMT</pubDate>
+    <description>Otelma is a local LLM inference runtime I&apos;m building in Go. The idea is deliberately smaller than Ollama: understand what actually sits between a GGUF…</description>
+  </item>
+  <item>
+    <title>I Built a CLI to Answer One Question: What Will This Change Break?</title>
+    <link>https://albz.it/articles/serval-cli/</link>
+    <guid isPermaLink="true">https://albz.it/articles/serval-cli/</guid>
+    <pubDate>Thu, 27 Aug 2026 00:00:00 GMT</pubDate>
+    <description>We&apos;ve all been there. You open a repository, change a file that looks completely harmless, run the tests, and open a pull request. Then someone comments:…</description>
+  </item>
+  <item>
+    <title>wir: What Is Running, a Port and Process Inspector Written in C</title>
+    <link>https://albz.it/articles/wir-what-is-running/</link>
+    <guid isPermaLink="true">https://albz.it/articles/wir-what-is-running/</guid>
+    <pubDate>Tue, 30 Dec 2025 00:00:00 GMT</pubDate>
+    <description>I recently released wir (What Is Running), a command-line tool written in C to inspect what&apos;s running on specific ports and get detailed process…</description>
+  </item>
+  </channel>
+</rss>
