@@ -27,10 +27,6 @@
         <h1>Iris</h1>
         <p class="tag">Mail and calendar for macOS and Linux. Your mail stays on your computer.</p>
         <span class="pill">On hold</span>
-        <p class="download">
-          <a class="button" href="Iris-1.0.11.dmg">Download Iris 1.0.11</a>
-          <span>For Apple silicon Macs with macOS 26 or later. 45 MB. Development is on hold, so no new builds for now.</span>
-        </p>
       </div>
     </div>
   </div>
@@ -67,15 +63,8 @@
       </section>
     </div>
 
-    <h2>Installing the test build</h2>
-    <p class="note">The quickest way: paste this into Terminal. It fetches the newest build, puts Iris in Applications and opens it.</p>
-    <pre class="command"><code>curl -fsSL https://albz.it/iris/install.sh | sh</code></pre>
-    <p class="note">Or download the DMG above and drag Iris onto Applications. The test build is not signed with an Apple Developer ID yet, so macOS stops a copy downloaded in a browser. Choose <strong>Open Anyway</strong> beside Iris in <strong>System Settings &gt; Privacy &amp; Security</strong>, or clear the mark in Terminal:</p>
-    <pre class="command"><code>xattr -cr /Applications/Iris.app</code></pre>
-    <p class="note">From then on Iris opens like any other app and keeps itself up to date.</p>
-
     <h2>Status</h2>
-    <p class="note">Iris is a personal project by <a href="/">Alberto Barrago</a>. Development is on hold: there has been no reply from Google, and there is not enough time to keep working on it. The last test build for macOS stays available above. Iris is a modified version of <a href="https://github.com/c9dev/penguin-mail">Penguin Mail</a>, a GTK mail client for Linux, and is free software under the GNU General Public License, version 3 or later.</p>
+    <p class="note">Iris is a personal project by <a href="/">Alberto Barrago</a>. Development is on hold: there has been no reply from Google, and there is not enough time to keep working on it. No builds are available for download. Iris is a modified version of <a href="https://github.com/c9dev/penguin-mail">Penguin Mail</a>, a GTK mail client for Linux, and is free software under the GNU General Public License, version 3 or later.</p>
   </div>
 </main>
 
@@ -85,28 +74,5 @@
     <span><a href="privacy/">Privacy policy</a> &nbsp;&middot;&nbsp; <a href="mailto:albertobarrago@gmail.com">albertobarrago@gmail.com</a></span>
   </div>
 </footer>
-<script>
-  // A Copy button on each Terminal command. Without the clipboard API, as
-  // on a page opened from a file, the command stays selectable by hand.
-  for (const block of document.querySelectorAll('pre.command')) {
-    if (!navigator.clipboard) break;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'copy';
-    button.textContent = 'Copy';
-    button.setAttribute('aria-label', 'Copy the command');
-    button.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(block.querySelector('code').textContent.trim());
-        button.textContent = 'Copied';
-      } catch (err) {
-        console.error('Could not copy the command', err);
-        button.textContent = 'Press ⌘C';
-      }
-      setTimeout(() => { button.textContent = 'Copy'; }, 2000);
-    });
-    block.append(button);
-  }
-</script>
 </body>
 </html>
