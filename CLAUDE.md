@@ -30,7 +30,7 @@ Single-page app with event delegation on a single root handler using `data-*` at
 - **Prerender**: `scripts/prerender-articles.mjs` runs after `vite build` and writes a static page per article and for the blog index (meta, Open Graph, JSON-LD, `<noscript>` body), plus `sitemap.xml` and `feed.xml`
 - **Games**: `src/js/games/`: self-contained Canvas modules (Space Invaders, Tetris, Pong, Flappy Bird), each init function returns a cleanup function
 - **Styles**: `src/styles/main.css` (reset) + `src/styles/page.css` (design tokens on `:root`, component styles, CRT overlay, mobile layout at 680px)
-- **Static assets**: `static/` is Vite's `publicDir`, copied as is (favicon, CV PDF, robots.txt, privacy pages, the Iris landing page under `static/iris/`, guide diagrams under `static/agent-playbook/`)
+- **Static assets**: `static/` is Vite's `publicDir`, copied as is (favicon, CV PDF, robots.txt, privacy pages, guide diagrams under `static/agent-playbook/`)
 
 ## Key Patterns
 

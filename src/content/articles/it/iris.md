@@ -29,5 +29,4 @@ Iris è un progetto che sviluppo e uso ogni giorno. Il codice è pubblico su Git
 
 Vuoi provare Iris quando ci sarà una build pronta per te? [Teletrasportami nella lista](mailto:albertobarrago@gmail.com?subject=Iris%20waitlist%3A%20beam%20me%20in&body=Ciao%20Alberto%2C%0D%0A%0D%0AAggiungimi%20alla%20lista%20d%27attesa%20di%20Iris.%20Sono%20pronto%20a%20far%20trasferire%20un%20nuovo%20client%20nella%20mia%20casella%20di%20posta.%0D%0A%0D%0ANome%3A%0D%0AVersione%20macOS%3A%0D%0A%0D%0AGrazie%21) e ti aggiungo alla lista d’attesa.
 
-- Iris: [albz.it/iris](https://albz.it/iris/)
 - Codice: [github.com/AlbertoBarrago/iris](https://github.com/AlbertoBarrago/iris)
