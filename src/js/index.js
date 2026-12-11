@@ -25,6 +25,8 @@ import stableWorktrees from "../content/agent-playbook/stable-worktrees.sh?raw";
 import memoryByFolder from "../content/agent-playbook/memory-by-folder.sh?raw";
 import interactivePrompts from "../content/agent-playbook/interactive-prompts.sh?raw";
 import orchestratorBrief from "../content/agent-playbook/orchestrator-brief.md?raw";
+import verifierAgent from "../content/agent-playbook/verifier-agent.md?raw";
+import oneRiskyAction from "../content/agent-playbook/one-risky-action.sh?raw";
 
 const name = "Alberto Barrago";
 const role = "Senior Software Engineer";
@@ -471,17 +473,24 @@ const agentPlaybook = {
 		{
 			id: "orchestrator-subagents",
 			added: "2026-12-03",
+			updated: "2026-12-11",
 			status: "trial",
 			title: t("One session plans, subagents do the work"),
-			why: t("A long task in one session fills the context with tool output and drifts from the plan. Subagents do the hands-on steps; the main session keeps the plan and the checks. A subagent knows only its brief: what the brief omits, it guesses."),
+			why: t("A long task in one session fills the context with tool output and drifts from the plan. Subagents do the hands-on steps; the main session keeps the plan and the checks. A subagent knows only its brief: what the brief omits, it guesses. And the agent that wrote a change is the worst judge of it. In two weeks of my sessions, only 26 of 238 used subagents at all."),
 			steps: [
 				t("Several steps or repos: the main session plans and delegates, in parallel when steps are independent. Small checks stay inline."),
+				t("Fan out only when a confirmed plan has two or more independent slices: separate files, separate goals, no shared state. Each slice runs in its own worktree. Never split slices that touch the same files, and if you cannot name each slice's files and definition of done, do the work in sequence."),
 				t("A tight brief: one goal, the files in scope, what is already ruled out, what the report must contain."),
 				t("Safety rules in every brief: its own worktree, no commit or push unless stated, stop on any doubt."),
-				t("Check each report against the real diff and output before trusting it.")
+				t("Check each report against the real diff and output before trusting it."),
+				t("Maker/checker: after any non-trivial change, a separate `verifier` subagent with read-only tools gets the diff and the definition of done, runs the checks and answers `VERDICT: PASS`, `FAIL` or `INCOMPLETE` with evidence. It never edits; the maker fixes what it finds. It adds to the verify skill and the second-opinion review, it does not replace them."),
+				t("On its first run the verifier judged the change that introduced it, a new allowlist of read-only commands, and failed it: `git grep -O<cmd>` and `git ls-remote --upload-pack=<cmd>` run any command, and `git diff --output` writes files. A second round caught an analyzer whose output flag writes any file and `cut`, which can print credential files. All of them left the list."),
+				t("A bounded task with a measurable finish line, such as a number to reach or a check to turn green, runs as a `/goal` with that condition."),
+				t("The names come from Addy Osmani's \"Agentic Autonomy Levels\" and \"Practical Loop Engineering\": the links are at the end of the first block.")
 			],
 			snippets: [
-				{ id: "orchestrator-brief", title: t("Rule and brief template"), language: "markdown", code: orchestratorBrief }
+				{ id: "orchestrator-brief", title: t("Rule and brief template"), language: "markdown", code: orchestratorBrief },
+				{ id: "verifier-agent", title: t("A verifier subagent, for `~/.claude/agents/verifier.md`"), language: "markdown", code: verifierAgent }
 			]
 		},
 		{
@@ -682,6 +691,21 @@ const agentPlaybook = {
 			snippets: [
 				{ id: "interactive-prompts", title: t("Prompts in a pane, results read back"), language: "bash", code: interactivePrompts }
 			]
+		},
+		{
+			id: "compound-commands",
+			added: "2026-12-11",
+			title: t("One risky step blocks the whole command"),
+			why: t("Claude Code's auto mode classifier judges a shell command as a whole. Chain a commit or a merge after a few reads and the entire line is blocked for its riskiest part, while a `cd` outside the working folders adds a permission prompt of its own. Two weeks of my transcripts: 238 sessions, about 11,500 of 23,500 shell calls started with `cd`, and 56 classifier blocks, most of them on compound commands that bundled a commit or a merge with reads."),
+			steps: [
+				t("Give every risky action its own shell call: commit, push, creating or merging a pull request, tag, `rm`, `kill`, and any other write with effects outside the working tree. Reads, builds and tests can still be chained."),
+				t("Drop the `cd <dir> &&` prefix: use `git -C <dir>`, the tool's own directory flag and absolute paths. A tool with no such flag is the exception: `cd` into the repo and chain nothing else."),
+				t("Fewer prompts come from a small allowlist, but only for commands that are read-only in every flag form, not just in their usual use: several git subcommands that look harmless can run a command or write a file through a flag."),
+				t("Keep the `ask` rules for secrets, commit, push, and creating or merging a pull request: those still wait for the human's ok.")
+			],
+			snippets: [
+				{ id: "one-risky-action", title: t("Rule, split commands and a read-only allowlist"), language: "bash", code: oneRiskyAction }
+			]
 		}
 	],
 	roadmap: [
@@ -693,7 +717,7 @@ const agentPlaybook = {
 		{
 			title: t("A REVIEW.md per repo"),
 			sectionId: "review-md",
-			summary: t("Done: six of my repos have one, always read from the base branch so a change cannot rewrite its own review rules.")
+			summary: t("Done: seven of my repos have one, always read from the base branch so a change cannot rewrite its own review rules.")
 		},
 		{
 			title: t("Adopt Playwright MCP"),
@@ -706,33 +730,35 @@ const agentPlaybook = {
 			summary: t("Done in Telemaco 0.3.0: it keeps what it does best, reading the web, search and stealth fetches through the CLI and the MCP server, and the CDP server, scrape and remote are gone.")
 		},
 		{
-			title: t("One reviewer, several rounds"),
-			summary: t("Tune a single reviewer and feed each round the findings and failures of the previous ones, instead of stacking parallel reviewers.")
-		},
-		{
-			title: t("A diff-triggered reliability checklist"),
-			summary: t("Checklist items with a trigger readable from a diff, matched through Serval's blast radius, so only the few relevant checks run on each change.")
+			title: t("When a test encodes the old behavior"),
+			sectionId: "claude-md-rules",
+			summary: t("Done: the rule in the CLAUDE.md excerpt allows that one case in the same commit, never loosened, with each changed check named in the message and the human told first.")
 		},
 		{
 			title: t("A hook that asks before every commit"),
+			sectionId: "compound-commands",
 			summary: t("Done, as a permission rule rather than a hook: `git commit` joins `git push` and `gh pr create` in the `ask` list, so every commit waits for the human's ok instead of relying on the agent remembering.")
+		},
+		{
+			title: t("Merges that ask instead of failing"),
+			sectionId: "compound-commands",
+			summary: t("Done: `gh pr merge` sits in the `ask` list next to `git push` and `gh pr create`, so a merge asks instead of being refused.")
 		},
 		{
 			title: t("Guardrails for system-level changes"),
 			summary: t("Done as a rule in the global CLAUDE.md: back up the defaults first, bind exact types only, probe a single change and check its real effect, never loop, and check the browser afterwards.")
 		},
 		{
-			title: t("Merges that ask instead of failing"),
-			summary: t("Done: `gh pr merge` sits in the `ask` list next to `git push` and `gh pr create`, so a merge asks instead of being refused.")
-		},
-		{
 			title: t("Pre-commit hooks that never widen a commit"),
 			summary: t("Done in Markasso: the hook runs the linter in check mode and never stages anything, so a commit holds only what was staged.")
 		},
 		{
-			title: t("When a test encodes the old behavior"),
-			sectionId: "claude-md-rules",
-			summary: t("Done: the rule in the CLAUDE.md excerpt allows that one case in the same commit, never loosened, with each changed check named in the message and the human told first.")
+			title: t("One reviewer, several rounds"),
+			summary: t("Tune a single reviewer and feed each round the findings and failures of the previous ones, instead of stacking parallel reviewers.")
+		},
+		{
+			title: t("A diff-triggered reliability checklist"),
+			summary: t("Checklist items with a trigger readable from a diff, matched through Serval's blast radius, so only the few relevant checks run on each change.")
 		},
 		{
 			title: t("MCP servers kept in the dotfiles"),
@@ -752,6 +778,11 @@ const agentPlaybook = {
 		}
 	],
 	changelog: [
+		{
+			date: "2026-12-11",
+			summary: t("Subagents now fan out only on independent slices, and a read-only verifier judges every change it did not write: on its first run it caught an allowlist that let read-only commands run or write anything. A new pitfall: one risky step in a chained command gets the whole command blocked. The roadmap puts done items first, and seven repos now have a REVIEW.md."),
+			sections: ["orchestrator-subagents", "compound-commands"]
+		},
 		{
 			date: "2026-12-03",
 			summary: t("A new practice: one session plans and checks, subagents with tight briefs do the work. The roadmap gains config links that always point at main."),
