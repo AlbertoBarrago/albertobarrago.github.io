@@ -5,7 +5,7 @@
 #   steps. No `cd <dir> &&` prefixes: use git -C, tool flags, absolute paths.
 
 # Blocked: the classifier judges the whole line by its riskiest part
-cd ../other-repo && git status && npm test && git commit -am "fix: ..." && git push
+# cd ../other-repo && git status && npm test && git commit -am "fix: ..." && git push
 
 # Allowed: reads and checks run freely, each risky step gets its own call
 git -C ../other-repo status --short
@@ -13,17 +13,19 @@ npm --prefix ../other-repo test
 git -C ../other-repo commit -am "fix: ..."     # own call, asks first
 git -C ../other-repo push                       # own call, asks first
 
+# Those two only ask if your `ask` rules match the git -C form. Permission
+# rules match the command text by prefix, so `Bash(git commit *)` does not
+# match `git -C <dir> commit`. When you move to git -C, your ask rules must
+# follow (see the settings block), or the checkpoint silently disappears.
+# Prefix rules narrow the gap, they do not close it: a global option before
+# -C (git --no-pager -C . push), --git-dir, aliases and sh -c still slip past.
+
 # Allowlist only commands that are read-only in every flag form, not in their
 # usual use. These look harmless and are not:
 #   git grep -O<cmd>                   opens matches with any command
-#   git ls-remote --upload-pack=<cmd>  runs any command
+#   git ls-remote --upload-pack=<cmd>  runs any command (local and SSH remotes)
 #   git diff --output=<file>           writes any file
-#   cut <file>                         prints credential files your ask rules miss
+#   cut -c1- <file>                    prints credential files your ask rules miss
 #   <tool> -o <file>                   an output flag writes any file
-# Keep secrets, commit, push and PR create/merge in the `ask` list:
-{
-  "permissions": {
-    "allow": ["Bash(git rev-parse:*)", "Bash(git worktree list:*)", "Bash(gh pr view:*)", "Bash(gh pr checks:*)"],
-    "ask":   ["Bash(git commit *)", "Bash(git push *)", "Bash(gh pr create *)", "Bash(gh pr merge *)"]
-  }
-}
+# Low risk, still worth knowing: gh pr view --web and gh pr checks --web open
+# a browser.

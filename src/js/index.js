@@ -27,6 +27,7 @@ import interactivePrompts from "../content/agent-playbook/interactive-prompts.sh
 import orchestratorBrief from "../content/agent-playbook/orchestrator-brief.md?raw";
 import verifierAgent from "../content/agent-playbook/verifier-agent.md?raw";
 import oneRiskyAction from "../content/agent-playbook/one-risky-action.sh?raw";
+import oneRiskyActionSettings from "../content/agent-playbook/one-risky-action-settings.json?raw";
 
 const name = "Alberto Barrago";
 const role = "Senior Software Engineer";
@@ -483,8 +484,8 @@ const agentPlaybook = {
 				t("A tight brief: one goal, the files in scope, what is already ruled out, what the report must contain."),
 				t("Safety rules in every brief: its own worktree, no commit or push unless stated, stop on any doubt."),
 				t("Check each report against the real diff and output before trusting it."),
-				t("Maker/checker: after any non-trivial change, a separate `verifier` subagent with read-only tools gets the diff and the definition of done, runs the checks and answers `VERDICT: PASS`, `FAIL` or `INCOMPLETE` with evidence. It never edits; the maker fixes what it finds. It adds to the verify skill and the second-opinion review, it does not replace them."),
-				t("On its first run the verifier judged the change that introduced it, a new allowlist of read-only commands, and failed it: `git grep -O<cmd>` and `git ls-remote --upload-pack=<cmd>` run any command, and `git diff --output` writes files. A second round caught an analyzer whose output flag writes any file and `cut`, which can print credential files. All of them left the list."),
+				t("Maker/checker: after any non-trivial change, a separate `verifier` subagent gets the diff and the definition of done, runs the checks and answers `VERDICT: PASS`, `FAIL` or `INCOMPLETE` with evidence. It has no edit tools, but it does have Bash, so a test or build script could still write: it stays read-only by its rules, not by the harness. The maker fixes what it finds. It adds to the verify skill and the second-opinion review, it does not replace them."),
+				t("On its first run the verifier judged the change that introduced it, a new allowlist of read-only commands, and failed it: `git grep -O<cmd>` runs any command, `git ls-remote --upload-pack=<cmd>` does too on local and SSH remotes, and `git diff --output` writes files. A second round caught an analyzer whose output flag writes any file and `cut`, which can print credential files. All of them left the list."),
 				t("A bounded task with a measurable finish line, such as a number to reach or a check to turn green, runs as a `/goal` with that condition."),
 				t("The names come from Addy Osmani's \"Agentic Autonomy Levels\" and \"Practical Loop Engineering\": the links are at the end of the first block.")
 			],
@@ -700,11 +701,13 @@ const agentPlaybook = {
 			steps: [
 				t("Give every risky action its own shell call: commit, push, creating or merging a pull request, tag, `rm`, `kill`, and any other write with effects outside the working tree. Reads, builds and tests can still be chained."),
 				t("Drop the `cd <dir> &&` prefix: use `git -C <dir>`, the tool's own directory flag and absolute paths. A tool with no such flag is the exception: `cd` into the repo and chain nothing else."),
+				t("When you move to `git -C`, your `ask` rules must follow. Permission rules match the command text by prefix, so `Bash(git commit *)` does not match `git -C <dir> commit`: add `git -C * commit*` and `git -C * push*` (and the `git -c` forms) to `ask`, or the checkpoint silently disappears."),
 				t("Fewer prompts come from a small allowlist, but only for commands that are read-only in every flag form, not just in their usual use: several git subcommands that look harmless can run a command or write a file through a flag."),
 				t("Keep the `ask` rules for secrets, commit, push, and creating or merging a pull request: those still wait for the human's ok.")
 			],
 			snippets: [
-				{ id: "one-risky-action", title: t("Rule, split commands and a read-only allowlist"), language: "bash", code: oneRiskyAction }
+				{ id: "one-risky-action", title: t("Rule, split commands and what never to allowlist"), language: "bash", code: oneRiskyAction },
+				{ id: "one-risky-action-settings", title: t("Settings: a read-only allowlist and ask rules that cover `git -C`"), language: "json", code: oneRiskyActionSettings }
 			]
 		}
 	],
@@ -780,7 +783,7 @@ const agentPlaybook = {
 	changelog: [
 		{
 			date: "2026-12-11",
-			summary: t("Subagents now fan out only on independent slices, and a read-only verifier judges every change it did not write: on its first run it caught an allowlist that let read-only commands run or write anything. A new pitfall: one risky step in a chained command gets the whole command blocked. The roadmap puts done items first, and seven repos now have a REVIEW.md."),
+			summary: t("Subagents now fan out only on independent slices, and a verifier with no edit tools judges every change it did not write: on its first run it caught an allowlist that let read-only commands run or write anything. A new pitfall: one risky step in a chained command gets the whole command blocked, and `ask` rules must follow a move to `git -C`. The roadmap puts done items first, and seven repos now have a REVIEW.md."),
 			sections: ["orchestrator-subagents", "compound-commands"]
 		},
 		{
