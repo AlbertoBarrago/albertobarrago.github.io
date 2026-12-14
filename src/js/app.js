@@ -18,6 +18,7 @@ import { initFlappyBird } from './games/flappyBird.js';
 import { printConsoleBanner } from './console-banner.js';
 import { escapeHTML } from './utils.js';
 import { startNowPlaying } from './now-playing.js';
+import { createMagicWand, readWandPreference, writeWandPreference } from './magic-wand.js';
 import {
 	articles, getArticleHTML, sortArticlesByDateAscending, sortArticlesByDateDescending,
 	filterArticles, articleTags, articleExcerpt,
@@ -32,7 +33,7 @@ const PROMPT = 'alberto@portfolio:~';
 const BOOT_TIME = Date.now();
 const COMMAND_NAMES = Object.freeze([
 	'help', 'about', 'skills', 'experience', 'projects', 'articles', 'playbook', 'utils', 'contact', 'cv', 'privacy',
-	'games', 'play', 'ls', 'tree', 'neofetch', 'history', 'date', 'clear', 'rss', 'music',
+	'games', 'play', 'ls', 'tree', 'neofetch', 'history', 'date', 'clear', 'rss', 'music', 'wand',
 ]);
 const MOBILE_COMMANDS = Object.freeze([
 	['help', 'help'], ['about', 'about'], ['projects', 'projects'], ['articles', 'articles'],
@@ -285,6 +286,7 @@ function helpHTML() {
 		{ commands: [{ label: 'play &lt;game&gt;', command: 'games' }], description: t("Launch space, tetris, pong, or flappy") },
 		{ commands: [helpCommand('ls'), helpCommand('tree')], description: t("Browse the portfolio filesystem") },
 		{ commands: [helpCommand('neofetch')], description: t("Compact system profile") },
+		{ commands: [helpCommand('wand')], description: t("Toggle the magic wand cursor (wand on / wand off)") },
 		{ commands: [helpCommand('history'), helpCommand('date'), helpCommand('clear')], description: t("Terminal utilities") },
 	];
 
@@ -483,6 +485,8 @@ function appendOverlay(html) {
 	const wrapper = document.createElement('div');
 	wrapper.innerHTML = html;
 	const overlay = /** @type {HTMLDivElement} */ (wrapper.firstElementChild);
+	// Marks full-screen overlays, so effects drawn under them (the magic wand) can pause.
+	overlay.dataset.overlay = '';
 	app.appendChild(overlay);
 	return overlay;
 }
@@ -1410,6 +1414,10 @@ ${dailyMusicHTML()}`);
 		}
 		return;
 	}
+	if (command === 'wand') {
+		appendOutput(wandHTML(argument));
+		return;
+	}
 	if (command === '1337') {
 		launchCatEasterEgg();
 		return;
@@ -1420,6 +1428,27 @@ ${dailyMusicHTML()}`);
 		return;
 	}
 	appendOutput(`<span class="red">${t('command not found:')} ${escapeHTML(command)}</span><br>${t('Type')} <button class="inline-command command" data-command="help">help</button> ${t('to see available commands.')}`);
+}
+
+/**
+ * Handles `wand`, `wand on` and `wand off`, saving the choice for next visits.
+ * @param {string} argument
+ * @returns {string}
+ */
+function wandHTML(argument) {
+	if (argument === 'on' || argument === 'off') {
+		writeWandPreference(window.localStorage, argument === 'on');
+		magicWand.setEnabled(argument === 'on');
+		if (argument === 'off') return `<span class="muted">${t('Magic wand off.')} (wand on)</span>`;
+	} else if (argument) {
+		return `<span class="red">${t('Usage:')} wand on | wand off</span>`;
+	}
+	if (!magicWand.supported) {
+		return `<span class="muted">${t('The magic wand needs a mouse and motion enabled, so it stays asleep on this device.')}</span>`;
+	}
+	return magicWand.enabled
+		? `<span class="green">✦ ${t('Magic wand on. Wave your mouse around.')}</span> <span class="muted">(wand off)</span>`
+		: `<span class="muted">${t('Magic wand off.')} (wand on)</span>`;
 }
 
 /** @param {string} value @returns {value is GameName} */
@@ -1515,6 +1544,12 @@ appendOutput(bannerHTML(), 'welcome-block');
 startNowPlaying(import.meta.env.VITE_SPOTIFY_ENDPOINT);
 animateBannerGlitch();
 printConsoleBanner();
+// Paused while any full-screen overlay (game, reader, blog index, diagrams) covers
+// the terminal: sparks drawn under it would cost CPU without being seen.
+const magicWand = createMagicWand({
+	enabled: readWandPreference(window.localStorage),
+	shouldPause: () => app.querySelector(':scope > [data-overlay]') !== null,
+});
 
 /** @returns {string | undefined} */
 function articleSlugFromLocation() {
