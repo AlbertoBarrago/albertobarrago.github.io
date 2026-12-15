@@ -1,0 +1,166 @@
+{
+	"version": 1,
+	"name": "Alberto Barrago",
+	"role": "Senior Software Engineer",
+	"location": "Cagliari, Italy",
+	"summary": "Senior Software Engineer with a product-builder mindset, turning ideas into scalable, production-ready tools that solve real-world problems.",
+	"experience": [
+		{
+			"period": "2026 - Present",
+			"title": "Tech Leader / Senior Software Engineer",
+			"company": "C22 Consulting",
+			"highlights": [
+				"Leading React, iOS, and Java architecture across active projects; mentoring developers and driving staff engineering practices. Researching and benchmarking custom LLM solutions and AI workflows with Claude and MCP"
+			]
+		},
+		{
+			"period": "2023 - 2025",
+			"title": "Senior Software Engineer / DevOps",
+			"company": "Minsait/Indra",
+			"highlights": [
+				"Angular component library for 6+ teams, DevOps ownership, CI/CD optimization -30% deploy time"
+			]
+		},
+		{
+			"period": "2022 - 2023",
+			"title": "Senior Software Developer",
+			"company": "Softfobia",
+			"highlights": [
+				"Led full-stack teams, 20% load time improvement"
+			]
+		},
+		{
+			"period": "2021 - 2022",
+			"title": "Software Developer",
+			"company": "Accenture",
+			"highlights": [
+				"Kafka microservices architecture, Angular 12 apps"
+			]
+		},
+		{
+			"period": "2016 - 2021",
+			"title": "Software Developer",
+			"company": "Sinossi",
+			"highlights": [
+				"Mobile apps for Deutsche Bank, TIM (Fortune 500)"
+			]
+		}
+	],
+	"skills": {
+		"frontend": [
+			"Angular",
+			"React",
+			"Vanilla JS"
+		],
+		"backend": [
+			"Node.js",
+			"Fastify",
+			"FastAPI",
+			"Flask",
+			"Spring Boot"
+		],
+		"apple": [
+			"Swift",
+			"SwiftUI",
+			"SwiftData",
+			"AppKit",
+			"iOS/macOS"
+		],
+		"database": [
+			"MongoDB",
+			"Oracle",
+			"MySQL"
+		],
+		"devops": [
+			"Docker",
+			"GitHub/GitLab CI",
+			"Azure DevOps"
+		],
+		"tools": [
+			"Git",
+			"Neovim",
+			"tmux",
+			"Zed"
+		],
+		"ai": [
+			"LLM Integration",
+			"Prompt Engineering",
+			"AI Agents"
+		]
+	},
+	"projects": [
+		{
+			"name": "Markasso",
+			"url": "https://markasso.it",
+			"description": "A fast, minimal, keyboard-first whiteboard engine for the browser. Marker + Picasso. No framework. No runtime. Just canvas."
+		},
+		{
+			"name": "Iris",
+			"url": "https://github.com/AlbertoBarrago/iris",
+			"description": "A native macOS mail and calendar app with a Rust core: Gmail, Microsoft and any IMAP account in one inbox, with your mail kept on your Mac."
+		},
+		{
+			"name": "Telemaco",
+			"url": "https://github.com/AlbertoBarrago/telemaco",
+			"description": "A headless browser engine in Rust: real JavaScript, real DOM, native layout and paint, speaking the Chrome DevTools Protocol. No Chromium required."
+		},
+		{
+			"name": "GitLab Alert",
+			"url": "https://github.com/AlbertoBarrago/gitlab-alert",
+			"description": "A native macOS menu bar companion for GitLab: merge requests, issues, failed pipelines and background notifications. Built with SwiftPM, no Xcode project."
+		},
+		{
+			"name": "RSS-Reader",
+			"url": "https://github.com/AlbertoBarrago/RSS-Reader",
+			"description": "A lightweight, native macOS RSS Reader app built with Swift. Lives in your menu bar: clean, minimal, no bloat."
+		},
+		{
+			"name": "Timelog",
+			"url": "https://github.com/AlbertoBarrago/Timelog",
+			"description": "A lightweight time-tracking app for iOS and macOS built with SwiftUI and SwiftData."
+		},
+		{
+			"name": "DockDock",
+			"url": "https://github.com/AlbertoBarrago/DockDock",
+			"description": "A native macOS utility that shows live window previews when you hover over Dock icons."
+		},
+		{
+			"name": "Sgommello",
+			"url": "https://github.com/AlbertoBarrago/Sgommello",
+			"description": "Break reminder for macOS: a monster breaks your screen until you take a real break."
+		}
+	],
+	"formulas": [
+		{
+			"name": "wir",
+			"description": "What Is Running - Port and Process Inspector."
+		},
+		{
+			"name": "jm",
+			"description": "Switch between JDKs registered with macOS. Primary shell command: jm."
+		},
+		{
+			"name": "serval",
+			"description": "Local-first CLI that estimates the blast radius of a code change. Primary shell command: serval."
+		},
+		{
+			"name": "otelma",
+			"description": "A local LLM inference runtime, built from scratch in Go for Apple Silicon on top of llama.cpp. Smaller and more didactic than Ollama, with a configurable unified memory budget as an explicit constraint. v0.2."
+		}
+	],
+	"links": [
+		{
+			"label": "site",
+			"url": "https://albz.it"
+		},
+		{
+			"label": "github",
+			"url": "https://github.com/AlbertoBarrago"
+		},
+		{
+			"label": "bluesky",
+			"url": "https://bsky.app/profile/albzoser.bsky.social"
+		}
+	],
+	"contactEmail": "albertobarrago@gmail.com"
+}
