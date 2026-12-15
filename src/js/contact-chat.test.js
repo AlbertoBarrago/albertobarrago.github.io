@@ -36,10 +36,10 @@ function fakeClient(overrides = {}) {
 	};
 }
 
-async function startedChat(client = fakeClient(), mode = undefined) {
+async function startedChat(client = fakeClient(), mode = undefined, language = undefined) {
 	const view = fakeView();
 	const solve = vi.fn().mockResolvedValue('turnstile-token');
-	const chat = createContactChat({ siteKey: 'key', view, client, solve });
+	const chat = createContactChat({ siteKey: 'key', language, view, client, solve });
 	await chat.start(mode);
 	return { chat, view, client, solve };
 }
@@ -55,6 +55,30 @@ describe('contact client', () => {
 		expect(init.headers.Authorization).toBe('Bearer tok');
 		expect(init.credentials).toBe('omit');
 		expect(JSON.parse(init.body)).toEqual({ messages: [{ role: 'user', content: 'hi' }] });
+	});
+
+	it('sends the page language with a chat turn only when it is en or it', async () => {
+		const fetchFn = vi.fn().mockImplementation(async () => Response.json({ reply: 'ok' }));
+		const client = createContactClient('https://bot.example', fetchFn);
+		const messages = [{ role: 'user', content: 'ciao' }];
+		await client.chat('tok', messages, 'it');
+		await client.chat('tok', messages, 'en');
+		await client.chat('tok', messages, 'fr');
+		await client.chat('tok', messages, '');
+		await client.chat('tok', messages);
+		const bodies = fetchFn.mock.calls.map(([, init]) => JSON.parse(init.body));
+		expect(bodies[0]).toEqual({ messages, language: 'it' });
+		expect(bodies[1]).toEqual({ messages, language: 'en' });
+		for (const body of bodies.slice(2)) expect(body).toEqual({ messages });
+	});
+
+	it('leaves /session and /send bodies unchanged', async () => {
+		const fetchFn = vi.fn().mockImplementation(async () => Response.json({ ok: true }));
+		const client = createContactClient('https://bot.example', fetchFn);
+		await client.createSession('t');
+		await client.send('tok', summary);
+		expect(JSON.parse(fetchFn.mock.calls[0][1].body)).toEqual({ turnstileToken: 't' });
+		expect(JSON.parse(fetchFn.mock.calls[1][1].body)).toEqual({ summary });
 	});
 
 	it('returns the Worker error code, or a fallback for bodies that are not JSON', async () => {
@@ -127,6 +151,16 @@ describe('chat controller', () => {
 		expect(chat.active).toBe(true);
 		expect(view.setChatMode).toHaveBeenCalledWith(true);
 		expect(view.blocks[0].remove).toHaveBeenCalled();
+	});
+
+	it('forwards the page language with every chat turn', async () => {
+		const { chat, client } = await startedChat(fakeClient(), undefined, 'it');
+		chat.handleInput('ciao');
+		await settle();
+		chat.handleInput('ancora');
+		await settle();
+		expect(client.chat).toHaveBeenCalledTimes(2);
+		for (const call of client.chat.mock.calls) expect(call[2]).toBe('it');
 	});
 
 	it('sends the whole history and keeps an unanswered line out of it', async () => {

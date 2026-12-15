@@ -1603,6 +1603,7 @@ function appendChatBlock(html, className = '') {
 const contactChat = createContactChat({
 	endpoint: import.meta.env.VITE_CONTACT_ENDPOINT,
 	siteKey: import.meta.env.VITE_TURNSTILE_SITE_KEY,
+	language,
 	view: {
 		append: appendChatBlock,
 		setChatMode(active) {

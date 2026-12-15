@@ -24,6 +24,10 @@ export const KIND_FIELDS = Object.freeze({
 /** @typedef {{ kind: RequestKind, fields: Record<string, string> }} Summary */
 /** @typedef {{ role: 'user' | 'assistant', content: string }} ChatMessage */
 /** @typedef {{ ok: true, data: any } | { ok: false, error: string, status: number }} ApiResult */
+/** @typedef {'en' | 'it'} ReplyLanguage */
+
+/** Page languages the Worker accepts as a reply hint; any other value is not sent. */
+const REPLY_LANGUAGES = new Set(['en', 'it']);
 
 /** Source strings for `t()`: the label of each field and the title of each kind. */
 const FIELD_LABELS = Object.freeze({
@@ -79,8 +83,18 @@ export function createContactClient(endpoint, fetchFn = fetch) {
 	return {
 		/** @param {string} turnstileToken */
 		createSession: (turnstileToken) => post('/session', { turnstileToken }),
-		/** @param {string} token @param {ChatMessage[]} messages */
-		chat: (token, messages) => post('/chat', { messages }, token, CHAT_TIMEOUT_MS),
+		/**
+		 * `language` is the page language, a hint the Worker uses when a message
+		 * does not make its own language clear. Only "en" or "it" is sent; any
+		 * other value leaves the field out, as the Worker would reject it.
+		 * @param {string} token @param {ChatMessage[]} messages @param {string} [language]
+		 */
+		chat: (token, messages, language) => post(
+			'/chat',
+			language && REPLY_LANGUAGES.has(language) ? { messages, language } : { messages },
+			token,
+			CHAT_TIMEOUT_MS,
+		),
 		/** @param {string} token @param {Summary} summary */
 		send: (token, summary) => post('/send', { summary }, token),
 	};
@@ -254,9 +268,12 @@ const BOT_NAME = 'albz-bot';
  * awaited request checks it on return and drops its result when the session it
  * belonged to was closed meanwhile, so a late reply or a late `/send` can
  * never write into, or close, a session opened after it.
- * @param {{ endpoint?: string, siteKey?: string, view: ChatView, client?: ReturnType<typeof createContactClient>, solve?: typeof solveTurnstile }} options
+ *
+ * `language` is the page language, passed in by the caller (rather than read
+ * from i18n here) and forwarded with every `/chat` turn as a reply hint.
+ * @param {{ endpoint?: string, siteKey?: string, language?: string, view: ChatView, client?: ReturnType<typeof createContactClient>, solve?: typeof solveTurnstile }} options
  */
-export function createContactChat({ endpoint, siteKey, view, client, solve = solveTurnstile }) {
+export function createContactChat({ endpoint, siteKey, language, view, client, solve = solveTurnstile }) {
 	const api = client ?? (endpoint ? createContactClient(endpoint.replace(/\/+$/, '')) : null);
 	const state = {
 		generation: 0,
@@ -327,7 +344,7 @@ export function createContactChat({ endpoint, siteKey, view, client, solve = sol
 			state.busy = true;
 			const pending = [...messages, /** @type {ChatMessage} */ ({ role: 'user', content: text })];
 			const typing = view.append(`<span class="chat-typing" role="status" aria-label="${t('albz-bot is typing')}"><i></i><i></i><i></i></span>`, 'chat-line');
-			const result = await /** @type {NonNullable<typeof api>} */ (api).chat(/** @type {string} */ (state.token), pending);
+			const result = await /** @type {NonNullable<typeof api>} */ (api).chat(/** @type {string} */ (state.token), pending, language);
 			typing.remove();
 			if (generation !== state.generation) return;
 			state.busy = false;
