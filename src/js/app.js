@@ -10,7 +10,7 @@ import {
 	openSource, brewFormulas, utils, agentPlaybook, contactLinks, musicPicks, version, downloadCv,
 } from './index.js';
 import { inlineMarkup, guideDiagrams, guideSections, isoDay, wrapIndex } from './agent-playbook.js';
-import { guideArticleHTML, guideCardHTML, guideContentsHTML, ROADMAP_ID, CHANGELOG_ID } from './agent-playbook-view.js';
+import { guideArticleHTML, guideCardHTML, guideContentsHTML, FLOW_IDS, ROADMAP_ID, CHANGELOG_ID } from './agent-playbook-view.js';
 import { initSpaceInvaders } from './games/spaceInvaders.js';
 import { initTetris } from './games/tetris.js';
 import { initPong } from './games/pong.js';
@@ -644,6 +644,20 @@ function buildArticleTOC(overlay) {
 	observeReaderTargets(overlay, Array.from(headings));
 }
 
+/** @param {Element} overlay @param {string} id */
+function activateReaderLink(overlay, id) {
+	for (const link of overlay.querySelectorAll('.reader-toc-link')) {
+		const active = link.getAttribute('data-target') === id;
+		link.classList.toggle('is-active', active);
+		const group = link.closest('details');
+		if (!group) continue;
+		if (active) {
+			group.open = true;
+			link.setAttribute('aria-current', 'location');
+		} else link.removeAttribute('aria-current');
+	}
+}
+
 /**
  * Scrollspy for a reader overlay (article or guide): highlights the
  * `.reader-toc-link` whose `data-target` is the id of the topmost visible
@@ -654,13 +668,12 @@ function buildArticleTOC(overlay) {
 function observeReaderTargets(overlay, headings) {
 	teardownReaderToc();
 	const container = /** @type {HTMLElement} */ (overlay.querySelector('.article-reader-body'));
-	const links = /** @type {NodeListOf<HTMLElement>} */ (overlay.querySelectorAll('.reader-toc-link'));
 	/** @type {Set<string>} */
 	const visible = new Set();
 
 	/** @param {string} id */
 	const setActive = (id) => {
-		links.forEach((link) => link.classList.toggle('is-active', link.dataset.target === id));
+		activateReaderLink(overlay, id);
 	};
 
 	/** @returns {boolean} true when the container is scrolled to (or near) the bottom */
@@ -671,7 +684,11 @@ function observeReaderTargets(overlay, headings) {
 			if (entry.isIntersecting) visible.add(entry.target.id);
 			else visible.delete(entry.target.id);
 		}
-		const active = headings.find((heading) => visible.has(heading.id));
+		// Side-by-side steps can enter together. Keep the one the reader chose.
+		const focused = document.activeElement;
+		const active = overlay.id === 'guide-reader' && focused && visible.has(focused.id)
+			? focused
+			: headings.find((heading) => visible.has(heading.id));
 		if (active) setActive(active.id);
 		else if (isAtBottom()) {
 			setActive(headings[headings.length - 1].id);
@@ -787,6 +804,8 @@ function setReaderTocOpen(overlay, open, { focus = false } = {}) {
 	toggle?.setAttribute('aria-expanded', String(open));
 	if (!focus) return;
 	const link = toc.querySelector('.reader-toc-link.is-active') ?? toc.querySelector('.reader-toc-link');
+	const group = link?.closest('details');
+	if (open && group) group.open = true;
 	const destination = open ? link : toggle;
 	if (!(destination instanceof HTMLElement)) return;
 	destination.focus({ preventScroll: true });
@@ -1000,7 +1019,7 @@ async function copySnippet(button) {
 }
 
 /** Every fragment the guide page answers to, in page order. */
-const GUIDE_TARGETS = Object.freeze([...guideSections(agentPlaybook).map((section) => section.id), ROADMAP_ID, CHANGELOG_ID]);
+const GUIDE_TARGETS = Object.freeze([...FLOW_IDS, ...guideSections(agentPlaybook).map((section) => section.id), ROADMAP_ID, CHANGELOG_ID]);
 
 /** Shell of the guide overlay: topbar, contents sidebar and the page body. */
 function guideReaderHTML() {
@@ -1037,8 +1056,12 @@ function guideTargetFromLocation() {
 function scrollGuideTo(id, behavior) {
 	const overlay = document.getElementById('guide-reader');
 	const target = overlay?.querySelector(`#${CSS.escape(id)}`);
-	if (target instanceof HTMLElement) focusReaderTarget(target);
-	target?.scrollIntoView({ behavior, block: 'start' });
+	if (!overlay || !(target instanceof HTMLElement)) return;
+	activateReaderLink(overlay, id);
+	const details = target.closest('section')?.querySelector('.guide-details, .guide-history');
+	if (details instanceof HTMLDetailsElement) details.open = true;
+	focusReaderTarget(target);
+	target.scrollIntoView({ behavior, block: 'start' });
 	setReaderTocOpen(overlay, false);
 }
 

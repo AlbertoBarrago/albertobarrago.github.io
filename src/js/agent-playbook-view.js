@@ -22,6 +22,13 @@ import { inlineMarkup, guideDiagrams, guideLastModified, guideSections, sectionF
  * `today` (YYYY-MM-DD) decides the "new" and "recently updated" badges.
  */
 
+const flow = [
+	{ id: 'plan', label: t('Plan'), step: t('I want four groups in the Playbook index. All existing links must still work.') },
+	{ id: 'delegate', label: t('Delegate'), step: t('I ask the agent to change only the index and keep the content and styling intact.') },
+	{ id: 'verify-diff', label: t('Review the diff'), step: t('I check which files changed, open an old link and try the menu on mobile.') },
+];
+export const FLOW_IDS = flow.map(({ id }) => id);
+
 /** Ids of the two closing parts, used as fragments next to the section ids. */
 export const ROADMAP_ID = 'next-up';
 export const CHANGELOG_ID = 'changelog';
@@ -64,9 +71,7 @@ function snippetHTML(snippet, interactive) {
 			: escapeHTML(snippet.origin.label)}</p>`
 		: '';
 	const body = `${bar}<pre class="guide-code${PROSE_LANGUAGES.has(snippet.language) ? ' is-prose' : ''}"><code>${escapeHTML(snippet.code)}</code></pre>${origin}`;
-	return snippet.collapsed
-		? `<details class="guide-snippet"><summary class="guide-snippet-title">${inlineMarkup(snippet.title)}</summary>${body}</details>`
-		: `<div class="guide-snippet"><div class="guide-snippet-title">${inlineMarkup(snippet.title)}</div>${body}</div>`;
+	return `<details class="guide-snippet"><summary class="guide-snippet-title">${inlineMarkup(snippet.title)}</summary>${body}</details>`;
 }
 
 /**
@@ -110,10 +115,12 @@ function sectionHTML(section, index, guide, options) {
 	${sectionMetaHTML(section, guide, options)}
 	<div class="guide-label">${t('why')}</div>
 	<p class="guide-why">${inlineMarkup(section.why)}</p>
-	<div class="guide-label">${t('how')}</div>
-	<ol class="guide-steps" role="list">${section.steps.map((step) => `<li>${inlineMarkup(step)}</li>`).join('')}</ol>
-	${section.snippets.map((snippet) => snippetHTML(snippet, options.interactive)).join('')}
-	${figures}
+	<details class="guide-details">
+		<summary>${t('Steps and examples')}</summary>
+		<ol class="guide-steps" role="list">${section.steps.map((step) => `<li>${inlineMarkup(step)}</li>`).join('')}</ol>
+		${section.snippets.map((snippet) => snippetHTML(snippet, options.interactive)).join('')}
+		${figures}
+	</details>
 </section>`;
 }
 
@@ -136,12 +143,19 @@ export function guideContentsHTML(guide, options) {
 		label: inlineMarkup(section.title),
 		fresh: Boolean(sectionFreshness(section, guide.published, options.today)),
 	}));
-	return `<div class="guide-toc-group">${t('Practices')}</div>${list(sectionEntries(guide.practices))}
-<div class="guide-toc-group">${t('Pitfalls')}</div>${list(sectionEntries(guide.pitfalls))}
-<div class="guide-toc-group">${t('More')}</div>${list([
-		{ id: ROADMAP_ID, label: t('Next up') },
-		{ id: CHANGELOG_ID, label: t('Changelog') },
-	])}`;
+	/** @param {string} title @param {Parameters<typeof list>[0]} entries @param {boolean} [open] */
+	const group = (title, entries, open = false) => `<details class="guide-toc-section" name="guide-toc"${open ? ' open' : ''}>
+	<summary class="guide-toc-group">${title}</summary>${list(entries)}
+</details>`;
+	return [
+		group(t('Workflow'), flow, true),
+		group(t('Practices'), sectionEntries(guide.practices)),
+		group(t('Mistakes'), sectionEntries(guide.pitfalls)),
+		group(t('Updates'), [
+			{ id: ROADMAP_ID, label: t('Next up') },
+			{ id: CHANGELOG_ID, label: t('Changelog') },
+		]),
+	].join('');
 }
 
 /**
@@ -158,7 +172,7 @@ function guideMetaHTML(guide) {
 }
 
 /**
- * The guide page body: header with the latest change, practices, pitfalls,
+ * The guide page body: header, quick start, practices, pitfalls,
  * roadmap and changelog.
  * @param {AgentPlaybook} guide
  * @param {GuideRenderOptions} options
@@ -167,7 +181,7 @@ function guideMetaHTML(guide) {
 export function guideArticleHTML(guide, options) {
 	const latest = guide.changelog[0];
 	const latestChange = latest
-		? `<aside class="guide-latest"><span class="guide-label">${t('Latest change')}</span> ${timeHTML(latest.date)}<p>${inlineMarkup(latest.summary)}</p>${gotoHTML(CHANGELOG_ID, `${t('see every change')} →`, options.interactive)}</aside>`
+		? `<aside class="guide-latest"><span class="guide-label">${t('Latest change')}</span> ${timeHTML(latest.date)}<p>${inlineMarkup(latest.summary)}</p></aside>`
 		: '';
 	const roadmap = guide.roadmap.map((item) => `<li><span class="guide-roadmap-title">${item.sectionId
 		? gotoHTML(item.sectionId, inlineMarkup(item.title), options.interactive)
@@ -183,8 +197,13 @@ export function guideArticleHTML(guide, options) {
 	<h1 class="blog-title" id="guide-title" tabindex="-1">${t('Agent Playbook')}</h1>
 	<p class="blog-intro">${t('A practical guide to how I work with coding agents. Each practice says why it matters, how to do it, and gives you a block to copy.')}</p>
 	${guideMetaHTML(guide)}
-	${latestChange}
 </header>
+<section class="guide-flow">
+	<h2>${t('Quick start')}</h2>
+	<ol class="guide-flow-steps" role="list">${flow.map(({ id, label, step }) =>
+		`<li><strong id="${id}">${label}</strong><p>${inlineMarkup(step)}</p></li>`
+	).join('')}</ol>
+</section>
 ${options.interactive ? '' : `<nav class="guide-contents" aria-label="${t('Guide contents')}">${guideContentsHTML(guide, options)}</nav>`}
 <h2 class="guide-part">${t('Practices')}</h2>
 ${guide.practices.map((section, index) => sectionHTML(section, index, guide, options)).join('')}
@@ -192,11 +211,18 @@ ${guide.practices.map((section, index) => sectionHTML(section, index, guide, opt
 ${guide.pitfalls.map((section, index) => sectionHTML(section, index, guide, options)).join('')}
 <section class="guide-closing" aria-labelledby="${ROADMAP_ID}">
 	<h2 class="guide-part" id="${ROADMAP_ID}">${t('Next up')}</h2>
-	<ul class="guide-roadmap" role="list">${roadmap}</ul>
+	<details class="guide-details">
+		<summary>${t('Roadmap')}</summary>
+		<ul class="guide-roadmap" role="list">${roadmap}</ul>
+	</details>
 </section>
 <section class="guide-closing" aria-labelledby="${CHANGELOG_ID}">
 	<h2 class="guide-part" id="${CHANGELOG_ID}">${t('Changelog')}</h2>
-	<ol class="guide-changelog" role="list">${changelog}</ol>
+	${latestChange}
+	<details class="guide-history">
+		<summary>${t('see every change')}</summary>
+		<ol class="guide-changelog" role="list">${changelog}</ol>
+	</details>
 </section>
 </article>`;
 }

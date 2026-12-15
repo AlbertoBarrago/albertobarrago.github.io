@@ -633,7 +633,7 @@ button {
 
 .guide-section {
 	max-width: 88ch;
-	margin-top: 1.75rem;
+	margin-top: 1.25rem;
 	padding-left: 1rem;
 	border-left: 1px solid var(--border);
 }
@@ -641,7 +641,7 @@ button {
 .guide-title {
 	display: flex;
 	gap: 0.75rem;
-	margin: 0 0 0.5rem;
+	margin: 0 0 0.25rem;
 	color: var(--green);
 	font-size: 1rem;
 }
@@ -651,7 +651,7 @@ button {
 }
 
 .guide-label {
-	margin-top: 0.75rem;
+	margin-top: 0.35rem;
 	color: var(--cyan);
 	font-size: 0.78rem;
 	letter-spacing: 0.04em;
@@ -659,6 +659,16 @@ button {
 }
 
 .guide-why {
+	color: var(--foreground);
+}
+
+.guide-details > summary {
+	padding: 0.4rem 0;
+	color: var(--cyan);
+	font-size: 0.9rem;
+}
+
+.guide-details > summary:is(:hover, :focus-visible) {
 	color: var(--bright);
 }
 
@@ -691,11 +701,12 @@ button {
 	color: var(--bright);
 }
 
-summary.guide-snippet-title {
+.guide summary,
+.guide-toc-group {
 	cursor: pointer;
 }
 
-summary.guide-snippet-title::marker {
+.guide summary::marker {
 	color: var(--yellow);
 }
 
@@ -889,6 +900,36 @@ summary.guide-snippet-title::marker {
 	margin-bottom: 1rem;
 }
 
+.guide-flow-steps {
+	display: grid;
+	gap: 1rem 2rem;
+	margin: 1rem 0;
+	padding: 0;
+	list-style: none;
+}
+
+.guide-flow-steps strong {
+	color: var(--green);
+}
+
+.guide-flow-steps p {
+	margin: 0.35rem 0 0;
+	font-size: 0.9rem;
+}
+
+@media (min-width: 681px) {
+	.guide-flow-steps {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.guide-flow-steps li + li::before {
+		content: "→";
+		float: left;
+		margin-left: -1.35rem;
+		color: var(--yellow);
+	}
+}
+
 .guide-latest {
 	max-width: 78ch;
 	margin-top: 1.1rem;
@@ -910,13 +951,9 @@ summary.guide-snippet-title::marker {
 	color: var(--foreground);
 }
 
-.guide-latest .reader-nav-link {
-	padding: 0;
-	font: inherit;
-}
-
+.guide-flow h2,
 .guide-part {
-	margin: 2.75rem 0 0;
+	margin: 2rem 0 0;
 	padding-bottom: 0.4rem;
 	border-bottom: 1px dashed var(--border);
 	color: var(--purple);
@@ -926,6 +963,7 @@ summary.guide-snippet-title::marker {
 }
 
 /* Deep links land on the heading with breathing room above it. */
+.guide-flow-steps strong,
 .guide-main .guide-title,
 .guide-main .guide-part {
 	scroll-margin-top: 1.25rem;
@@ -980,11 +1018,17 @@ summary.guide-snippet-title::marker {
 }
 
 .guide-toc-group {
-	margin-top: 0.4rem;
-	color: var(--muted);
-	font-size: 0.72rem;
+	padding: 0.5rem 0;
+	color: var(--foreground);
+	font-size: 0.82rem;
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
+}
+
+.guide-toc-section[open] > summary,
+.guide-toc-group:hover,
+.guide-toc-group:focus-visible {
+	color: var(--cyan);
 }
 
 /* Desktop only: below 900px the TOC becomes the shared slide-in drawer. */
@@ -1002,7 +1046,7 @@ summary.guide-snippet-title::marker {
 	vertical-align: middle;
 }
 
-.guide-closing .guide-roadmap,
+.guide-history,
 .guide-changelog {
 	margin-top: 1rem;
 }
