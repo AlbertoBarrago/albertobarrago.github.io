@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inlineMarkup, guideDiagrams, wrapIndex, daysBetween, sectionFreshness, guideLastModified, isoDay, FRESH_DAYS } from './agent-playbook.js';
-import { guideArticleHTML, guideCardHTML, guideContentsHTML, ROADMAP_ID, CHANGELOG_ID } from './agent-playbook-view.js';
+import { guideArticleHTML, guideCardHTML, guideContentsHTML, FLOW_IDS, ROADMAP_ID, CHANGELOG_ID } from './agent-playbook-view.js';
 import { agentPlaybook } from './index.js';
 
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
@@ -243,7 +243,7 @@ describe('guide view', () => {
 
 	it('renders every section, the roadmap and the changelog as linkable parts', () => {
 		const html = guideArticleHTML(agentPlaybook, { interactive: true, today });
-		for (const id of [...sectionsOf(agentPlaybook).map((section) => section.id), ROADMAP_ID, CHANGELOG_ID]) {
+		for (const id of [...FLOW_IDS, ...sectionsOf(agentPlaybook).map((section) => section.id), ROADMAP_ID, CHANGELOG_ID]) {
 			expect(html, id).toContain(`id="${id}"`);
 		}
 	});
@@ -251,7 +251,8 @@ describe('guide view', () => {
 	it('keeps the copy controls for the browser and drops them for the static page', () => {
 		const interactive = guideArticleHTML(agentPlaybook, { interactive: true, today });
 		const fallback = guideArticleHTML(agentPlaybook, { interactive: false, today });
-		expect(interactive).toContain('data-action="copy-snippet"');
+		expect(interactive.match(/data-action="copy-snippet"/g)).toHaveLength(snippets.length);
+		expect(fallback.match(/<pre class="guide-code/g)).toHaveLength(snippets.length);
 		expect(fallback).not.toContain('data-action="copy-snippet"');
 		expect(fallback).not.toContain('data-action="goto-guide"');
 		expect(fallback).toContain(`href="#${agentPlaybook.practices[0].id}"`);
@@ -260,7 +261,33 @@ describe('guide view', () => {
 	it('lists every part in the contents, in page order', () => {
 		const html = guideContentsHTML(agentPlaybook, { interactive: true, today });
 		const targets = [...html.matchAll(/data-target="([^"]+)"/g)].map((match) => match[1]);
-		expect(targets).toEqual([...sectionsOf(agentPlaybook).map((section) => section.id), ROADMAP_ID, CHANGELOG_ID]);
+		expect(targets).toEqual([...FLOW_IDS, ...sectionsOf(agentPlaybook).map((section) => section.id), ROADMAP_ID, CHANGELOG_ID]);
+	});
+
+	it('keeps all four groups navigable without JavaScript', () => {
+		const options = { interactive: false, today };
+		const toc = guideContentsHTML(agentPlaybook, options);
+		const groups = toc.match(/<details[^>]*name="guide-toc"[^>]*>/g) ?? [];
+		expect(groups).toHaveLength(4);
+		expect(groups.filter((tag) => tag.includes(' open'))).toHaveLength(1);
+		const article = guideArticleHTML(agentPlaybook, options);
+		for (const id of [...FLOW_IDS, ...sectionsOf(agentPlaybook).map(section => section.id), ROADMAP_ID, CHANGELOG_ID]) {
+			expect(toc).toContain(`href="#${id}"`);
+			expect(article).toContain(`id="${id}"`);
+		}
+	});
+
+	it.each([true, false])('keeps the rationale visible and folds instructions and roadmap (interactive %s)', (interactive) => {
+		const html = guideArticleHTML(agentPlaybook, { interactive, today });
+		const sections = html.match(/<section class="guide-section"[^>]*>[\s\S]*?<\/section>/g) ?? [];
+		expect(sections).toHaveLength(sectionsOf(agentPlaybook).length);
+		for (const section of sections) {
+			const [overview, details] = section.split('<details class="guide-details">');
+			expect(overview).toContain('class="guide-why"');
+			expect(details).toContain('class="guide-steps"');
+			expect(details).toContain('class="guide-snippet"');
+		}
+		expect(html).toMatch(/id="next-up">[^<]*<\/h2>\s*<details class="guide-details">/);
 	});
 
 	it('wraps prose blocks and keeps code blocks on their own lines', () => {

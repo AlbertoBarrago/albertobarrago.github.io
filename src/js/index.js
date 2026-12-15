@@ -411,8 +411,8 @@ const agentPlaybook = {
 		{
 			id: "second-opinion",
 			added: "2026-11-17",
-			updated: "2026-11-26",
-			status: "trial",
+			updated: "2026-12-15",
+			status: "adopted",
 			title: t("A second opinion with Codex or opencode"),
 			why: t("An agent reviewing its own diff shares its own blind spots. A second model with a fresh prompt finds a different set of bugs, as long as you give it the code, not your conclusion, and treat its output as input, not truth."),
 			steps: [
@@ -434,8 +434,8 @@ const agentPlaybook = {
 		{
 			id: "review-md",
 			added: "2026-11-18",
-			updated: "2026-11-20",
-			status: "trial",
+			updated: "2026-12-15",
+			status: "adopted",
 			title: t("A REVIEW.md the change cannot rewrite"),
 			why: t("A generic review prompt finds generic issues. A `REVIEW.md` tells the reviewer what breaks in this code, and because it is always read from the base branch, a change cannot soften the rules that judge it."),
 			steps: [
@@ -474,10 +474,10 @@ const agentPlaybook = {
 		{
 			id: "orchestrator-subagents",
 			added: "2026-12-03",
-			updated: "2026-12-11",
-			status: "trial",
+			updated: "2026-12-15",
+			status: "adopted",
 			title: t("One session plans, subagents do the work"),
-			why: t("A long task in one session fills the context with tool output and drifts from the plan. Subagents do the hands-on steps; the main session keeps the plan and the checks. A subagent knows only its brief: what the brief omits, it guesses. And the agent that wrote a change is the worst judge of it. In two weeks of my sessions, only 26 of 238 used subagents at all."),
+			why: t("A long task in one session fills the context with tool output and drifts from the plan. Subagents do the hands-on steps; the main session keeps the plan and the checks. A subagent knows only its brief: what the brief omits, it guesses. And the agent that wrote a change is the worst judge of it."),
 			steps: [
 				t("Several steps or repos: the main session plans and delegates, in parallel when steps are independent. Small checks stay inline."),
 				t("Fan out only when a confirmed plan has two or more independent slices: separate files, separate goals, no shared state. Each slice runs in its own worktree. Never split slices that touch the same files, and if you cannot name each slice's files and definition of done, do the work in sequence."),
@@ -781,6 +781,11 @@ const agentPlaybook = {
 		}
 	],
 	changelog: [
+		{
+			date: "2026-12-15",
+			summary: t("The index now opens on a short workflow (plan, delegate, review the diff) and groups everything else into four parts, with every old link still working. The second opinion, the REVIEW.md and the subagents practices move from trial to adopted."),
+			sections: ["second-opinion", "review-md", "orchestrator-subagents"]
+		},
 		{
 			date: "2026-12-11",
 			summary: t("Subagents now fan out only on independent slices, and a verifier with no edit tools judges every change it did not write: on its first run it caught an allowlist that let read-only commands run or write anything. A new pitfall: one risky step in a chained command gets the whole command blocked, and `ask` rules must follow a move to `git -C`. The roadmap puts done items first, and seven repos now have a REVIEW.md."),
