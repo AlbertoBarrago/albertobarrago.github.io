@@ -1610,9 +1610,9 @@ const contactChat = createContactChat({
 			inputPrompt.innerHTML = active
 				? `<span class="prompt-user">${t('you')}</span><span class="prompt-symbol">›</span>`
 				: `<span class="prompt-user">${PROMPT}</span><span class="prompt-symbol">$</span>`;
-			inputLabel.textContent = active ? t('Message to the assistant') : t('Terminal command');
+			inputLabel.textContent = active ? t('Your message') : t('Terminal command');
 			inputHint.textContent = active
-				? t('Press Enter to send. Type exit or press Esc to leave the chat.')
+				? t('Press Enter to send. Type exit or press Esc to leave.')
 				: t('Type help to list available commands. Use up and down arrows for command history.');
 			input.focus({ preventScroll: true });
 		},

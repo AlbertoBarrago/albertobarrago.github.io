@@ -94,15 +94,15 @@ export function createContactClient(endpoint, fetchFn = fetch) {
 export function errorText(code) {
 	switch (code) {
 		case 'rate_limited': return 'Too many messages in a short time. Wait a minute and try again.';
-		case 'invalid_session': return 'The chat session expired. Type contact chat to start a new one.';
+		case 'invalid_session': return 'The session expired. Type contact to start again.';
 		case 'conversation_too_long': return 'This conversation got too long for the assistant. Write to me directly:';
 		case 'message_too_long': return 'That message is too long. Shorten it and try again.';
 		case 'turnstile_failed': return 'The anti-bot check did not pass. Reload the page and try again.';
 		case 'model_unavailable': return 'The assistant could not answer right now. Try again in a moment.';
 		case 'forward_failed': return 'Your request could not be delivered, so nothing was sent. Write to me directly:';
-		case 'network_error': return 'The assistant is unreachable. Check your connection and try again.';
+		case 'network_error': return 'The contact service is unreachable. Check your connection and try again.';
 		case 'send_unconfirmed': return 'The connection dropped before delivery was confirmed, so your request may or may not have arrived. To be sure, write to me directly:';
-		default: return 'Something went wrong on the assistant side. Try again in a moment.';
+		default: return 'Something went wrong on the contact service. Try again in a moment.';
 	}
 }
 
