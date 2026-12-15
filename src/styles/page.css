@@ -1979,6 +1979,11 @@ button {
 		display: none;
 	}
 
+	/* In the chat log the speaker label is the only cue of who wrote a line. */
+	.chat-line .prompt-user {
+		display: inline;
+	}
+
 	.reader-hint {
 		display: none;
 	}
@@ -2038,4 +2043,77 @@ button {
 	.blog-controls { flex-wrap: wrap; gap: .6rem; }
 	.blog-search { flex-basis: 100%; }
 	.blog-post.is-latest { padding-left: .75rem; }
+}
+
+/* Contact assistant: chat lines, typing dots and the summary card. */
+.chat-line {
+	margin-bottom: 0.65rem;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.chat-line .prompt {
+	display: inline-flex;
+	margin-right: 0.8ch;
+}
+
+.chat-visitor {
+	color: var(--bright);
+}
+
+.terminal-input-line.is-chat .prompt-user {
+	color: var(--purple);
+}
+
+.chat-typing {
+	display: inline-flex;
+	gap: 0.4ch;
+}
+
+.chat-typing i {
+	width: 0.45em;
+	height: 0.45em;
+	border-radius: 50%;
+	background: var(--cyan);
+	animation: chat-typing 1.2s ease-in-out infinite;
+}
+
+.chat-typing i:nth-child(2) { animation-delay: 0.2s; }
+.chat-typing i:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes chat-typing {
+	0%, 80%, 100% { opacity: 0.25; }
+	40% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.chat-typing i { animation: none; opacity: 0.7; }
+}
+
+.chat-turnstile:not(:empty) {
+	margin-top: 0.5rem;
+}
+
+.chat-summary {
+	max-width: 70ch;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--border);
+	border-left: 3px solid var(--cyan);
+	background: var(--surface);
+	white-space: normal;
+}
+
+.chat-summary .key-value span:not(.label) {
+	white-space: pre-wrap;
+}
+
+.chat-summary .output-links {
+	display: flex;
+	gap: 1rem;
+	margin-top: 0.5rem;
+}
+
+.chat-summary button:disabled {
+	opacity: 0.45;
+	cursor: default;
 }
