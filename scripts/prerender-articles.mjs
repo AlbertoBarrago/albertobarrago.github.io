@@ -10,6 +10,9 @@
  * It also prerenders the "Agent Playbook" guide (/agent-playbook/ and
  * /it/agent-playbook/) from the same data and templates the client uses, and
  * leaves redirect pages at its former URLs (/how-we-build/, /it/how-we-build/).
+ *
+ * Finally it writes build/profile.json, the public machine-readable profile
+ * (English site data) that the albz-bot Worker reads to brief its assistant.
  */
 
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
@@ -177,8 +180,9 @@ function renderIndexPage(shell, list, language, text) {
  * templates, loaded through Vite because they import `?raw` blocks and JSON.
  * i18n.js picks the language from `location.pathname` when it is evaluated,
  * so each language is a fresh evaluation with `location` pointing at it.
- * The same pass returns the other page strings the prerender needs.
- * @returns {Promise<{ guides: GuidePage[], text: Record<'en' | 'it', LocalizedText> }>}
+ * The same pass returns the other page strings the prerender needs, and
+ * builds profile.json from the English data.
+ * @returns {Promise<{ guides: GuidePage[], text: Record<'en' | 'it', LocalizedText>, profile: import('../src/js/profile-json.js').Profile }>}
  */
 async function loadLocalizedContent() {
 	const server = await createServer({
@@ -192,6 +196,8 @@ async function loadLocalizedContent() {
 		const pages = [];
 		/** @type {Partial<Record<'en' | 'it', LocalizedText>>} */
 		const text = {};
+		/** @type {import('../src/js/profile-json.js').Profile | undefined} */
+		let profile;
 		for (const language of /** @type {const} */ (['en', 'it'])) {
 			Object.defineProperty(globalThis, 'location', {
 				value: { pathname: language === 'it' ? '/it/' : '/' },
@@ -199,7 +205,8 @@ async function loadLocalizedContent() {
 				writable: true,
 			});
 			server.moduleGraph.invalidateAll();
-			const { agentPlaybook, homeDescription } = await server.ssrLoadModule('/src/js/index.js');
+			const siteData = await server.ssrLoadModule('/src/js/index.js');
+			const { agentPlaybook, homeDescription } = siteData;
 			const { t } = await server.ssrLoadModule('/src/js/i18n.js');
 			const { guideLastModified, isoDay } = await server.ssrLoadModule('/src/js/agent-playbook.js');
 			const { guideArticleHTML } = await server.ssrLoadModule('/src/js/agent-playbook-view.js');
@@ -216,8 +223,13 @@ async function loadLocalizedContent() {
 				articlesTitle: t('Articles'),
 				articlesDescription: t('Technical articles and notes by Alberto Barrago.'),
 			};
+			if (language === 'en') {
+				const { buildProfile } = await server.ssrLoadModule('/src/js/profile-json.js');
+				profile = buildProfile(/** @type {import('../src/js/profile-json.js').ProfileSource} */ (siteData), SITE_URL);
+			}
 		}
-		return { guides: pages, text: /** @type {Record<'en' | 'it', LocalizedText>} */ (text) };
+		if (!profile) throw new Error('profile.json was not built: the English pass did not run');
+		return { guides: pages, text: /** @type {Record<'en' | 'it', LocalizedText>} */ (text), profile };
 	} finally {
 		Reflect.deleteProperty(globalThis, 'location');
 		await server.close();
@@ -331,7 +343,7 @@ async function main() {
 	for (const article of italianArticles) {
 		if (!englishSlugs.has(article.slug)) throw new Error(`Italian article has no English counterpart: ${article.slug}`);
 	}
-	const { guides: guidePages, text } = await loadLocalizedContent();
+	const { guides: guidePages, text, profile } = await loadLocalizedContent();
 	writeFileSync(join(BUILD_DIR, 'index.html'), shell.replace('</head>', `${alternateLinks('/', '/it/')}</head>`));
 	const description = text.it.homeDescription;
 	// Callback replacements: the text is inserted literally, never read as a `$` pattern.
@@ -372,6 +384,7 @@ async function main() {
 
 	writeFileSync(join(BUILD_DIR, 'sitemap.xml'), renderSitemap([...articles, ...italianArticles], guidePages[0].modified));
 	writeFileSync(join(BUILD_DIR, 'feed.xml'), renderRSS(articles));
+	writeFileSync(join(BUILD_DIR, 'profile.json'), `${JSON.stringify(profile, null, '\t')}\n`);
 
 	console.log(`Prerendered ${articles.length} article page(s) and the guide (${guidePages.length} languages).`);
 }
