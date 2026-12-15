@@ -7,7 +7,7 @@ import { language, locale, homePath, articlePath, articlesIndexPath, guidePath, 
 
 import {
 	homeDescription, name, role, location, profile, skills, experience,
-	openSource, brewFormulas, utils, agentPlaybook, contactLinks, musicPicks, version, downloadCv,
+	openSource, brewFormulas, utils, agentPlaybook, contactLinks, musicPicks, version, downloadCv, email,
 } from './index.js';
 import { inlineMarkup, guideDiagrams, guideSections, isoDay, wrapIndex } from './agent-playbook.js';
 import { guideArticleHTML, guideCardHTML, guideContentsHTML, FLOW_IDS, ROADMAP_ID, CHANGELOG_ID } from './agent-playbook-view.js';
@@ -18,6 +18,7 @@ import { initFlappyBird } from './games/flappyBird.js';
 import { printConsoleBanner } from './console-banner.js';
 import { escapeHTML } from './utils.js';
 import { startNowPlaying } from './now-playing.js';
+import { createContactChat } from './contact-chat.js';
 import { createMagicWand, readWandPreference, writeWandPreference } from './magic-wand.js';
 import {
 	articles, getArticleHTML, sortArticlesByDateAscending, sortArticlesByDateDescending,
@@ -31,8 +32,11 @@ import { uniqueHeadingId } from './heading-ids.js';
 const PROMPT = 'alberto@portfolio:~';
 /** Page load timestamp, used as the shell's uptime origin. */
 const BOOT_TIME = Date.now();
+/** The chat needs both the Worker and the Turnstile site key; without them `contact` stays links only. */
+const CONTACT_CHAT_ENABLED = Boolean(import.meta.env.VITE_CONTACT_ENDPOINT && import.meta.env.VITE_TURNSTILE_SITE_KEY);
 const COMMAND_NAMES = Object.freeze([
-	'help', 'about', 'skills', 'experience', 'projects', 'articles', 'playbook', 'utils', 'contact', 'cv', 'privacy',
+	'help', 'about', 'skills', 'experience', 'projects', 'articles', 'playbook', 'utils', 'contact',
+	...(CONTACT_CHAT_ENABLED ? ['contact chat', 'contact message'] : []), 'cv', 'privacy',
 	'games', 'play', 'ls', 'tree', 'neofetch', 'history', 'date', 'clear', 'rss', 'music', 'wand',
 ]);
 const MOBILE_COMMANDS = Object.freeze([
@@ -239,7 +243,7 @@ ${t("I turn ambiguity into reliable systems and useful products.")}
 ${articles.length ? `
 <span class="muted">${t("Latest write-up:")}</span> <button class="inline-command command" data-command="cat ${articles[articles.length - 1].slug}.md">${articles[articles.length - 1].title} →</button>${language === 'it' && articles[articles.length - 1].language === 'en' ? ` <span class="muted">(${t('in English')})</span>` : ''}` : ''}<span class="muted" data-now-playing hidden></span>
 
-${t('Type')} <button class="inline-command command" data-command="help">help</button> <span class="boot-hint-desktop">${t('to explore.')}</span><span class="boot-hint-mobile">${t('to explore, or use the shortcuts below.')}</span></div>`;
+${t('Type')} <button class="inline-command command" data-command="help">help</button> ${t('to explore, or')} <button class="inline-command command" data-command="contact">contact</button> <span class="boot-hint-desktop">${t('to get in touch.')}</span><span class="boot-hint-mobile">${t('to get in touch. The shortcuts below work too.')}</span></div>`;
 }
 
 function dailyMusicHTML() {
@@ -279,6 +283,10 @@ function helpHTML() {
 		{ commands: [helpCommand('music')], description: t("Listen to a track I've picked") },
 		{ commands: [helpCommand('utils')], description: t("Useful free resources and links") },
 		{ commands: [helpCommand('contact')], description: t("Ways to get in touch") },
+		...(CONTACT_CHAT_ENABLED ? [
+			{ commands: [helpCommand('contact chat')], description: t("Tell my assistant what you need, and it passes it on") },
+			{ commands: [helpCommand('contact message')], description: t("Send me a message directly, no AI involved") },
+		] : []),
 		{ commands: [helpCommand('cv')], description: t("Download my resume") },
 		{ commands: [helpCommand('privacy')], description: t("Read the privacy policy") },
 		{ commands: [helpCommand('games')], description: t("List embedded retro games") },
@@ -1134,7 +1142,9 @@ function contactHTML() {
 	return `<div class="output-title">${t("Let's build something useful")}</div>
 <div class="key-value">${contactLinks.map(({ label, href, text, external }) =>
 		`<span class="label">${label}</span><a class="terminal-link" href="${href}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${text}${external ? ' ↗' : ''}</a>\n`
-	).join('')}<span class="label">${t("location")}</span><span>${location}</span></div>`;
+	).join('')}<span class="label">${t("location")}</span><span>${location}</span></div>${CONTACT_CHAT_ENABLED ? `
+<p class="prose">${t("Or tell my assistant what you need, and it will pass it on:")} <button class="inline-command command" data-command="contact chat">contact chat</button></p>
+<p class="prose">${t("Or send me a message directly, no AI involved:")} <button class="inline-command command" data-command="contact message">contact message</button></p>` : ''}`;
 }
 
 function gamesHTML() {
@@ -1386,6 +1396,11 @@ function executeCommand(rawCommand) {
 		return;
 	}
 
+	if (command === 'contact' && (argument === 'chat' || argument === 'message')) {
+		void contactChat.start(argument);
+		return;
+	}
+
 	const renderers = /** @type {Record<string, () => string>} */ ({
 		help: helpHTML, skills: skillsHTML, experience: experienceHTML,
 		projects: projectsHTML, utils: utilsHTML, contact: contactHTML, games: gamesHTML,
@@ -1563,8 +1578,47 @@ app.innerHTML = terminalHTML();
 const output = /** @type {HTMLElement} */ (document.getElementById('terminal-output'));
 const form = /** @type {HTMLFormElement} */ (document.getElementById('terminal-form'));
 const input = /** @type {HTMLInputElement} */ (document.getElementById('terminal-input'));
+const inputPrompt = /** @type {HTMLElement} */ (form.querySelector('.prompt'));
+const inputLabel = /** @type {HTMLLabelElement} */ (form.querySelector('label[for="terminal-input"]'));
+const inputHint = /** @type {HTMLElement} */ (document.getElementById('terminal-hint'));
 appendOutput(bannerHTML(), 'welcome-block');
 startNowPlaying(import.meta.env.VITE_SPOTIFY_ENDPOINT);
+
+/**
+ * Appends a chat block. Unlike `appendOutput`, it never drops an identical
+ * earlier block (two equal replies are both part of the conversation) and it
+ * returns the block, so the chat can remove its typing dots or disable a card.
+ * @param {string} html @param {string} [className]
+ * @returns {HTMLElement}
+ */
+function appendChatBlock(html, className = '') {
+	const block = document.createElement('div');
+	block.className = `output-block ${className}`.trim();
+	block.innerHTML = html;
+	output.appendChild(block);
+	requestAnimationFrame(() => { block.scrollIntoView({ block: 'end' }); });
+	return block;
+}
+
+const contactChat = createContactChat({
+	endpoint: import.meta.env.VITE_CONTACT_ENDPOINT,
+	siteKey: import.meta.env.VITE_TURNSTILE_SITE_KEY,
+	view: {
+		append: appendChatBlock,
+		setChatMode(active) {
+			form.classList.toggle('is-chat', active);
+			inputPrompt.innerHTML = active
+				? `<span class="prompt-user">${t('you')}</span><span class="prompt-symbol">›</span>`
+				: `<span class="prompt-user">${PROMPT}</span><span class="prompt-symbol">$</span>`;
+			inputLabel.textContent = active ? t('Message to the assistant') : t('Terminal command');
+			inputHint.textContent = active
+				? t('Press Enter to send. Type exit or press Esc to leave the chat.')
+				: t('Type help to list available commands. Use up and down arrows for command history.');
+			input.focus({ preventScroll: true });
+		},
+		fallbackEmail: email,
+	},
+});
 animateBannerGlitch();
 printConsoleBanner();
 // Paused while any full-screen overlay (game, reader, blog index, diagrams) covers
@@ -1610,6 +1664,11 @@ window.addEventListener('popstate', () => {
 
 form.addEventListener('submit', (event) => {
 	event.preventDefault();
+	if (contactChat.engaged) {
+		// A line typed while the chat starts or a reply is pending stays in the input instead of vanishing.
+		if (contactChat.handleInput(input.value)) input.value = '';
+		return;
+	}
 	const value = input.value;
 	input.value = '';
 	executeCommand(value);
@@ -1627,6 +1686,8 @@ app.addEventListener('input', (event) => {
 });
 
 input.addEventListener('keydown', (event) => {
+	// In chat mode the input is a plain text field: no shell history, no completion, Tab moves focus.
+	if (contactChat.active) return;
 	if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
 		event.preventDefault();
 		const direction = event.key === 'ArrowUp' ? -1 : 1;
@@ -1731,6 +1792,11 @@ const CLICK_ACTIONS = Object.freeze({
 		}
 	},
 	'exit-game': () => exitGame(),
+	'contact-send': () => { void contactChat.send(); },
+	'contact-edit': () => {
+		contactChat.edit();
+		input.focus({ preventScroll: true });
+	},
 });
 
 app.addEventListener('click', (event) => {
@@ -1749,7 +1815,16 @@ app.addEventListener('click', (event) => {
 		return;
 	}
 	const commandTarget = /** @type {HTMLElement | null} */ (target.closest('[data-command]'));
-	if (commandTarget?.dataset.command) executeCommand(commandTarget.dataset.command);
+	if (commandTarget?.dataset.command) {
+		// A shell command clicked during the chat leaves it first: commands never run under the chat prompt.
+		// An old "contact chat" or "contact message" button keeps the open session instead of restarting it.
+		if ((commandTarget.dataset.command === 'contact chat' || commandTarget.dataset.command === 'contact message') && contactChat.engaged) {
+			input.focus({ preventScroll: true });
+			return;
+		}
+		if (contactChat.engaged) contactChat.stop();
+		executeCommand(commandTarget.dataset.command);
+	}
 	if (!target.closest('a') && !document.getElementById('game-overlay') && !document.getElementById('article-reader') && !document.getElementById('blog-index') && !document.getElementById('guide-reader')) {
 		input.focus({ preventScroll: true });
 	}
@@ -1768,6 +1843,10 @@ document.addEventListener('keydown', (event) => {
 		else if (event.key === 'ArrowRight') showDiagram(diagramIndex + 1);
 		else return;
 		event.preventDefault();
+		return;
+	}
+	if (event.key === 'Escape' && contactChat.engaged && !document.querySelector('#game-overlay, #article-reader, #guide-reader, #blog-index')) {
+		contactChat.stop();
 		return;
 	}
 	if (event.key === 'Escape' && document.getElementById('game-overlay')) exitGame();
