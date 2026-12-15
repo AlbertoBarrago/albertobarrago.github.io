@@ -37,7 +37,7 @@ li { margin: .35rem 0; }
 	</nav>
 
 	<h1>Privacy policy</h1>
-	<p class="muted">Last updated: 5 November 2026</p>
+	<p class="muted">Last updated: 15 December 2026</p>
 
 	<p>This policy covers the website <a href="https://albz.it/">albz.it</a>, including its articles. It explains what the site stores, which third parties it talks to, and what rights you have.</p>
 
@@ -45,7 +45,7 @@ li { margin: .35rem 0; }
 	<p>Alberto Barrago, reachable at <a href="mailto:albertobarrago@gmail.com">albertobarrago@gmail.com</a>. No Data Protection Officer has been appointed, since the site does not require one.</p>
 
 	<h2>Cookies</h2>
-	<p>This site sets <strong>no cookies</strong>, neither its own nor third-party ones. That is why it shows no cookie banner.</p>
+	<p>This site sets <strong>no cookies</strong>, neither its own nor third-party ones. That is why it shows no cookie banner. The only exception is the optional contact assistant and message form: if you open them, Cloudflare Turnstile may store data strictly necessary to tell people from bots, on its own domain (see below).</p>
 
 	<h2>Browser storage</h2>
 	<p>The site keeps a few values in your browser's <code>localStorage</code>, only to remember your own choices. They never leave your device and are never sent to anyone:</p>
@@ -63,6 +63,14 @@ li { margin: .35rem 0; }
 
 	<h2>"Now playing"</h2>
 	<p>The home page may show the track I am currently listening to. To get it, your browser contacts a small service of mine running on Cloudflare Workers (<code>albz-spotify.albertobarrago.workers.dev</code>), which in turn asks Spotify. The request carries no information about you, but Cloudflare sees your IP address as part of the connection. Nothing about your visit is sent to Spotify.</p>
+
+	<h2>Contact assistant and direct messages</h2>
+	<p>Typing <code>contact chat</code> in the site's terminal opens a chat with an assistant that answers questions about me and my projects and helps you send me a request (job offers, collaborations, project reports or other messages). Typing <code>contact message</code> instead lets you send me a direct message, with no AI model involved: you write the message and, if you want, a contact (email or Telegram handle).</p>
+	<p>Only when you open the chat or the message form, the page loads Cloudflare Turnstile (<code>challenges.cloudflare.com</code>) to tell people from bots. Turnstile processes technical signals from your browser and your IP address, and may store data strictly necessary for bot detection on its own domain; albz.it itself still sets no cookies. See <a href="https://www.cloudflare.com/turnstile-privacy-policy/" rel="noopener">Cloudflare's Turnstile privacy addendum</a>.</p>
+	<p>Both use a service of mine running on Cloudflare Workers (<code>albz-bot.albertobarrago.workers.dev</code>). In the chat, it passes the conversation to an AI model on Cloudflare Workers AI to write the replies. That model runs with zero data retention: Cloudflare does not store the conversation or use it for training. The service itself stores no conversation: the conversation lives only in your open page and is gone when you close it. Cloudflare sees your IP address as part of the connection, as for any request. Only technical errors are logged, never the content of your messages. With <code>contact message</code>, your text is not sent to any AI model: the service only forwards it to me as described below.</p>
+	<p>Nothing is sent to me while you chat or write. When your request is complete, the assistant (or the message form) shows you a summary. Only if you press Send is that summary, including the contact details you chose to give, delivered to me as a private Telegram message. See <a href="https://telegram.org/privacy" rel="noopener">Telegram's privacy policy</a>. The message stays in my Telegram until I delete it, and I use it only to reply to your request.</p>
+	<p>The legal basis is replying to your request at your initiative (Art. 6(1)(b) GDPR, steps taken at your request), and legitimate interest (Art. 6(1)(f) GDPR) in keeping the service free of abuse, for Turnstile and rate limiting.</p>
+	<p>Do not type sensitive data you do not want to share. You can ask for your message to be deleted by writing to <a href="mailto:albertobarrago@gmail.com">albertobarrago@gmail.com</a>.</p>
 
 	<h2>External links</h2>
 	<p>The site links to other services, such as GitHub, Bluesky, Spotify and the resources listed under <code>utils</code>. Once you follow a link, that service's own privacy policy applies.</p>

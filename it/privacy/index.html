@@ -37,7 +37,7 @@ li { margin: .35rem 0; }
 	</nav>
 
 	<h1>Informativa privacy</h1>
-	<p class="muted">Ultimo aggiornamento: 5 novembre 2026</p>
+	<p class="muted">Ultimo aggiornamento: 15 dicembre 2026</p>
 
 	<p>Questa informativa riguarda il sito <a href="https://albz.it/it/">albz.it</a>, articoli compresi. Spiega cosa salva il sito, con quali terze parti comunica e quali diritti hai.</p>
 
@@ -45,7 +45,7 @@ li { margin: .35rem 0; }
 	<p>Alberto Barrago, contattabile all'indirizzo <a href="mailto:albertobarrago@gmail.com">albertobarrago@gmail.com</a>. Non è stato nominato un Responsabile della protezione dei dati (DPO), perché il sito non lo richiede.</p>
 
 	<h2>Cookie</h2>
-	<p>Questo sito <strong>non installa cookie</strong>, né propri né di terze parti. Per questo non mostra un cookie banner.</p>
+	<p>Questo sito <strong>non installa cookie</strong>, né propri né di terze parti. Per questo non mostra un cookie banner. L'unica eccezione sono l'assistente di contatto e il modulo per i messaggi, facoltativi: se li apri, Cloudflare Turnstile può salvare sul proprio dominio dati strettamente necessari a distinguere le persone dai bot (vedi sotto).</p>
 
 	<h2>Memoria del browser</h2>
 	<p>Il sito conserva alcuni valori nel <code>localStorage</code> del tuo browser, solo per ricordare le tue scelte. Non lasciano mai il tuo dispositivo e non vengono inviati a nessuno:</p>
@@ -63,6 +63,14 @@ li { margin: .35rem 0; }
 
 	<h2>"In ascolto"</h2>
 	<p>La home può mostrare il brano che sto ascoltando. Per ottenerlo, il tuo browser contatta un piccolo servizio mio su Cloudflare Workers (<code>albz-spotify.albertobarrago.workers.dev</code>), che a sua volta interroga Spotify. La richiesta non contiene informazioni su di te, ma Cloudflare vede il tuo indirizzo IP per stabilire la connessione. Nulla della tua visita viene inviato a Spotify.</p>
+
+	<h2>Assistente di contatto e messaggi diretti</h2>
+	<p>Scrivendo <code>contact chat</code> nel terminale del sito si apre una chat con un assistente che risponde a domande su di me e sui miei progetti e ti aiuta a mandarmi una richiesta (offerte di lavoro, collaborazioni, segnalazioni sui progetti o altri messaggi). Scrivendo invece <code>contact message</code> puoi mandarmi un messaggio diretto, senza alcun modello di intelligenza artificiale: scrivi il messaggio e, se vuoi, un recapito (email o username Telegram).</p>
+	<p>Solo quando apri la chat o il modulo per i messaggi, la pagina carica Cloudflare Turnstile (<code>challenges.cloudflare.com</code>) per distinguere le persone dai bot. Turnstile tratta segnali tecnici del tuo browser e il tuo indirizzo IP, e può salvare sul proprio dominio dati strettamente necessari a riconoscere i bot; albz.it continua a non installare cookie. Vedi l'<a href="https://www.cloudflare.com/turnstile-privacy-policy/" rel="noopener">addendum privacy di Cloudflare per Turnstile</a>.</p>
+	<p>Entrambi usano un servizio mio su Cloudflare Workers (<code>albz-bot.albertobarrago.workers.dev</code>). Nella chat, il servizio passa la conversazione a un modello di intelligenza artificiale su Cloudflare Workers AI per scrivere le risposte. Quel modello funziona senza conservazione dei dati: Cloudflare non salva la conversazione e non la usa per l'addestramento. Il servizio stesso non salva alcuna conversazione: la conversazione esiste solo nella pagina che hai aperto e sparisce quando la chiudi. Cloudflare vede il tuo indirizzo IP per stabilire la connessione, come per qualsiasi richiesta. Vengono registrati solo gli errori tecnici, mai il contenuto dei tuoi messaggi. Con <code>contact message</code> il tuo testo non viene inviato ad alcun modello di intelligenza artificiale: il servizio si limita a inoltrarmelo come descritto sotto.</p>
+	<p>Mentre chatti o scrivi non mi viene inviato nulla. Quando la tua richiesta è completa, l'assistente (o il modulo per i messaggi) ti mostra un riepilogo. Solo se premi Invia quel riepilogo, compresi i recapiti che hai scelto di fornire, mi viene consegnato come messaggio privato su Telegram. Vedi l'<a href="https://telegram.org/privacy" rel="noopener">informativa di Telegram</a>. Il messaggio resta nel mio Telegram finché non lo cancello, e lo uso solo per rispondere alla tua richiesta.</p>
+	<p>La base giuridica è rispondere alla richiesta che hai inviato di tua iniziativa (art. 6, par. 1, lett. b GDPR, misure adottate su tua richiesta) e il legittimo interesse (art. 6, par. 1, lett. f GDPR) a proteggere il servizio dagli abusi, per Turnstile e per il limite di richieste.</p>
+	<p>Non scrivere dati sensibili che non vuoi condividere. Puoi chiedere la cancellazione del tuo messaggio scrivendo a <a href="mailto:albertobarrago@gmail.com">albertobarrago@gmail.com</a>.</p>
 
 	<h2>Link esterni</h2>
 	<p>Il sito rimanda ad altri servizi, come GitHub, Bluesky, Spotify e le risorse elencate in <code>utils</code>. Quando segui un link, si applica l'informativa privacy di quel servizio.</p>
