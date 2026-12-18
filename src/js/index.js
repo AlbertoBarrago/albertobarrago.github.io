@@ -31,7 +31,7 @@ import oneRiskyActionSettings from "../content/agent-playbook/one-risky-action-s
 
 const name = "Alberto Barrago";
 const role = "Senior Software Engineer";
-const location = t("Cagliari, Italy");
+const location = t("Cagliari, Sardinia (Italy)");
 const email = "albertobarrago@gmail.com";
 const cv_filename = "albertobarrago_cv.pdf";
 

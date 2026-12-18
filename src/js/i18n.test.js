@@ -26,7 +26,7 @@ describe('language URLs', () => {
 		vi.stubGlobal('location', { pathname: '/it/' });
 		vi.resetModules();
 		const { location, profile, openSource, brewFormulas } = await import('./index.js');
-		expect(location).toBe('Cagliari, Italia');
+		expect(location).toBe('Cagliari, Sardegna (Italia)');
 		expect(profile).toContain('trasformo idee');
 		expect(openSource[0].name).toBe('Markasso');
 		expect(openSource[0].description).toContain('Una lavagna');
