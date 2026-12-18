@@ -26,6 +26,12 @@ export function privacyPath(lang = language) {
 }
 
 const italian = {
+	"A Christmas tree with twinkling lights": "Un albero di Natale con le lucine accese",
+	"Happy holidays": "Buone feste",
+	"Wherever you are, whoever you love, whatever you believe: you're welcome here.": "Ovunque tu sia, chiunque tu ami, qualunque cosa tu creda: qui c’è posto per te.",
+	"May these days bring you warmth, rest and people who make you feel at home.": "Che questi giorni ti portino calore, riposo e persone che ti facciano sentire a casa.",
+	"With love,": "Con affetto,",
+	"Holiday greetings, for everyone": "Auguri di buone feste, per chiunque passi di qui",
 	"Cagliari, Italy": "Cagliari, Italia",
 	"Senior Software Engineer with a product-builder mindset, turning ideas into scalable, production-ready tools that solve real-world problems.": "Senior Software Engineer con la mentalità di chi costruisce prodotti: trasformo idee in strumenti scalabili, pronti per la produzione, che risolvono problemi reali.",
 	"Leading React, iOS, and Java architecture across active projects; mentoring developers and driving staff engineering practices. Researching and benchmarking custom LLM solutions and AI workflows with Claude and MCP": "Guido l’architettura React, iOS e Java sui progetti attivi, affianco gli sviluppatori e promuovo pratiche di staff engineering. Ricerca e benchmarking di soluzioni LLM personalizzate e workflow AI con Claude e MCP",
