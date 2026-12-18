@@ -2117,3 +2117,105 @@ button {
 	opacity: 0.45;
 	cursor: default;
 }
+
+/* Holiday greeting and snowfall (src/js/holiday.js), shown 1 Dec - 6 Jan only.
+   The snow layer sits above the output and below .crt-overlay, like the wand
+   sparks, and never takes pointer events. */
+.holiday-greeting {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 1rem 2.5rem;
+	margin-top: 1.5rem;
+}
+
+.holiday-tree {
+	white-space: pre;
+	line-height: 1.25;
+	font-weight: 700;
+	font-size: 1.05em;
+}
+
+.holiday-message {
+	flex: 1 1 32ch;
+	min-width: 0;
+}
+
+.holiday-message .prose {
+	margin: 0 0 0.6rem;
+}
+
+.holiday-peace {
+	margin: 0.9rem 0 0.6rem;
+	color: var(--muted);
+	font-size: 0.9em;
+}
+
+.holiday-peace span:nth-child(3n + 1) { color: var(--cyan); }
+.holiday-peace span:nth-child(3n + 2) { color: var(--purple); }
+.holiday-peace span:nth-child(3n) { color: var(--yellow); }
+
+.holiday-signature {
+	margin: 0;
+	color: var(--bright);
+}
+
+.holiday-light {
+	animation: holiday-twinkle 2.4s ease-in-out infinite;
+}
+
+.holiday-star {
+	display: inline-block;
+	color: var(--yellow);
+	text-shadow: 0 0 0.6rem rgba(224, 175, 104, 0.8);
+	animation: holiday-star-glow 3s ease-in-out infinite;
+}
+
+@keyframes holiday-twinkle {
+	0%, 100% { opacity: 1; text-shadow: 0 0 0.45rem currentColor; }
+	50% { opacity: 0.3; text-shadow: none; }
+}
+
+@keyframes holiday-star-glow {
+	0%, 100% { transform: scale(1); }
+	50% { transform: scale(1.18); }
+}
+
+.snowfall {
+	position: fixed;
+	inset: 0;
+	z-index: 9;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.snowflake {
+	position: absolute;
+	top: -2rem;
+	left: var(--flake-x);
+	color: var(--bright);
+	font-size: var(--flake-size);
+	opacity: var(--flake-opacity);
+	animation-name: snowfall;
+	animation-timing-function: linear;
+	animation-iteration-count: infinite;
+	will-change: transform;
+}
+
+@keyframes snowfall {
+	0% { transform: translate3d(0, 0, 0); }
+	50% { transform: translate3d(var(--flake-sway), 55vh, 0); }
+	100% { transform: translate3d(0, calc(100vh + 3rem), 0); }
+}
+
+@media (max-width: 680px) {
+	.holiday-greeting { gap: 0.75rem; }
+	/* Half the flakes on small screens. */
+	.snowflake:nth-child(2n) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.snowfall { display: none; }
+	.holiday-light,
+	.holiday-star { animation: none; }
+}

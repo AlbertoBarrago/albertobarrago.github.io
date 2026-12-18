@@ -25,6 +25,7 @@ import {
 	filterArticles, articleTags, articleExcerpt,
 } from './articles.js';
 import { uniqueHeadingId } from './heading-ids.js';
+import { isHolidaySeason, holidayHTML, snowfallHTML } from './holiday.js';
 
 /** @typedef {'space' | 'tetris' | 'pong' | 'flappy'} GameName */
 /** @typedef {{ label: string, key: string }} GameControl */
@@ -34,10 +35,13 @@ const PROMPT = 'alberto@portfolio:~';
 const BOOT_TIME = Date.now();
 /** The chat needs both the Worker and the Turnstile site key; without them `contact` stays links only. */
 const CONTACT_CHAT_ENABLED = Boolean(import.meta.env.VITE_CONTACT_ENDPOINT && import.meta.env.VITE_TURNSTILE_SITE_KEY);
+/** Seasonal decorations (1 Dec - 6 Jan), decided once per page load. */
+const HOLIDAY_SEASON = isHolidaySeason(new Date());
 const COMMAND_NAMES = Object.freeze([
 	'help', 'about', 'skills', 'experience', 'projects', 'articles', 'playbook', 'utils', 'contact',
 	...(CONTACT_CHAT_ENABLED ? ['contact chat', 'contact message'] : []), 'cv', 'privacy',
 	'games', 'play', 'ls', 'tree', 'neofetch', 'history', 'date', 'clear', 'rss', 'music', 'wand',
+	...(HOLIDAY_SEASON ? ['xmas'] : []),
 ]);
 const MOBILE_COMMANDS = Object.freeze([
 	['help', 'help'], ['about', 'about'], ['projects', 'projects'], ['articles', 'articles'],
@@ -296,6 +300,7 @@ function helpHTML() {
 		{ commands: [helpCommand('neofetch')], description: t("Compact system profile") },
 		{ commands: [helpCommand('wand')], description: t("Toggle the magic wand cursor (wand on / wand off)") },
 		{ commands: [helpCommand('history'), helpCommand('date'), helpCommand('clear')], description: t("Terminal utilities") },
+		...(HOLIDAY_SEASON ? [{ commands: [helpCommand('xmas')], description: t("Holiday greetings, for everyone") }] : []),
 	];
 
 	return `<div class="output-title">${t("Available commands")}</div>
@@ -1405,6 +1410,8 @@ function executeCommand(rawCommand) {
 		help: helpHTML, skills: skillsHTML, experience: experienceHTML,
 		projects: projectsHTML, utils: utilsHTML, contact: contactHTML, games: gamesHTML,
 		ls: lsHTML, tree: treeHTML, neofetch: neofetchHTML,
+		// `love` is a hidden alias of `xmas`: same greeting, no Tab completion.
+		...(HOLIDAY_SEASON ? { xmas: holidayHTML, love: holidayHTML } : {}),
 	});
 	if (renderers[command]) {
 		appendOutput(renderers[command]());
@@ -1581,7 +1588,9 @@ const input = /** @type {HTMLInputElement} */ (document.getElementById('terminal
 const inputPrompt = /** @type {HTMLElement} */ (form.querySelector('.prompt'));
 const inputLabel = /** @type {HTMLLabelElement} */ (form.querySelector('label[for="terminal-input"]'));
 const inputHint = /** @type {HTMLElement} */ (document.getElementById('terminal-hint'));
-appendOutput(bannerHTML(), 'welcome-block');
+// One block, so the boot scroll keeps the banner in view above the greeting.
+appendOutput(HOLIDAY_SEASON ? bannerHTML() + holidayHTML() : bannerHTML(), 'welcome-block');
+if (HOLIDAY_SEASON) document.body.insertAdjacentHTML('beforeend', snowfallHTML());
 startNowPlaying(import.meta.env.VITE_SPOTIFY_ENDPOINT);
 
 /**
