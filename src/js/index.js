@@ -28,6 +28,8 @@ import orchestratorBrief from "../content/agent-playbook/orchestrator-brief.md?r
 import verifierAgent from "../content/agent-playbook/verifier-agent.md?raw";
 import oneRiskyAction from "../content/agent-playbook/one-risky-action.sh?raw";
 import oneRiskyActionSettings from "../content/agent-playbook/one-risky-action-settings.json?raw";
+import sharedInstructions from "../content/agent-playbook/shared-instructions.sh?raw";
+import worktreeOwnBuild from "../content/agent-playbook/worktree-own-build.sh?raw";
 
 const name = "Alberto Barrago";
 const role = "Senior Software Engineer";
@@ -474,7 +476,7 @@ const agentPlaybook = {
 		{
 			id: "orchestrator-subagents",
 			added: "2026-12-03",
-			updated: "2026-12-15",
+			updated: "2026-12-20",
 			status: "adopted",
 			title: t("One session plans, subagents do the work"),
 			why: t("A long task in one session fills the context with tool output and drifts from the plan. Subagents do the hands-on steps; the main session keeps the plan and the checks. A subagent knows only its brief: what the brief omits, it guesses. And the agent that wrote a change is the worst judge of it."),
@@ -487,11 +489,29 @@ const agentPlaybook = {
 				t("Maker/checker: after any non-trivial change, a separate `verifier` subagent gets the diff and the definition of done, runs the checks and answers `VERDICT: PASS`, `FAIL` or `INCOMPLETE` with evidence. It has no edit tools, but it does have Bash, so a test or build script could still write: it stays read-only by its rules, not by the harness. The maker fixes what it finds. It adds to the verify skill and the second-opinion review, it does not replace them."),
 				t("On its first run the verifier judged the change that introduced it, a new allowlist of read-only commands, and failed it: `git grep -O<cmd>` runs any command, `git ls-remote --upload-pack=<cmd>` does too on local and SSH remotes, and `git diff --output` writes files. A second round caught an analyzer whose output flag writes any file and `cut`, which can print credential files. All of them left the list."),
 				t("A bounded task with a measurable finish line, such as a number to reach or a check to turn green, runs as a `/goal` with that condition."),
+				t("Long or autonomous work on a frontier model gets a time box of 15, 30 or 45 minutes, chosen by the human before it starts. The agent checks the clock between steps and gives background runs and subagents only the time left (45 minutes is the hard cap); when time is up it stops at the first safe point and reports what is done, what is missing and whether another window is worth it, without extending the window on its own."),
 				t("The names come from Addy Osmani's \"Agentic Autonomy Levels\" and \"Practical Loop Engineering\": the links are at the end of the first block.")
 			],
 			snippets: [
 				{ id: "orchestrator-brief", title: t("Rule and brief template"), language: "markdown", code: orchestratorBrief },
 				{ id: "verifier-agent", title: t("A verifier subagent, for `~/.claude/agents/verifier.md`"), language: "markdown", code: verifierAgent }
+			]
+		},
+		{
+			id: "shared-instructions",
+			added: "2026-12-20",
+			status: "trial",
+			title: t("One instruction file for every agent"),
+			why: t("I work with Claude Code and Codex, and each had its own copy of the same rules: communication, git, code quality, security. Every fix landed in one file and not the other, so the two agents slowly stopped following the same rules."),
+			steps: [
+				t("Move the rules that hold for every agent into one shared file in the dotfiles."),
+				t("Let each agent reach it its own way: Codex reads it through a link, Claude Code imports it with `@` at the top of its own CLAUDE.md."),
+				t("Each agent's own file keeps only what is specific to it: its tools, its verification and review steps, its settings rules."),
+				t("Settings, hooks and permissions stay per agent: they are configuration, not instructions."),
+				t("After a change, open a fresh session and check what each agent really loaded: `/memory` in Claude Code, `codex debug prompt-input` in Codex.")
+			],
+			snippets: [
+				{ id: "shared-instructions", title: t("Layout and checks"), language: "bash", code: sharedInstructions }
 			]
 		},
 		{
@@ -666,6 +686,21 @@ const agentPlaybook = {
 			]
 		},
 		{
+			id: "worktree-shared-build",
+			added: "2026-12-20",
+			title: t("A worktree is not a sandbox for the main checkout"),
+			why: t("A worktree isolates the source, not what lives around it. In one session a worktree build shared the main checkout's build folder and overwrote its release binary with branch code. In the same session, to remove a merged worktree, the agent stopped the servers it had started for the human's tests while the human was still using them, and a long job died halfway."),
+			steps: [
+				t("Give every worktree its own build output: target dir, `dist` and caches. To skip a cold build, clone the main checkout's folder with a copy-on-write copy instead of pointing at it."),
+				t("Servers started for the human's testing belong to the human: stop them only after asking, even when the agent started them."),
+				t("Before removing a worktree, check what still runs from it and who is using it."),
+				t("Write both rules in the instructions every agent reads, next to the rule on where worktrees live: a lesson that stays in a log does not change the next session.")
+			],
+			snippets: [
+				{ id: "worktree-own-build", title: t("Rule, separate builds and a safe cleanup"), language: "bash", code: worktreeOwnBuild }
+			]
+		},
+		{
 			id: "memory-by-folder",
 			added: "2026-12-02",
 			title: t("Agent memory follows the folder you launch from"),
@@ -781,6 +816,11 @@ const agentPlaybook = {
 		}
 	],
 	changelog: [
+		{
+			date: "2026-12-20",
+			summary: t("A new practice: Claude Code and Codex now read the same instruction file, and each keeps only its own extras. Work on frontier models gets a time box chosen up front. A new pitfall: a worktree that shares the main checkout's build folder, and servers stopped while the human was still using them."),
+			sections: ["shared-instructions", "orchestrator-subagents", "worktree-shared-build"]
+		},
 		{
 			date: "2026-12-15",
 			summary: t("The index now opens on a short workflow (plan, delegate, review the diff) and groups everything else into four parts, with every old link still working. The second opinion, the REVIEW.md and the subagents practices move from trial to adopted."),
