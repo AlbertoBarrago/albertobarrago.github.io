@@ -51,13 +51,13 @@
 		}
 		</script>
 
-  <script type="module" crossorigin src="/assets/index-DvKApMtf.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-B3qgcUm5.css">
+  <script type="module" crossorigin src="/assets/index-o7c_flIE.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-C7mplk_r.css">
 <link rel="alternate" hreflang="en" href="https://albz.it/agent-playbook/" />
 <link rel="alternate" hreflang="it" href="https://albz.it/it/agent-playbook/" />
 <link rel="alternate" hreflang="x-default" href="https://albz.it/agent-playbook/" />
 	<script type="application/ld+json">
-		{"@context":"https://schema.org","@type":"TechArticle","headline":"Agent Playbook","description":"Una guida pratica a come lavoro con gli agenti di codice. Ogni pratica spiega perché conta, come si fa, e ti dà un blocco da copiare.","datePublished":"2026-11-17","dateModified":"2026-12-20","author":{"@type":"Person","name":"Alberto Barrago","url":"https://albz.it"},"url":"https://albz.it/it/agent-playbook/","mainEntityOfPage":"https://albz.it/it/agent-playbook/","inLanguage":"it"}
+		{"@context":"https://schema.org","@type":"TechArticle","headline":"Agent Playbook","description":"Una guida pratica a come lavoro con gli agenti di codice. Ogni pratica spiega perché conta, come si fa, e ti dà un blocco da copiare.","datePublished":"2026-11-17","dateModified":"2026-12-21","author":{"@type":"Person","name":"Alberto Barrago","url":"https://albz.it"},"url":"https://albz.it/it/agent-playbook/","mainEntityOfPage":"https://albz.it/it/agent-playbook/","inLanguage":"it"}
 	</script>
 </head>
 
@@ -66,7 +66,7 @@
 <header class="guide-header">
 	<h1 class="blog-title" id="guide-title" tabindex="-1">Agent Playbook</h1>
 	<p class="blog-intro">Una guida pratica a come lavoro con gli agenti di codice. Ogni pratica spiega perché conta, come si fa, e ti dà un blocco da copiare.</p>
-	<p class="guide-meta">Ispirata a <em>Verification loops, del team di Claude Code di Anthropic</em> · aggiornata il <time datetime="2026-12-20">20/12/2026</time> · 11 pratiche · 13 insidie</p>
+	<p class="guide-meta">Ispirata a <em>Verification loops, del team di Claude Code di Anthropic</em> · aggiornata il <time datetime="2026-12-21">21/12/2026</time> · 11 pratiche · 7 lezioni</p>
 </header>
 <section class="guide-flow">
 	<h2>Guida rapida</h2>
@@ -75,9 +75,9 @@
 <nav class="guide-contents" aria-label="Indice della guida"><details class="guide-toc-section" name="guide-toc" open>
 	<summary class="guide-toc-group">Flusso</summary><ol class="reader-toc-list" role="list"><li class="reader-toc-item"><a class="guide-toc-link" href="#plan">Pianifica</a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#delegate">Delega</a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#verify-diff">Verifica il diff</a></li></ol>
 </details><details class="guide-toc-section" name="guide-toc">
-	<summary class="guide-toc-group">Pratiche</summary><ol class="reader-toc-list" role="list"><li class="reader-toc-item"><a class="guide-toc-link" href="#claude-md-rules">Regole di verifica nel CLAUDE.md <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#verify-skill">Una skill verify in ogni repository</a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#verified-trailer">Un trailer Verified su ogni commit</a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#verify-gate">Un hook Stop che osserva prima di bloccare</a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#browser-tool">Scegliere lo strumento browser</a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#second-opinion">Un secondo parere con Codex o opencode <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#review-md">Un REVIEW.md che la modifica non può riscrivere <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#improvement-log">Un registro dei miglioramenti per il setup stesso <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#orchestrator-subagents">Una sessione pianifica, i subagent fanno il lavoro <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#shared-instructions">Un solo file di istruzioni per ogni agente <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#themis-gates">Themis: cancelli e un contratto bloccato</a></li></ol>
+	<summary class="guide-toc-group">Pratiche</summary><ol class="reader-toc-list" role="list"><li class="reader-toc-item"><a class="guide-toc-link" href="#claude-md-rules">Regole di verifica nel CLAUDE.md <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#verify-skill">Una skill verify in ogni repository</a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#verified-trailer">Un trailer Verified su ogni commit</a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#verify-gate">Un hook Stop che osserva prima di bloccare</a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#browser-tool">Scegliere lo strumento browser <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#second-opinion">Un secondo parere con Codex o opencode <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#review-md">Un REVIEW.md che la modifica non può riscrivere <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#improvement-log">Un registro dei miglioramenti per il setup stesso <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#orchestrator-subagents">Una sessione pianifica, i subagent fanno il lavoro <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#shared-instructions">Un solo file di istruzioni per ogni agente <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#themis-gates">Themis: cancelli e un contratto bloccato</a></li></ol>
 </details><details class="guide-toc-section" name="guide-toc">
-	<summary class="guide-toc-group">Errori</summary><ol class="reader-toc-list" role="list"><li class="reader-toc-item"><a class="guide-toc-link" href="#dev-server-port">La porta del dev server è di qualcun altro <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#telemaco-no-layout">Telemaco ha un DOM, non un layout</a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#ui-language">Un browser vero parla la lingua del sistema</a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#lint-untracked">Le cartelle locali dell’editor fanno fallire il linter</a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#secrets-in-transcript">Un segreto stampato una volta è già perso <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#global-settings-drift">Le impostazioni di progetto finiscono nel file globale <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#pr-checks-not-a-pass">&quot;No checks reported&quot; non è un via libera <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#agent-shell-aliases">I tuoi alias seguono l’agente nella sua shell <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#scratchpad-worktrees">Le worktree nello scratchpad muoiono con la sessione <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#worktree-shared-build">Una worktree non isola il checkout principale <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#memory-by-folder">La memoria dell’agente segue la cartella da cui lo lanci <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#interactive-prompts">La shell dell’agente non ha una tastiera <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#compound-commands">Un passo rischioso blocca tutto il comando <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li></ol>
+	<summary class="guide-toc-group">Lezioni</summary><div class="guide-toc-subgroup">L’ambiente dell’agente</div><ol class="reader-toc-list" role="list"><li class="reader-toc-item"><a class="guide-toc-link" href="#agent-shell">La shell dell’agente non è la tua <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#compound-commands">Un passo rischioso blocca tutto il comando <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#worktrees">Una worktree isola il sorgente, nient’altro <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#pr-checks-not-a-pass">&quot;No checks reported&quot; non è un via libera <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li></ol><div class="guide-toc-subgroup">Segreti e configurazione</div><ol class="reader-toc-list" role="list"><li class="reader-toc-item"><a class="guide-toc-link" href="#secrets-in-transcript">Un segreto stampato una volta è già perso <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#global-settings-drift">Le impostazioni di progetto finiscono nel file globale <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#memory-by-folder">La memoria dell’agente segue la cartella da cui lo lanci <span class="guide-toc-dot" aria-label="(aggiornata di recente)">●</span></a></li></ol>
 </details><details class="guide-toc-section" name="guide-toc">
 	<summary class="guide-toc-group">Aggiornamenti</summary><ol class="reader-toc-list" role="list"><li class="reader-toc-item"><a class="guide-toc-link" href="#next-up">Prossimi passi</a></li><li class="reader-toc-item"><a class="guide-toc-link" href="#changelog">Registro delle modifiche</a></li></ol>
 </details></nav>
@@ -109,7 +109,7 @@
 </figure>
 	</details>
 </section><section class="guide-section" aria-labelledby="verify-skill">
-	<h2 class="guide-title" id="verify-skill"><span class="guide-number">02</span><span>Una skill verify in ogni repository</span></h2>
+	<span class="guide-alias" id="lint-untracked" aria-hidden="true"></span><h2 class="guide-title" id="verify-skill"><span class="guide-number">02</span><span>Una skill verify in ogni repository</span></h2>
 	<p class="guide-section-meta"><span class="guide-status is-adopted">adottata</span><span>aggiunta il <time datetime="2026-11-17">17/11/2026</time></span><a class="guide-anchor" href="#verify-skill">#</a></p>
 	<div class="guide-label">perché</div>
 	<p class="guide-why">&quot;Esegui l’app&quot; significa una cosa diversa in ogni repository. Una skill <code>verify</code> lo scrive una volta sola: i controlli rapidi, come avviare il programma vero, quali flussi pilotare e cosa aspettarsi, così l’agente raccoglie prove invece di tirare a indovinare.</p>
@@ -403,13 +403,13 @@ python3 ~/.claude/hooks/verify-gate.py --report
 		
 	</details>
 </section><section class="guide-section" aria-labelledby="browser-tool">
-	<h2 class="guide-title" id="browser-tool"><span class="guide-number">05</span><span>Scegliere lo strumento browser</span></h2>
-	<p class="guide-section-meta"><span class="guide-status is-trial">in prova</span><span>aggiornata il <time datetime="2026-11-20">20/11/2026</time></span><a class="guide-anchor" href="#browser-tool">#</a></p>
+	<span class="guide-alias" id="dev-server-port" aria-hidden="true"></span><span class="guide-alias" id="telemaco-no-layout" aria-hidden="true"></span><span class="guide-alias" id="ui-language" aria-hidden="true"></span><h2 class="guide-title" id="browser-tool"><span class="guide-number">05</span><span>Scegliere lo strumento browser</span></h2>
+	<p class="guide-section-meta"><span class="guide-status is-trial">in prova</span><span class="guide-badge">aggiornata di recente</span><span>aggiornata il <time datetime="2026-12-21">21/12/2026</time></span><a class="guide-anchor" href="#browser-tool">#</a></p>
 	<div class="guide-label">perché</div>
 	<p class="guide-why">Una skill verify vale quanto il browser che la pilota. Abbiamo fatto un test vero sul canvas di Markasso: disegnare un rettangolo e controllare che finisca nel localStorage. I risultati hanno deciso quale strumento fa cosa.</p>
 	<details class="guide-details">
 		<summary>Passaggi ed esempi</summary>
-		<ol class="guide-steps" role="list"><li>Telemaco: FAIL. Nessun motore di layout, e <code>browser_evaluate</code> non aspetta le Promise.</li><li>chrome-devtools-mcp: PASS solo con eventi sintetici inviati da uno script, perché non ha il trascinamento a coordinate; circa 36 s.</li><li>Playwright MCP: PASS con input reale del mouse (<code>browser_mouse_drag_xy</code>), circa 24 s. Al primo tentativo ha perfino colpito un pannello sopra il canvas, proprio come farebbe un utente vero.</li><li>Decisione, scritta nel CLAUDE.md globale: Telemaco resta per leggere il web, cercare e fare fetch stealth; pilotare e verificare le app locali è passato a Playwright MCP, con versione fissata, headless e isolato. La skill verify di Markasso ora disegna sul canvas con input reale del mouse, e Telemaco 0.3.0 ha tolto tutto il resto: niente server CDP, niente scrape, niente remote.</li></ol>
+		<ol class="guide-steps" role="list"><li>Telemaco: FAIL. Nessun motore di layout, e <code>browser_evaluate</code> non aspetta le Promise.</li><li>chrome-devtools-mcp: PASS solo con eventi sintetici inviati da uno script, perché non ha il trascinamento a coordinate; circa 36 s.</li><li>Playwright MCP: PASS con input reale del mouse (<code>browser_mouse_drag_xy</code>), circa 24 s. Al primo tentativo ha perfino colpito un pannello sopra il canvas, proprio come farebbe un utente vero.</li><li>Decisione, scritta nel CLAUDE.md globale: Telemaco resta per leggere il web, cercare e fare fetch stealth; pilotare e verificare le app locali è passato a Playwright MCP, con versione fissata, headless e isolato. La skill verify di Markasso ora disegna sul canvas con input reale del mouse, e Telemaco 0.3.0 ha tolto tutto il resto: niente server CDP, niente scrape, niente remote.</li><li>Telemaco ha un DOM, non un layout: le dimensioni sono segnaposto, gli stili calcolati tornano ai valori di default e <code>browser_evaluate</code> risponde prima che una Promise si risolva. Con Telemaco verifica struttura e stato (titoli, numero di elementi, testo, errori in console), usa i form dal DOM con <code>form.requestSubmit()</code>, e lascia la logica del canvas ai test unitari e i controlli visivi a una persona (<code>Verified: manual</code>).</li><li>Un browser vero apre l’app nella lingua del sistema: su un Mac in italiano un selettore come <code>title^=&quot;Rectangle&quot;</code> non trova nulla, perché il pulsante dice &quot;Rettangolo&quot;. Seleziona per struttura, ruoli e attributi <code>data-*</code> che controlli tu; solo quando l’app non ne ha ancora, forza la lingua <code>en-US</code> e scrivilo nella verify skill.</li><li>La porta del dev server può appartenere a un’altra sessione, con altro codice. Scegli una porta libera al momento e avvia con <code>--strictPort</code>, così una corsa fallisce invece di spostarsi in silenzio, fai fallire il ciclo di attesa se il tuo processo muore, e controlla un segno che provi che il server è tuo (il titolo della pagina, una risposta di health) prima di testare. Non fermare mai un server che non hai avviato tu, e avvialo con <code>BROWSER=none</code> così non apre schede sul desktop. Playwright con una porta fissa e <code>reuseExistingServer</code> ha la stessa trappola: controlla che la porta sia libera prima che parta la suite.</li></ol>
 		<details class="guide-snippet"><summary class="guide-snippet-title">Playwright MCP per le app locali</summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">bash</span></div><pre class="guide-code"><code># Playwright MCP to drive local apps with real mouse and keyboard input.
 # Pin the version: the server is fetched by npx on every start.
 # Pick the current one with `npm view @playwright/mcp version`.
@@ -429,7 +429,56 @@ claude mcp add --scope user playwright -- npx -y &quot;@playwright/mcp@$PLAYWRIG
 # If the app has no stable hooks yet, force a locale with a config file:
 #   { &quot;browser&quot;: { &quot;contextOptions&quot;: { &quot;locale&quot;: &quot;en-US&quot; } } }
 # and add --config &quot;$PWD/playwright-mcp.json&quot; to the command above.
-</code></pre><p class="guide-origin">da <a class="terminal-link" href="https://github.com/microsoft/playwright-mcp" target="_blank" rel="noopener noreferrer">Playwright MCP ↗</a></p></details>
+</code></pre><p class="guide-origin">da <a class="terminal-link" href="https://github.com/microsoft/playwright-mcp" target="_blank" rel="noopener noreferrer">Playwright MCP ↗</a></p></details><details class="guide-snippet"><summary class="guide-snippet-title">Un controllo solo sul DOM</summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">javascript</span></div><pre class="guide-code"><code>// Telemaco runs real JavaScript and a real DOM, but has no layout engine:
+// getBoundingClientRect returns placeholders and getComputedStyle returns defaults.
+// So assert on structure and state, never on pixels, sizes or computed colors.
+// browser_evaluate does not await Promises: return plain values, and read async
+// results in a second call (store them on window in the first one).
+
+// 1. browser_navigate to http://localhost:$PORT/ and check the title first.
+document.title.startsWith(&#039;My App&#039;) || &#039;not my server: stop&#039;;
+
+// 2. browser_evaluate: drive the app through the DOM and return evidence.
+(() =&gt; {
+  const input = document.querySelector(&#039;#search&#039;);
+  input.value = &#039;invoices&#039;;
+  input.form.requestSubmit();          // fires the app&#039;s own submit handler
+  return {
+    results: document.querySelectorAll(&#039;.result&#039;).length,
+    empty: !!document.querySelector(&#039;.empty-state&#039;),
+  };
+})();
+
+// Out of scope: canvas drawing and hit-testing, visual layout, phone widths.
+// Cover canvas logic with unit tests; ask a human for the visual check (Verified: manual).
+</code></pre><p class="guide-origin">da <a class="terminal-link" href="https://github.com/AlbertoBarrago/telemaco" target="_blank" rel="noopener noreferrer">Telemaco ↗</a></p></details><details class="guide-snippet"><summary class="guide-snippet-title">Selettori fragili e robusti</summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">javascript</span></div><pre class="guide-code"><code>// A real browser opens the app in the system language: on an Italian Mac the
+// &quot;Rectangle&quot; tool is titled &quot;Rettangolo&quot;, and a selector on the label breaks.
+
+// Fragile: depends on the UI language.
+document.querySelector(&#039;#toolbar button[title^=&quot;Rectangle&quot;]&#039;);
+
+// Robust: depends on structure or on attributes you own.
+document.querySelector(&#039;#toolbar [data-tool=&quot;rectangle&quot;]&#039;);
+document.querySelector(&#039;#toolbar button:nth-of-type(3)&#039;);
+
+// If the app has no stable hooks yet, force the locale instead
+// (Playwright: contextOptions.locale = &quot;en-US&quot;) and say so in the verify skill.
+</code></pre></details><details class="guide-snippet"><summary class="guide-snippet-title">Porta libera, rigida, controllata</summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">bash</span></div><pre class="guide-code"><code># Never test a dev server you did not start: another session or agent may own the port.
+PORT=$(node -e &quot;const s=require(&#039;net&#039;).createServer();s.listen(0,()=&gt;{console.log(s.address().port);s.close()})&quot;)
+# BROWSER=none: no desktop tab on every start (and never `--open false`: Vite opens /false).
+BROWSER=none npm run dev -- --port $PORT --strictPort &gt; dev.log 2&gt;&amp;1 &amp;
+PID=$!
+until curl -fs -o /dev/null http://localhost:$PORT/; do
+  kill -0 $PID 2&gt;/dev/null || { tail -20 dev.log; exit 1; }   # server died: fail, don&#039;t wait forever
+  sleep 0.5
+done
+
+# Before testing, check a marker that proves the server is yours (here, the page title).
+curl -fs http://localhost:$PORT/ | grep -q &#039;&lt;title&gt;My App&#039; || { echo &quot;not my server&quot;; exit 1; }
+
+# ... run the checks, then always stop what you started.
+kill $PID
+</code></pre></details>
 		
 	</details>
 </section><section class="guide-section" aria-labelledby="second-opinion">
@@ -682,106 +731,183 @@ themis approve retro      # gate 3: apply them, then commit .themis/agents/
 </figure>
 	</details>
 </section>
-<h2 class="guide-part">Insidie che abbiamo incontrato</h2>
-<section class="guide-section" aria-labelledby="dev-server-port">
-	<h2 class="guide-title" id="dev-server-port"><span class="guide-number">01</span><span>La porta del dev server è di qualcun altro</span></h2>
-	<p class="guide-section-meta"><span class="guide-badge">aggiornata di recente</span><span>aggiornata il <time datetime="2026-11-26">26/11/2026</time></span><a class="guide-anchor" href="#dev-server-port">#</a></p>
+<h2 class="guide-part">Lezioni imparate</h2>
+<h3 class="guide-group">L’ambiente dell’agente</h3>
+<section class="guide-section" aria-labelledby="agent-shell">
+	<span class="guide-alias" id="agent-shell-aliases" aria-hidden="true"></span><span class="guide-alias" id="interactive-prompts" aria-hidden="true"></span><h2 class="guide-title" id="agent-shell"><span class="guide-number">01</span><span>La shell dell’agente non è la tua</span></h2>
+	<p class="guide-section-meta"><span class="guide-badge">nuova</span><span>aggiornata il <time datetime="2026-12-21">21/12/2026</time></span><a class="guide-anchor" href="#agent-shell">#</a></p>
 	<div class="guide-label">perché</div>
-	<p class="guide-why">Più sessioni e agenti girano insieme. Un agente che trova occupata la porta 5173 può testare tranquillamente il server avviato da un altro agente, su codice diverso, e riportare un successo che non vale nulla.</p>
+	<p class="guide-why">L’agente esegue i comandi in una shell che sembra la tua e non lo è. Carica i tuoi alias, perché Claude Code ne fa una copia dalla configurazione della tua shell, così i flag standard cambiano significato (<code>ls -t</code> in eza è un campo orario). E non ha un terminale: davanti a una password, un codice usa e getta o una conferma sì/no il prompt legge fine file e il comando muore con un errore che sembra un bug, oppure resta in attesa per sempre.</p>
 	<details class="guide-details">
 		<summary>Passaggi ed esempi</summary>
-		<ol class="guide-steps" role="list"><li>Scegli una porta libera al momento e avvia con <code>--strictPort</code>, così una collisione fallisce invece di spostarsi in silenzio.</li><li>Fai fallire il ciclo di attesa se il tuo processo muore.</li><li>Prima di testare controlla un segno che il server è tuo (il titolo della pagina, una risposta di health), e non fermare mai un server che non hai avviato tu.</li><li>Playwright con una porta fissa e <code>reuseExistingServer</code> ha la stessa trappola: controlla che la porta sia libera prima di lanciare la suite.</li><li>Avvialo con <code>BROWSER=none</code>: una configurazione con <code>server.open</code> apre una scheda sul desktop a ogni avvio, e gli agenti ne fanno tanti. Passare <code>--open false</code> a Vite è peggio, apre il percorso <code>/false</code>.</li></ol>
-		<details class="guide-snippet"><summary class="guide-snippet-title">Porta libera, rigida, controllata</summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">bash</span></div><pre class="guide-code"><code># Never test a dev server you did not start: another session or agent may own the port.
-PORT=$(node -e &quot;const s=require(&#039;net&#039;).createServer();s.listen(0,()=&gt;{console.log(s.address().port);s.close()})&quot;)
-# BROWSER=none: no desktop tab on every start (and never `--open false`: Vite opens /false).
-BROWSER=none npm run dev -- --port $PORT --strictPort &gt; dev.log 2&gt;&amp;1 &amp;
-PID=$!
-until curl -fs -o /dev/null http://localhost:$PORT/; do
-  kill -0 $PID 2&gt;/dev/null || { tail -20 dev.log; exit 1; }   # server died: fail, don&#039;t wait forever
-  sleep 0.5
+		<ol class="guide-steps" role="list"><li>Racchiudi gli alias sostitutivi in una condizione su una variabile che l’agente imposta, come <code>CLAUDECODE</code>. Una condizione sulle shell interattive non basta: la copia viene presa da una shell interattiva, quindi gli alias arrivano comunque.</li><li>Controlla entrambi i lati: la stessa configurazione con la variabile impostata dà i comandi di sistema, senza dà i tuoi.</li><li>Esegui i comandi interattivi in un pannello del terminale accanto alla sessione, dove scrive la persona, e tieni il pannello aperto quando il comando finisce.</li><li>Rileggi l’esito dal pannello, filtrando le righe che dicono com’è andata, e non stampare mai ciò che la persona ha digitato né un secret mostrato dal comando.</li><li>Preferisci una strada non interattiva quando lo strumento ne ha una: un flag, un token dal portachiavi, o una variabile d’ambiente impostata dalla persona.</li></ol>
+		<details class="guide-snippet"><summary class="guide-snippet-title">Alias solo per le persone</summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">bash</span></div><pre class="guide-code"><code># ~/.zshrc: modern replacements for humans only. Claude Code sets CLAUDECODE,
+# also while it snapshots this file, so agent shells keep POSIX ls/grep/find.
+# A guard on interactive shells is not enough: the snapshot is interactive.
+if [[ -z $CLAUDECODE ]]; then
+  alias ls=&#039;eza --icons --git&#039;
+  alias ll=&#039;eza -la --icons --git&#039;
+  alias grep=&#039;rg&#039;
+  alias find=&#039;fd&#039;
+fi
+
+# Check both sides against the edited file
+CLAUDECODE=1 ZDOTDIR=&lt;dir with .zshrc&gt; zsh -ic &#039;type ls&#039;   # system ls
+env -u CLAUDECODE ZDOTDIR=&lt;dir with .zshrc&gt; zsh -ic &#039;type ls&#039;   # eza
+</code></pre></details><details class="guide-snippet"><summary class="guide-snippet-title">Prompt in un pannello, risultati riletti</summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">bash</span></div><pre class="guide-code"><code># The agent&#039;s shell has no TTY: a password, TOTP or [y/N] prompt reads EOF
+# and the command dies (Python&#039;s getpass raises EOFError), or it hangs.
+
+# Never: run it in the agent&#039;s shell and hope.
+#   ./scripts/login.sh
+
+# Run it in a pane next to the session, where the human types, and keep it open.
+tmux split-window -h &#039;./scripts/login.sh; read -r -p &quot;done, press enter&quot;&#039;
+
+# Read the result back without the secret: only the lines that say how it went.
+tmux capture-pane -p -t &#039;{right}&#039; | grep -E &#039;logged in|error&#039; | tail -n 5
+</code></pre></details>
+		
+	</details>
+</section><section class="guide-section" aria-labelledby="compound-commands">
+	<h2 class="guide-title" id="compound-commands"><span class="guide-number">02</span><span>Un passo rischioso blocca tutto il comando</span></h2>
+	<p class="guide-section-meta"><span class="guide-badge">nuova</span><span>aggiunta il <time datetime="2026-12-11">11/12/2026</time></span><a class="guide-anchor" href="#compound-commands">#</a></p>
+	<div class="guide-label">perché</div>
+	<p class="guide-why">Il classificatore dell’auto mode di Claude Code giudica un comando di shell nel suo insieme. Accoda un commit o un merge a qualche lettura e l’intera riga viene bloccata per la sua parte più rischiosa, mentre un <code>cd</code> fuori dalle cartelle di lavoro aggiunge una richiesta di permesso tutta sua. Due settimane dei miei transcript: 238 sessioni, circa 11.500 chiamate di shell su 23.500 iniziavano con <code>cd</code>, e 56 blocchi del classificatore, la maggior parte su comandi composti che univano un commit o un merge a delle letture.</p>
+	<details class="guide-details">
+		<summary>Passaggi ed esempi</summary>
+		<ol class="guide-steps" role="list"><li>Dai a ogni azione rischiosa una chiamata di shell tutta sua: commit, push, creare o unire una pull request, tag, <code>rm</code>, <code>kill</code>, e ogni altra scrittura con effetti fuori dal working tree. Letture, build e test si possono ancora concatenare.</li><li>Togli il prefisso <code>cd &lt;dir&gt; &amp;&amp;</code>: usa <code>git -C &lt;dir&gt;</code>, il flag di directory dello strumento e percorsi assoluti. Uno strumento senza quel flag è l’eccezione: <code>cd</code> nel repository e niente altro in catena.</li><li>Quando passi a <code>git -C</code>, le tue regole <code>ask</code> devono seguirti. Le regole di permesso confrontano il testo del comando per prefisso, quindi <code>Bash(git commit *)</code> non copre <code>git -C &lt;dir&gt; commit</code>: aggiungi <code>git -C * commit*</code> e <code>git -C * push*</code> (e le forme con <code>git -c</code>) ad <code>ask</code>, o il punto di controllo sparisce senza avvisare.</li><li>Meno richieste arrivano da una piccola allowlist, ma solo per comandi di sola lettura con qualsiasi flag, non solo nel loro uso abituale: diversi sottocomandi git dall’aria innocua possono eseguire un comando o scrivere un file tramite un flag.</li><li>Tieni le regole <code>ask</code> per secret, commit, push, e creazione o merge di una pull request: quelle aspettano ancora l’ok della persona.</li></ol>
+		<details class="guide-snippet"><summary class="guide-snippet-title">Regola, comandi separati e cosa non mettere mai in allowlist</summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">bash</span></div><pre class="guide-code"><code># The rule, in the global CLAUDE.md:
+#   One risky action per command: git commit, git push, PR create or merge,
+#   tag, rm, kill and any other write with effects outside the working tree go
+#   in a Bash call of their own, never chained with reads, builds or other
+#   steps. No `cd &lt;dir&gt; &amp;&amp;` prefixes: use git -C, tool flags, absolute paths.
+
+# Blocked: the classifier judges the whole line by its riskiest part
+# cd ../other-repo &amp;&amp; git status &amp;&amp; npm test &amp;&amp; git commit -am &quot;fix: ...&quot; &amp;&amp; git push
+
+# Allowed: reads and checks run freely, each risky step gets its own call
+git -C ../other-repo status --short
+npm --prefix ../other-repo test
+git -C ../other-repo commit -am &quot;fix: ...&quot;     # own call, asks first
+git -C ../other-repo push                       # own call, asks first
+
+# Those two only ask if your `ask` rules match the git -C form. Permission
+# rules match the command text by prefix, so `Bash(git commit *)` does not
+# match `git -C &lt;dir&gt; commit`. When you move to git -C, your ask rules must
+# follow (see the settings block), or the checkpoint silently disappears.
+# Prefix rules narrow the gap, they do not close it: a global option before
+# -C (git --no-pager -C . push), --git-dir, aliases and sh -c still slip past.
+
+# Allowlist only commands that are read-only in every flag form, not in their
+# usual use. These look harmless and are not:
+#   git grep -O&lt;cmd&gt;                   opens matches with any command
+#   git ls-remote --upload-pack=&lt;cmd&gt;  runs any command (local and SSH remotes)
+#   git diff --output=&lt;file&gt;           writes any file
+#   cut -c1- &lt;file&gt;                    prints credential files your ask rules miss
+#   &lt;tool&gt; -o &lt;file&gt;                   an output flag writes any file
+# Low risk, still worth knowing: gh pr view --web and gh pr checks --web open
+# a browser.
+</code></pre></details><details class="guide-snippet"><summary class="guide-snippet-title">Impostazioni: una allowlist di sola lettura e regole ask che coprono <code>git -C</code></summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">json</span></div><pre class="guide-code"><code>{
+  &quot;permissions&quot;: {
+    &quot;allow&quot;: [
+      &quot;Bash(git rev-parse:*)&quot;,
+      &quot;Bash(git worktree list:*)&quot;,
+      &quot;Bash(gh pr view:*)&quot;,
+      &quot;Bash(gh pr checks:*)&quot;
+    ],
+    &quot;ask&quot;: [
+      &quot;Bash(git commit *)&quot;,
+      &quot;Bash(git push *)&quot;,
+      &quot;Bash(git -C * commit*)&quot;,
+      &quot;Bash(git -C * push*)&quot;,
+      &quot;Bash(git -c * commit*)&quot;,
+      &quot;Bash(git -c * push*)&quot;,
+      &quot;Bash(gh pr create *)&quot;,
+      &quot;Bash(gh pr merge *)&quot;
+    ]
+  }
+}
+</code></pre></details>
+		
+	</details>
+</section><section class="guide-section" aria-labelledby="worktrees">
+	<span class="guide-alias" id="scratchpad-worktrees" aria-hidden="true"></span><span class="guide-alias" id="worktree-shared-build" aria-hidden="true"></span><h2 class="guide-title" id="worktrees"><span class="guide-number">03</span><span>Una worktree isola il sorgente, nient’altro</span></h2>
+	<p class="guide-section-meta"><span class="guide-badge">nuova</span><span>aggiornata il <time datetime="2026-12-21">21/12/2026</time></span><a class="guide-anchor" href="#worktrees">#</a></p>
+	<div class="guide-label">perché</div>
+	<p class="guide-why">Le worktree permettono agli agenti di lavorare su più branch insieme, ma isolano solo il sorgente. Una creata nella cartella temporanea della sessione muore con lei, e il suo branch resta in uso in una cartella che non esiste più, insieme al lavoro non committato. Una che condivideva la cartella di build del checkout principale ne ha sovrascritto il binario di release con il codice del branch. E rimuovere una worktree già unita una volta ha voluto dire fermare i server su cui la persona stava ancora facendo test: un lavoro lungo è morto a metà.</p>
+	<details class="guide-details">
+		<summary>Passaggi ed esempi</summary>
+		<ol class="guide-steps" role="list"><li>Metti una worktree che deve sopravvivere alla sessione in un percorso stabile accanto al repository, per esempio <code>&lt;repo&gt;-wt/&lt;name&gt;</code>.</li><li>Usa lo scratchpad solo per worktree usa e getta, e rimuovile con <code>git worktree remove</code> prima che la sessione finisca.</li><li>Quando git dice che un branch è in checkout in una cartella sparita, <code>git worktree prune</code> lo libera.</li><li>Dai a ogni worktree il suo output di build: cartella target, <code>dist</code> e cache. Per evitare una build da zero, clona la cartella del checkout principale con una copia copy-on-write invece di puntarci.</li><li>I server avviati per i test della persona appartengono alla persona: fermali solo dopo aver chiesto, anche quando li ha avviati l’agente.</li><li>Prima di rimuovere una worktree, controlla cosa gira ancora da lì e chi la sta usando.</li><li>Scrivi queste regole nelle istruzioni che ogni agente legge: una lezione che resta in un log non cambia la sessione successiva.</li></ol>
+		<details class="guide-snippet"><summary class="guide-snippet-title">Worktree stabili e pulizia</summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">bash</span></div><pre class="guide-code"><code># A worktree that must outlive the session: stable path next to the repo
+git worktree add ../&lt;repo&gt;-wt/&lt;name&gt; -b &lt;branch&gt;
+
+# A throwaway one in the session scratchpad: remove it before the session ends
+git worktree add &lt;scratchpad&gt;/&lt;name&gt; -b &lt;branch&gt;
+git worktree remove &lt;scratchpad&gt;/&lt;name&gt;
+
+# A branch &quot;already checked out&quot; in a folder that no longer exists
+git worktree list      # shows it as prunable
+git worktree prune
+</code></pre></details><details class="guide-snippet"><summary class="guide-snippet-title">Regola, build separate e una pulizia sicura</summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">bash</span></div><pre class="guide-code"><code># Rule (shared agent instructions, Workflow)
+# - A worktree never shares a build output with the main checkout:
+#   its own target dir, dist and caches.
+# - Servers started for the human&#039;s testing are stopped only after asking,
+#   even when the agent started them.
+
+# A warm start without sharing: before the first build, while ./target does
+# not exist yet, clone the main build on APFS (copy-on-write)
+cp -Rc &lt;main-checkout&gt;/target ./target
+
+# Rust: the worktree builds into its own target dir
+CARGO_TARGET_DIR=&quot;$PWD/target&quot; cargo build --release
+
+# Before removing a merged worktree: what still runs from it, and who uses it?
+wir --port &lt;n&gt; --short     # or lsof -i :&lt;n&gt;; identify the exact process, ask before stopping it
+git worktree remove &lt;path&gt;
+</code></pre></details>
+		
+	</details>
+</section><section class="guide-section" aria-labelledby="pr-checks-not-a-pass">
+	<h2 class="guide-title" id="pr-checks-not-a-pass"><span class="guide-number">04</span><span>&quot;No checks reported&quot; non è un via libera</span></h2>
+	<p class="guide-section-meta"><span class="guide-badge">nuova</span><span>aggiunta il <time datetime="2026-11-23">23/11/2026</time></span><a class="guide-anchor" href="#pr-checks-not-a-pass">#</a></p>
+	<div class="guide-label">perché</div>
+	<p class="guide-why">Subito dopo l’apertura di una pull request i suoi check potrebbero non essere ancora registrati. Un agente che ne chiede lo stato in quel momento riceve una lista vuota e fa il merge senza che la CI sia mai partita. Un job di review che va in errore, o che finisce in pochi secondi senza recensire nulla, si scambia altrettanto facilmente per verde: un job così può fallire in silenzio per mesi.</p>
+	<details class="guide-details">
+		<summary>Passaggi ed esempi</summary>
+		<ol class="guide-steps" role="list"><li>Prima del merge, segui i check finché non sono comparsi e terminati (<code>gh pr checks &lt;n&gt; --watch</code>).</li><li>Una lista vuota subito dopo <code>gh pr create</code> vuol dire &quot;non ancora registrati&quot;: riprova per circa un minuto. Trattala come &quot;nessuna CI&quot; solo quando il repository non ha workflow che girano sulle pull request.</li><li>Una review fallita, o una partita senza recensire (pochi secondi, nessun output), va segnalata alla persona, e il merge non la scavalca mai.</li></ol>
+		<details class="guide-snippet"><summary class="guide-snippet-title">Aspetta i check, poi il merge</summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">bash</span></div><pre class="guide-code"><code># Merge a pull request only once its checks have shown up and passed.
+pr=&quot;$1&quot;
+
+# Right after `gh pr create` the checks may not be registered yet:
+# &quot;no checks reported&quot; means &quot;wait&quot;, not &quot;green&quot;.
+for attempt in $(seq 1 12); do
+  gh pr checks &quot;$pr&quot; 2&gt;&amp;1 | grep -q &#039;no checks reported&#039; || break
+  sleep 5
 done
 
-# Before testing, check a marker that proves the server is yours (here, the page title).
-curl -fs http://localhost:$PORT/ | grep -q &#039;&lt;title&gt;My App&#039; || { echo &quot;not my server&quot;; exit 1; }
+if gh pr checks &quot;$pr&quot; 2&gt;&amp;1 | grep -q &#039;no checks reported&#039;; then
+  # Still nothing after a minute: fine only when no workflow runs on PRs.
+  if grep -qs &#039;pull_request&#039; .github/workflows/*.yml .github/workflows/*.yaml; then
+    echo &quot;workflows run on pull requests but none reported: stop and ask&quot; &gt;&amp;2
+    exit 1
+  fi
+  echo &quot;no CI on this repo&quot;
+else
+  gh pr checks &quot;$pr&quot; --watch --fail-fast || {
+    echo &quot;a check failed: report it, do not merge&quot; &gt;&amp;2
+    exit 1
+  }
+fi
 
-# ... run the checks, then always stop what you started.
-kill $PID
+# A green review that took seconds and wrote nothing did not review:
+# open its log before trusting it.
+gh pr checks &quot;$pr&quot;
 </code></pre></details>
 		
 	</details>
-</section><section class="guide-section" aria-labelledby="telemaco-no-layout">
-	<h2 class="guide-title" id="telemaco-no-layout"><span class="guide-number">02</span><span>Telemaco ha un DOM, non un layout</span></h2>
-	<p class="guide-section-meta"><span>aggiunta il <time datetime="2026-11-17">17/11/2026</time></span><a class="guide-anchor" href="#telemaco-no-layout">#</a></p>
-	<div class="guide-label">perché</div>
-	<p class="guide-why">Telemaco esegue JavaScript e DOM reali ma non ha un motore di layout: le dimensioni sono segnaposto e gli stili calcolati tornano ai valori predefiniti. Hit-testing sul canvas e controlli visivi non si possono pilotare da lì, <code>browser_evaluate</code> ritorna prima che una Promise si risolva, e fingere il contrario produce falsi successi.</p>
-	<details class="guide-details">
-		<summary>Passaggi ed esempi</summary>
-		<ol class="guide-steps" role="list"><li>Controlla struttura e stato: titoli, numero di elementi, testo, errori in console.</li><li>Pilota i form tramite il DOM, per esempio <code>form.requestSubmit()</code>.</li><li>Copri la logica del canvas con test unitari, e chiedi a una persona i controlli visivi e su schermo da telefono (<code>Verified: manual</code>).</li></ol>
-		<details class="guide-snippet"><summary class="guide-snippet-title">Un controllo solo sul DOM</summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">javascript</span></div><pre class="guide-code"><code>// Telemaco runs real JavaScript and a real DOM, but has no layout engine:
-// getBoundingClientRect returns placeholders and getComputedStyle returns defaults.
-// So assert on structure and state, never on pixels, sizes or computed colors.
-// browser_evaluate does not await Promises: return plain values, and read async
-// results in a second call (store them on window in the first one).
-
-// 1. browser_navigate to http://localhost:$PORT/ and check the title first.
-document.title.startsWith(&#039;My App&#039;) || &#039;not my server: stop&#039;;
-
-// 2. browser_evaluate: drive the app through the DOM and return evidence.
-(() =&gt; {
-  const input = document.querySelector(&#039;#search&#039;);
-  input.value = &#039;invoices&#039;;
-  input.form.requestSubmit();          // fires the app&#039;s own submit handler
-  return {
-    results: document.querySelectorAll(&#039;.result&#039;).length,
-    empty: !!document.querySelector(&#039;.empty-state&#039;),
-  };
-})();
-
-// Out of scope: canvas drawing and hit-testing, visual layout, phone widths.
-// Cover canvas logic with unit tests; ask a human for the visual check (Verified: manual).
-</code></pre><p class="guide-origin">da <a class="terminal-link" href="https://github.com/AlbertoBarrago/telemaco" target="_blank" rel="noopener noreferrer">Telemaco ↗</a></p></details>
-		
-	</details>
-</section><section class="guide-section" aria-labelledby="ui-language">
-	<h2 class="guide-title" id="ui-language"><span class="guide-number">03</span><span>Un browser vero parla la lingua del sistema</span></h2>
-	<p class="guide-section-meta"><span>aggiunta il <time datetime="2026-11-17">17/11/2026</time></span><a class="guide-anchor" href="#ui-language">#</a></p>
-	<div class="guide-label">perché</div>
-	<p class="guide-why">Un Chrome vero apre l’app nella lingua del sistema. Su un Mac in italiano un selettore come <code>title^=&quot;Rectangle&quot;</code> non trova nulla, perché il pulsante ora si chiama &quot;Rettangolo&quot;, e il controllo fallisce per un motivo che non c’entra con la modifica.</p>
-	<details class="guide-details">
-		<summary>Passaggi ed esempi</summary>
-		<ol class="guide-steps" role="list"><li>Preferisci selettori che non dipendono dalla lingua: struttura, ruoli, attributi <code>data-*</code> che controlli tu.</li><li>Quando l’app non ha ancora appigli stabili, forza il locale <code>en-US</code> nello strumento browser e scrivilo nella skill verify.</li></ol>
-		<details class="guide-snippet"><summary class="guide-snippet-title">Selettori fragili e robusti</summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">javascript</span></div><pre class="guide-code"><code>// A real browser opens the app in the system language: on an Italian Mac the
-// &quot;Rectangle&quot; tool is titled &quot;Rettangolo&quot;, and a selector on the label breaks.
-
-// Fragile: depends on the UI language.
-document.querySelector(&#039;#toolbar button[title^=&quot;Rectangle&quot;]&#039;);
-
-// Robust: depends on structure or on attributes you own.
-document.querySelector(&#039;#toolbar [data-tool=&quot;rectangle&quot;]&#039;);
-document.querySelector(&#039;#toolbar button:nth-of-type(3)&#039;);
-
-// If the app has no stable hooks yet, force the locale instead
-// (Playwright: contextOptions.locale = &quot;en-US&quot;) and say so in the verify skill.
-</code></pre></details>
-		
-	</details>
-</section><section class="guide-section" aria-labelledby="lint-untracked">
-	<h2 class="guide-title" id="lint-untracked"><span class="guide-number">04</span><span>Le cartelle locali dell’editor fanno fallire il linter</span></h2>
-	<p class="guide-section-meta"><span>aggiunta il <time datetime="2026-11-17">17/11/2026</time></span><a class="guide-anchor" href="#lint-untracked">#</a></p>
-	<div class="guide-label">perché</div>
-	<p class="guide-why"><code>biome check .</code> attraversa ogni cartella del working tree, comprese le impostazioni locali dell’editor e le cartelle temporanee che non fanno parte del progetto, e fallisce su di esse. L’agente allora &quot;corregge&quot; file che nessuno gli ha chiesto di toccare, o segnala un lint rosso che non è reale.</p>
-	<details class="guide-details">
-		<summary>Passaggi ed esempi</summary>
-		<ol class="guide-steps" role="list"><li>Fai il lint esattamente di ciò che git conosce: file tracciati più quelli nuovi non ignorati.</li><li>Usa quel comando nella skill verify, così persone e agenti eseguono lo stesso controllo.</li></ol>
-		<details class="guide-snippet"><summary class="guide-snippet-title">Lint solo di ciò che git traccia</summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">bash</span></div><pre class="guide-code"><code># `biome check .` also walks untracked local folders (editor settings, scratch dirs)
-# and fails on files that are not part of the project.
-# Lint exactly what git knows about: tracked files plus new, non-ignored ones.
-git ls-files -z -co --exclude-standard \
-  | xargs -0 pnpm exec biome check --files-ignore-unknown=true --no-errors-on-unmatched
-</code></pre></details>
-		
-	</details>
-</section><section class="guide-section" aria-labelledby="secrets-in-transcript">
+</section>
+<h3 class="guide-group">Segreti e configurazione</h3>
+<section class="guide-section" aria-labelledby="secrets-in-transcript">
 	<h2 class="guide-title" id="secrets-in-transcript"><span class="guide-number">05</span><span>Un segreto stampato una volta è già perso</span></h2>
 	<p class="guide-section-meta"><span class="guide-badge">aggiornata di recente</span><span>aggiornata il <time datetime="2026-12-02">02/12/2026</time></span><a class="guide-anchor" href="#secrets-in-transcript">#</a></p>
 	<div class="guide-label">perché</div>
@@ -864,118 +990,8 @@ exit 0
 </code></pre></details>
 		
 	</details>
-</section><section class="guide-section" aria-labelledby="pr-checks-not-a-pass">
-	<h2 class="guide-title" id="pr-checks-not-a-pass"><span class="guide-number">07</span><span>&quot;No checks reported&quot; non è un via libera</span></h2>
-	<p class="guide-section-meta"><span class="guide-badge">nuova</span><span>aggiunta il <time datetime="2026-11-23">23/11/2026</time></span><a class="guide-anchor" href="#pr-checks-not-a-pass">#</a></p>
-	<div class="guide-label">perché</div>
-	<p class="guide-why">Subito dopo l’apertura di una pull request i suoi check potrebbero non essere ancora registrati. Un agente che ne chiede lo stato in quel momento riceve una lista vuota e fa il merge senza che la CI sia mai partita. Un job di review che va in errore, o che finisce in pochi secondi senza recensire nulla, si scambia altrettanto facilmente per verde: un job così può fallire in silenzio per mesi.</p>
-	<details class="guide-details">
-		<summary>Passaggi ed esempi</summary>
-		<ol class="guide-steps" role="list"><li>Prima del merge, segui i check finché non sono comparsi e terminati (<code>gh pr checks &lt;n&gt; --watch</code>).</li><li>Una lista vuota subito dopo <code>gh pr create</code> vuol dire &quot;non ancora registrati&quot;: riprova per circa un minuto. Trattala come &quot;nessuna CI&quot; solo quando il repository non ha workflow che girano sulle pull request.</li><li>Una review fallita, o una partita senza recensire (pochi secondi, nessun output), va segnalata alla persona, e il merge non la scavalca mai.</li></ol>
-		<details class="guide-snippet"><summary class="guide-snippet-title">Aspetta i check, poi il merge</summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">bash</span></div><pre class="guide-code"><code># Merge a pull request only once its checks have shown up and passed.
-pr=&quot;$1&quot;
-
-# Right after `gh pr create` the checks may not be registered yet:
-# &quot;no checks reported&quot; means &quot;wait&quot;, not &quot;green&quot;.
-for attempt in $(seq 1 12); do
-  gh pr checks &quot;$pr&quot; 2&gt;&amp;1 | grep -q &#039;no checks reported&#039; || break
-  sleep 5
-done
-
-if gh pr checks &quot;$pr&quot; 2&gt;&amp;1 | grep -q &#039;no checks reported&#039;; then
-  # Still nothing after a minute: fine only when no workflow runs on PRs.
-  if grep -qs &#039;pull_request&#039; .github/workflows/*.yml .github/workflows/*.yaml; then
-    echo &quot;workflows run on pull requests but none reported: stop and ask&quot; &gt;&amp;2
-    exit 1
-  fi
-  echo &quot;no CI on this repo&quot;
-else
-  gh pr checks &quot;$pr&quot; --watch --fail-fast || {
-    echo &quot;a check failed: report it, do not merge&quot; &gt;&amp;2
-    exit 1
-  }
-fi
-
-# A green review that took seconds and wrote nothing did not review:
-# open its log before trusting it.
-gh pr checks &quot;$pr&quot;
-</code></pre></details>
-		
-	</details>
-</section><section class="guide-section" aria-labelledby="agent-shell-aliases">
-	<h2 class="guide-title" id="agent-shell-aliases"><span class="guide-number">08</span><span>I tuoi alias seguono l’agente nella sua shell</span></h2>
-	<p class="guide-section-meta"><span class="guide-badge">nuova</span><span>aggiunta il <time datetime="2026-11-30">30/11/2026</time></span><a class="guide-anchor" href="#agent-shell-aliases">#</a></p>
-	<div class="guide-label">perché</div>
-	<p class="guide-why">Alias come <code>ls</code> per eza o <code>grep</code> per ripgrep rendono più comoda la shell interattiva, ma li carica anche la shell dell’agente: Claude Code ne fa uno snapshot dalla tua configurazione. I flag standard allora vogliono dire altro (<code>ls -t</code> in eza è un campo di tempo), e ogni comando fallito costa un giro o sembra un errore vero.</p>
-	<details class="guide-details">
-		<summary>Passaggi ed esempi</summary>
-		<ol class="guide-steps" role="list"><li>Racchiudi gli alias sostitutivi in un controllo su una variabile che l’agente imposta, come <code>CLAUDECODE</code>.</li><li>Un controllo sulle shell interattive non basta: lo snapshot viene preso da una shell interattiva, quindi gli alias arrivano comunque.</li><li>Controlla entrambi i lati: la stessa configurazione con la variabile impostata dà i comandi di sistema, senza dà i tuoi.</li></ol>
-		<details class="guide-snippet"><summary class="guide-snippet-title">Alias solo per le persone</summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">bash</span></div><pre class="guide-code"><code># ~/.zshrc: modern replacements for humans only. Claude Code sets CLAUDECODE,
-# also while it snapshots this file, so agent shells keep POSIX ls/grep/find.
-# A guard on interactive shells is not enough: the snapshot is interactive.
-if [[ -z $CLAUDECODE ]]; then
-  alias ls=&#039;eza --icons --git&#039;
-  alias ll=&#039;eza -la --icons --git&#039;
-  alias grep=&#039;rg&#039;
-  alias find=&#039;fd&#039;
-fi
-
-# Check both sides against the edited file
-CLAUDECODE=1 ZDOTDIR=&lt;dir with .zshrc&gt; zsh -ic &#039;type ls&#039;   # system ls
-env -u CLAUDECODE ZDOTDIR=&lt;dir with .zshrc&gt; zsh -ic &#039;type ls&#039;   # eza
-</code></pre></details>
-		
-	</details>
-</section><section class="guide-section" aria-labelledby="scratchpad-worktrees">
-	<h2 class="guide-title" id="scratchpad-worktrees"><span class="guide-number">09</span><span>Le worktree nello scratchpad muoiono con la sessione</span></h2>
-	<p class="guide-section-meta"><span class="guide-badge">nuova</span><span>aggiunta il <time datetime="2026-11-30">30/11/2026</time></span><a class="guide-anchor" href="#scratchpad-worktrees">#</a></p>
-	<div class="guide-label">perché</div>
-	<p class="guide-why">Gli agenti creano spesso worktree git nella cartella temporanea della sessione. Una nuova sessione ha una nuova cartella: le vecchie worktree spariscono, i loro branch restano in checkout in worktree che non esistono più, e il lavoro non committato lì va perso.</p>
-	<details class="guide-details">
-		<summary>Passaggi ed esempi</summary>
-		<ol class="guide-steps" role="list"><li>Metti una worktree che deve sopravvivere alla sessione in un percorso stabile accanto al repository, per esempio <code>&lt;repo&gt;-wt/&lt;name&gt;</code>.</li><li>Usa lo scratchpad solo per worktree usa e getta, e rimuovile con <code>git worktree remove</code> prima che la sessione finisca.</li><li>Quando git dice che un branch è in checkout in una cartella sparita, <code>git worktree prune</code> lo libera.</li></ol>
-		<details class="guide-snippet"><summary class="guide-snippet-title">Worktree stabili e pulizia</summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">bash</span></div><pre class="guide-code"><code># A worktree that must outlive the session: stable path next to the repo
-git worktree add ../&lt;repo&gt;-wt/&lt;name&gt; -b &lt;branch&gt;
-
-# A throwaway one in the session scratchpad: remove it before the session ends
-git worktree add &lt;scratchpad&gt;/&lt;name&gt; -b &lt;branch&gt;
-git worktree remove &lt;scratchpad&gt;/&lt;name&gt;
-
-# A branch &quot;already checked out&quot; in a folder that no longer exists
-git worktree list      # shows it as prunable
-git worktree prune
-</code></pre></details>
-		
-	</details>
-</section><section class="guide-section" aria-labelledby="worktree-shared-build">
-	<h2 class="guide-title" id="worktree-shared-build"><span class="guide-number">10</span><span>Una worktree non isola il checkout principale</span></h2>
-	<p class="guide-section-meta"><span class="guide-badge">nuova</span><span>aggiunta il <time datetime="2026-12-20">20/12/2026</time></span><a class="guide-anchor" href="#worktree-shared-build">#</a></p>
-	<div class="guide-label">perché</div>
-	<p class="guide-why">Una worktree isola il sorgente, non quello che gli vive intorno. In una sessione la build di una worktree condivideva la cartella di build del checkout principale e ne ha sovrascritto il binario di release con il codice del branch. Nella stessa sessione, per rimuovere una worktree già unita, l’agente ha fermato i server che aveva avviato per i test della persona mentre la persona li stava ancora usando, e un lavoro lungo è morto a metà.</p>
-	<details class="guide-details">
-		<summary>Passaggi ed esempi</summary>
-		<ol class="guide-steps" role="list"><li>Dai a ogni worktree il suo output di build: cartella target, <code>dist</code> e cache. Per evitare una build da zero, clona la cartella del checkout principale con una copia copy-on-write invece di puntarci.</li><li>I server avviati per i test della persona appartengono alla persona: fermali solo dopo aver chiesto, anche quando li ha avviati l’agente.</li><li>Prima di rimuovere una worktree, controlla cosa gira ancora da lì e chi la sta usando.</li><li>Scrivi entrambe le regole nelle istruzioni che ogni agente legge, accanto alla regola su dove vivono le worktree: una lezione che resta in un log non cambia la sessione successiva.</li></ol>
-		<details class="guide-snippet"><summary class="guide-snippet-title">Regola, build separate e una pulizia sicura</summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">bash</span></div><pre class="guide-code"><code># Rule (shared agent instructions, Workflow)
-# - A worktree never shares a build output with the main checkout:
-#   its own target dir, dist and caches.
-# - Servers started for the human&#039;s testing are stopped only after asking,
-#   even when the agent started them.
-
-# A warm start without sharing: before the first build, while ./target does
-# not exist yet, clone the main build on APFS (copy-on-write)
-cp -Rc &lt;main-checkout&gt;/target ./target
-
-# Rust: the worktree builds into its own target dir
-CARGO_TARGET_DIR=&quot;$PWD/target&quot; cargo build --release
-
-# Before removing a merged worktree: what still runs from it, and who uses it?
-wir --port &lt;n&gt; --short     # or lsof -i :&lt;n&gt;; identify the exact process, ask before stopping it
-git worktree remove &lt;path&gt;
-</code></pre></details>
-		
-	</details>
 </section><section class="guide-section" aria-labelledby="memory-by-folder">
-	<h2 class="guide-title" id="memory-by-folder"><span class="guide-number">11</span><span>La memoria dell’agente segue la cartella da cui lo lanci</span></h2>
+	<h2 class="guide-title" id="memory-by-folder"><span class="guide-number">07</span><span>La memoria dell’agente segue la cartella da cui lo lanci</span></h2>
 	<p class="guide-section-meta"><span class="guide-badge">nuova</span><span>aggiunta il <time datetime="2026-12-02">02/12/2026</time></span><a class="guide-anchor" href="#memory-by-folder">#</a></p>
 	<div class="guide-label">perché</div>
 	<p class="guide-why">Claude Code salva la sua memoria automatica per cartella di lancio. Se avvii le sessioni da una cartella padre che contiene tutti i tuoi repository, succedono due cose: i fatti su un singolo progetto finiscono nella memoria della cartella padre, irraggiungibili quando poi apri quel repository, e le regole salvate lì per tutti i progetti si caricano solo quando una sessione parte proprio da quella cartella.</p>
@@ -998,90 +1014,6 @@ ls ~/.claude/projects/-*-code/memory/
 </code></pre></details>
 		
 	</details>
-</section><section class="guide-section" aria-labelledby="interactive-prompts">
-	<h2 class="guide-title" id="interactive-prompts"><span class="guide-number">12</span><span>La shell dell’agente non ha una tastiera</span></h2>
-	<p class="guide-section-meta"><span class="guide-badge">nuova</span><span>aggiunta il <time datetime="2026-12-02">02/12/2026</time></span><a class="guide-anchor" href="#interactive-prompts">#</a></p>
-	<div class="guide-label">perché</div>
-	<p class="guide-why">I comandi che chiedono una password, un codice monouso o una conferma sì/no hanno bisogno di un terminale. La shell dell’agente non ne ha: il prompt legge la fine del file e il comando muore con un errore che sembra un bug, oppure resta in attesa per sempre.</p>
-	<details class="guide-details">
-		<summary>Passaggi ed esempi</summary>
-		<ol class="guide-steps" role="list"><li>Esegui i comandi interattivi in un pannello del terminale accanto alla sessione, dove scrive la persona, e tieni il pannello aperto quando il comando finisce.</li><li>Rileggi l’esito dal pannello, filtrando le righe che dicono com’è andata, e non stampare mai ciò che la persona ha digitato né un secret mostrato dal comando.</li><li>Preferisci una strada non interattiva quando lo strumento ne ha una: un flag, un token dal portachiavi, o una variabile d’ambiente impostata dalla persona.</li></ol>
-		<details class="guide-snippet"><summary class="guide-snippet-title">Prompt in un pannello, risultati riletti</summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">bash</span></div><pre class="guide-code"><code># The agent&#039;s shell has no TTY: a password, TOTP or [y/N] prompt reads EOF
-# and the command dies (Python&#039;s getpass raises EOFError), or it hangs.
-
-# Never: run it in the agent&#039;s shell and hope.
-#   ./scripts/login.sh
-
-# Run it in a pane next to the session, where the human types, and keep it open.
-tmux split-window -h &#039;./scripts/login.sh; read -r -p &quot;done, press enter&quot;&#039;
-
-# Read the result back without the secret: only the lines that say how it went.
-tmux capture-pane -p -t &#039;{right}&#039; | grep -E &#039;logged in|error&#039; | tail -n 5
-</code></pre></details>
-		
-	</details>
-</section><section class="guide-section" aria-labelledby="compound-commands">
-	<h2 class="guide-title" id="compound-commands"><span class="guide-number">13</span><span>Un passo rischioso blocca tutto il comando</span></h2>
-	<p class="guide-section-meta"><span class="guide-badge">nuova</span><span>aggiunta il <time datetime="2026-12-11">11/12/2026</time></span><a class="guide-anchor" href="#compound-commands">#</a></p>
-	<div class="guide-label">perché</div>
-	<p class="guide-why">Il classificatore dell’auto mode di Claude Code giudica un comando di shell nel suo insieme. Accoda un commit o un merge a qualche lettura e l’intera riga viene bloccata per la sua parte più rischiosa, mentre un <code>cd</code> fuori dalle cartelle di lavoro aggiunge una richiesta di permesso tutta sua. Due settimane dei miei transcript: 238 sessioni, circa 11.500 chiamate di shell su 23.500 iniziavano con <code>cd</code>, e 56 blocchi del classificatore, la maggior parte su comandi composti che univano un commit o un merge a delle letture.</p>
-	<details class="guide-details">
-		<summary>Passaggi ed esempi</summary>
-		<ol class="guide-steps" role="list"><li>Dai a ogni azione rischiosa una chiamata di shell tutta sua: commit, push, creare o unire una pull request, tag, <code>rm</code>, <code>kill</code>, e ogni altra scrittura con effetti fuori dal working tree. Letture, build e test si possono ancora concatenare.</li><li>Togli il prefisso <code>cd &lt;dir&gt; &amp;&amp;</code>: usa <code>git -C &lt;dir&gt;</code>, il flag di directory dello strumento e percorsi assoluti. Uno strumento senza quel flag è l’eccezione: <code>cd</code> nel repository e niente altro in catena.</li><li>Quando passi a <code>git -C</code>, le tue regole <code>ask</code> devono seguirti. Le regole di permesso confrontano il testo del comando per prefisso, quindi <code>Bash(git commit *)</code> non copre <code>git -C &lt;dir&gt; commit</code>: aggiungi <code>git -C * commit*</code> e <code>git -C * push*</code> (e le forme con <code>git -c</code>) ad <code>ask</code>, o il punto di controllo sparisce senza avvisare.</li><li>Meno richieste arrivano da una piccola allowlist, ma solo per comandi di sola lettura con qualsiasi flag, non solo nel loro uso abituale: diversi sottocomandi git dall’aria innocua possono eseguire un comando o scrivere un file tramite un flag.</li><li>Tieni le regole <code>ask</code> per secret, commit, push, e creazione o merge di una pull request: quelle aspettano ancora l’ok della persona.</li></ol>
-		<details class="guide-snippet"><summary class="guide-snippet-title">Regola, comandi separati e cosa non mettere mai in allowlist</summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">bash</span></div><pre class="guide-code"><code># The rule, in the global CLAUDE.md:
-#   One risky action per command: git commit, git push, PR create or merge,
-#   tag, rm, kill and any other write with effects outside the working tree go
-#   in a Bash call of their own, never chained with reads, builds or other
-#   steps. No `cd &lt;dir&gt; &amp;&amp;` prefixes: use git -C, tool flags, absolute paths.
-
-# Blocked: the classifier judges the whole line by its riskiest part
-# cd ../other-repo &amp;&amp; git status &amp;&amp; npm test &amp;&amp; git commit -am &quot;fix: ...&quot; &amp;&amp; git push
-
-# Allowed: reads and checks run freely, each risky step gets its own call
-git -C ../other-repo status --short
-npm --prefix ../other-repo test
-git -C ../other-repo commit -am &quot;fix: ...&quot;     # own call, asks first
-git -C ../other-repo push                       # own call, asks first
-
-# Those two only ask if your `ask` rules match the git -C form. Permission
-# rules match the command text by prefix, so `Bash(git commit *)` does not
-# match `git -C &lt;dir&gt; commit`. When you move to git -C, your ask rules must
-# follow (see the settings block), or the checkpoint silently disappears.
-# Prefix rules narrow the gap, they do not close it: a global option before
-# -C (git --no-pager -C . push), --git-dir, aliases and sh -c still slip past.
-
-# Allowlist only commands that are read-only in every flag form, not in their
-# usual use. These look harmless and are not:
-#   git grep -O&lt;cmd&gt;                   opens matches with any command
-#   git ls-remote --upload-pack=&lt;cmd&gt;  runs any command (local and SSH remotes)
-#   git diff --output=&lt;file&gt;           writes any file
-#   cut -c1- &lt;file&gt;                    prints credential files your ask rules miss
-#   &lt;tool&gt; -o &lt;file&gt;                   an output flag writes any file
-# Low risk, still worth knowing: gh pr view --web and gh pr checks --web open
-# a browser.
-</code></pre></details><details class="guide-snippet"><summary class="guide-snippet-title">Impostazioni: una allowlist di sola lettura e regole ask che coprono <code>git -C</code></summary><div class="guide-snippet-bar"><span class="guide-snippet-lang">json</span></div><pre class="guide-code"><code>{
-  &quot;permissions&quot;: {
-    &quot;allow&quot;: [
-      &quot;Bash(git rev-parse:*)&quot;,
-      &quot;Bash(git worktree list:*)&quot;,
-      &quot;Bash(gh pr view:*)&quot;,
-      &quot;Bash(gh pr checks:*)&quot;
-    ],
-    &quot;ask&quot;: [
-      &quot;Bash(git commit *)&quot;,
-      &quot;Bash(git push *)&quot;,
-      &quot;Bash(git -C * commit*)&quot;,
-      &quot;Bash(git -C * push*)&quot;,
-      &quot;Bash(git -c * commit*)&quot;,
-      &quot;Bash(git -c * push*)&quot;,
-      &quot;Bash(gh pr create *)&quot;,
-      &quot;Bash(gh pr merge *)&quot;
-    ]
-  }
-}
-</code></pre></details>
-		
-	</details>
 </section>
 <section class="guide-closing" aria-labelledby="next-up">
 	<h2 class="guide-part" id="next-up">Prossimi passi</h2>
@@ -1092,10 +1024,10 @@ git -C ../other-repo push                       # own call, asks first
 </section>
 <section class="guide-closing" aria-labelledby="changelog">
 	<h2 class="guide-part" id="changelog">Registro delle modifiche</h2>
-	<aside class="guide-latest"><span class="guide-label">Ultima modifica</span> <time datetime="2026-12-20">20/12/2026</time><p>Una nuova pratica: Claude Code e Codex ora leggono lo stesso file di istruzioni, e ognuno tiene solo le proprie aggiunte. Il lavoro sui modelli di frontiera ha un tempo massimo scelto in anticipo. Una nuova insidia: una worktree che condivide la cartella di build del checkout principale, e server fermati mentre la persona li stava ancora usando.</p></aside>
+	<aside class="guide-latest"><span class="guide-label">Ultima modifica</span> <time datetime="2026-12-21">21/12/2026</time><p>Le insidie diventano meno lezioni, raggruppate: sette invece di tredici, sotto due titoli. Le tre insidie sul browser passano nella pratica sullo strumento browser, quelle su shell e worktree vengono unite, e una su una stranezza del linter sparisce. Ogni vecchio link porta ancora alla sezione che ora la contiene.</p></aside>
 	<details class="guide-history">
 		<summary>tutte le modifiche</summary>
-		<ol class="guide-changelog" role="list"><li><time datetime="2026-12-20">20/12/2026</time><p>Una nuova pratica: Claude Code e Codex ora leggono lo stesso file di istruzioni, e ognuno tiene solo le proprie aggiunte. Il lavoro sui modelli di frontiera ha un tempo massimo scelto in anticipo. Una nuova insidia: una worktree che condivide la cartella di build del checkout principale, e server fermati mentre la persona li stava ancora usando.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#shared-instructions">Un solo file di istruzioni per ogni agente</a> · <a class="reader-nav-link" href="#orchestrator-subagents">Una sessione pianifica, i subagent fanno il lavoro</a> · <a class="reader-nav-link" href="#worktree-shared-build">Una worktree non isola il checkout principale</a></p></li><li><time datetime="2026-12-15">15/12/2026</time><p>L’indice ora parte da un flusso breve (pianifica, delega, verifica il diff) e raggruppa tutto il resto in quattro parti, e ogni vecchio link funziona ancora. Le pratiche del secondo parere, del REVIEW.md e dei subagent passano da prova ad adottate.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#second-opinion">Un secondo parere con Codex o opencode</a> · <a class="reader-nav-link" href="#review-md">Un REVIEW.md che la modifica non può riscrivere</a> · <a class="reader-nav-link" href="#orchestrator-subagents">Una sessione pianifica, i subagent fanno il lavoro</a></p></li><li><time datetime="2026-12-11">11/12/2026</time><p>I subagent ora lavorano in parallelo solo su fette indipendenti, e un verifier senza strumenti di modifica giudica ogni modifica che non ha scritto: alla prima esecuzione ha trovato una allowlist che lasciava a comandi di sola lettura la possibilità di eseguire o scrivere qualsiasi cosa. Una nuova insidia: un passo rischioso in un comando concatenato fa bloccare tutto il comando, e le regole <code>ask</code> devono seguire il passaggio a <code>git -C</code>. La roadmap mette prima le voci fatte, e sette repository ora hanno un REVIEW.md.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#orchestrator-subagents">Una sessione pianifica, i subagent fanno il lavoro</a> · <a class="reader-nav-link" href="#compound-commands">Un passo rischioso blocca tutto il comando</a></p></li><li><time datetime="2026-12-03">03/12/2026</time><p>Una nuova pratica: una sessione pianifica e verifica, subagent con brief stretti fanno il lavoro. La roadmap guadagna link di configurazione che puntano sempre a main.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#orchestrator-subagents">Una sessione pianifica, i subagent fanno il lavoro</a></p></li><li><time datetime="2026-12-02">02/12/2026</time><p>Due nuove insidie: la memoria dell’agente che segue la cartella di lancio, e i prompt interattivi a cui la shell dell’agente non può rispondere. I secret incollati dagli appunti vengono ripuliti e controllati prima dell’uso, e la roadmap guadagna un controllo prima di toccare un checkout condiviso.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#memory-by-folder">La memoria dell’agente segue la cartella da cui lo lanci</a> · <a class="reader-nav-link" href="#interactive-prompts">La shell dell’agente non ha una tastiera</a> · <a class="reader-nav-link" href="#secrets-in-transcript">Un segreto stampato una volta è già perso</a></p></li><li><time datetime="2026-11-30">30/11/2026</time><p>Due nuove insidie: gli alias che seguono l’agente nella sua shell, e le worktree che muoiono con lo scratchpad della sessione. L’estratto del CLAUDE.md ammette un caso in cui un controllo cambia insieme al codice. Sette voci della roadmap sono fatte, tra cui commit e merge che chiedono prima, e due nuove riguardano la configurazione MCP dell’agente e i checkout vecchi.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#agent-shell-aliases">I tuoi alias seguono l’agente nella sua shell</a> · <a class="reader-nav-link" href="#scratchpad-worktrees">Le worktree nello scratchpad muoiono con la sessione</a> · <a class="reader-nav-link" href="#claude-md-rules">Regole di verifica nel CLAUDE.md</a></p></li><li><time datetime="2026-11-26">26/11/2026</time><p>Codex ora è il secondo parere di default, e le CLI dei reviewer girano con stdin chiuso, un file di log e un timeout. Le regole dell’auto mode funzionano solo nelle impostazioni utente, quindi i rischi di progetto diventano regole di permesso. Il registro dei miglioramenti chiede prima di scrivere, i dev server degli agenti non aprono schede del browser, e la roadmap guadagna tre voci.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#second-opinion">Un secondo parere con Codex o opencode</a> · <a class="reader-nav-link" href="#global-settings-drift">Le impostazioni di progetto finiscono nel file globale</a> · <a class="reader-nav-link" href="#improvement-log">Un registro dei miglioramenti per il setup stesso</a> · <a class="reader-nav-link" href="#dev-server-port">La porta del dev server è di qualcun altro</a></p></li><li><time datetime="2026-11-23">23/11/2026</time><p>Una nuova insidia: &quot;no checks reported&quot; subito dopo l’apertura di una pull request non è un via libera, e una review partita senza recensire non è verde. In roadmap entrano i guardrail per le modifiche di sistema fatte da un agente.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#pr-checks-not-a-pass">&quot;No checks reported&quot; non è un via libera</a></p></li><li><time datetime="2026-11-20">20/11/2026</time><p>Nuovo nome: How we build ora è l’Agent Playbook, su /agent-playbook/ con il comando <code>playbook</code>. I vecchi link, anche quelli a una sezione, continuano a funzionare: portano alla stessa sezione.</p></li><li><time datetime="2026-11-20">20/11/2026</time><p>La roadmap si è rimessa in pari con la realtà: Playwright MCP ora pilota le skill verify e Telemaco è stato snellito, quindi entrambe le voci rimandano alla sezione sullo strumento browser, il cui esempio di Markasso è ora la vera skill con Playwright.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#browser-tool">Scegliere lo strumento browser</a></p></li><li><time datetime="2026-11-20">20/11/2026</time><p>Una nuova pratica, un registro dei miglioramenti per il setup stesso, e un’insidia sulle impostazioni di progetto che finiscono nel file globale condiviso. Le review in sola lettura ora vietano anche i comandi che scrivono, e a un repository senza REVIEW.md viene proposta una prima versione ricavata dai suoi commit di fix.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#improvement-log">Un registro dei miglioramenti per il setup stesso</a> · <a class="reader-nav-link" href="#global-settings-drift">Le impostazioni di progetto finiscono nel file globale</a> · <a class="reader-nav-link" href="#second-opinion">Un secondo parere con Codex o opencode</a> · <a class="reader-nav-link" href="#review-md">Un REVIEW.md che la modifica non può riscrivere</a></p></li><li><time datetime="2026-11-18">18/11/2026</time><p>Due nuove pratiche, un hook Stop in modalità osservazione e un REVIEW.md letto dal branch di base, e un’insidia sui segreti nel transcript. Il secondo parere ora sceglie il modello in base al compito, la decisione sullo strumento browser è nelle regole globali, e la configurazione di Playwright corrisponde a quella reale.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#verify-gate">Un hook Stop che osserva prima di bloccare</a> · <a class="reader-nav-link" href="#review-md">Un REVIEW.md che la modifica non può riscrivere</a> · <a class="reader-nav-link" href="#secrets-in-transcript">Un segreto stampato una volta è già perso</a> · <a class="reader-nav-link" href="#second-opinion">Un secondo parere con Codex o opencode</a> · <a class="reader-nav-link" href="#browser-tool">Scegliere lo strumento browser</a> · <a class="reader-nav-link" href="#claude-md-rules">Regole di verifica nel CLAUDE.md</a></p></li><li><time datetime="2026-11-17">17/11/2026</time><p>Prima edizione: sei pratiche, quattro insidie e una roadmap, su una pagina tutta sua con un link per ogni sezione.</p></li></ol>
+		<ol class="guide-changelog" role="list"><li><time datetime="2026-12-21">21/12/2026</time><p>Le insidie diventano meno lezioni, raggruppate: sette invece di tredici, sotto due titoli. Le tre insidie sul browser passano nella pratica sullo strumento browser, quelle su shell e worktree vengono unite, e una su una stranezza del linter sparisce. Ogni vecchio link porta ancora alla sezione che ora la contiene.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#browser-tool">Scegliere lo strumento browser</a> · <a class="reader-nav-link" href="#agent-shell">La shell dell’agente non è la tua</a> · <a class="reader-nav-link" href="#worktrees">Una worktree isola il sorgente, nient’altro</a></p></li><li><time datetime="2026-12-20">20/12/2026</time><p>Una nuova pratica: Claude Code e Codex ora leggono lo stesso file di istruzioni, e ognuno tiene solo le proprie aggiunte. Il lavoro sui modelli di frontiera ha un tempo massimo scelto in anticipo. Una nuova insidia: una worktree che condivide la cartella di build del checkout principale, e server fermati mentre la persona li stava ancora usando.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#shared-instructions">Un solo file di istruzioni per ogni agente</a> · <a class="reader-nav-link" href="#orchestrator-subagents">Una sessione pianifica, i subagent fanno il lavoro</a> · <a class="reader-nav-link" href="#worktrees">Una worktree isola il sorgente, nient’altro</a></p></li><li><time datetime="2026-12-15">15/12/2026</time><p>L’indice ora parte da un flusso breve (pianifica, delega, verifica il diff) e raggruppa tutto il resto in quattro parti, e ogni vecchio link funziona ancora. Le pratiche del secondo parere, del REVIEW.md e dei subagent passano da prova ad adottate.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#second-opinion">Un secondo parere con Codex o opencode</a> · <a class="reader-nav-link" href="#review-md">Un REVIEW.md che la modifica non può riscrivere</a> · <a class="reader-nav-link" href="#orchestrator-subagents">Una sessione pianifica, i subagent fanno il lavoro</a></p></li><li><time datetime="2026-12-11">11/12/2026</time><p>I subagent ora lavorano in parallelo solo su fette indipendenti, e un verifier senza strumenti di modifica giudica ogni modifica che non ha scritto: alla prima esecuzione ha trovato una allowlist che lasciava a comandi di sola lettura la possibilità di eseguire o scrivere qualsiasi cosa. Una nuova insidia: un passo rischioso in un comando concatenato fa bloccare tutto il comando, e le regole <code>ask</code> devono seguire il passaggio a <code>git -C</code>. La roadmap mette prima le voci fatte, e sette repository ora hanno un REVIEW.md.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#orchestrator-subagents">Una sessione pianifica, i subagent fanno il lavoro</a> · <a class="reader-nav-link" href="#compound-commands">Un passo rischioso blocca tutto il comando</a></p></li><li><time datetime="2026-12-03">03/12/2026</time><p>Una nuova pratica: una sessione pianifica e verifica, subagent con brief stretti fanno il lavoro. La roadmap guadagna link di configurazione che puntano sempre a main.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#orchestrator-subagents">Una sessione pianifica, i subagent fanno il lavoro</a></p></li><li><time datetime="2026-12-02">02/12/2026</time><p>Due nuove insidie: la memoria dell’agente che segue la cartella di lancio, e i prompt interattivi a cui la shell dell’agente non può rispondere. I secret incollati dagli appunti vengono ripuliti e controllati prima dell’uso, e la roadmap guadagna un controllo prima di toccare un checkout condiviso.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#memory-by-folder">La memoria dell’agente segue la cartella da cui lo lanci</a> · <a class="reader-nav-link" href="#agent-shell">La shell dell’agente non è la tua</a> · <a class="reader-nav-link" href="#secrets-in-transcript">Un segreto stampato una volta è già perso</a></p></li><li><time datetime="2026-11-30">30/11/2026</time><p>Due nuove insidie: gli alias che seguono l’agente nella sua shell, e le worktree che muoiono con lo scratchpad della sessione. L’estratto del CLAUDE.md ammette un caso in cui un controllo cambia insieme al codice. Sette voci della roadmap sono fatte, tra cui commit e merge che chiedono prima, e due nuove riguardano la configurazione MCP dell’agente e i checkout vecchi.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#agent-shell">La shell dell’agente non è la tua</a> · <a class="reader-nav-link" href="#worktrees">Una worktree isola il sorgente, nient’altro</a> · <a class="reader-nav-link" href="#claude-md-rules">Regole di verifica nel CLAUDE.md</a></p></li><li><time datetime="2026-11-26">26/11/2026</time><p>Codex ora è il secondo parere di default, e le CLI dei reviewer girano con stdin chiuso, un file di log e un timeout. Le regole dell’auto mode funzionano solo nelle impostazioni utente, quindi i rischi di progetto diventano regole di permesso. Il registro dei miglioramenti chiede prima di scrivere, i dev server degli agenti non aprono schede del browser, e la roadmap guadagna tre voci.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#second-opinion">Un secondo parere con Codex o opencode</a> · <a class="reader-nav-link" href="#global-settings-drift">Le impostazioni di progetto finiscono nel file globale</a> · <a class="reader-nav-link" href="#improvement-log">Un registro dei miglioramenti per il setup stesso</a> · <a class="reader-nav-link" href="#browser-tool">Scegliere lo strumento browser</a></p></li><li><time datetime="2026-11-23">23/11/2026</time><p>Una nuova insidia: &quot;no checks reported&quot; subito dopo l’apertura di una pull request non è un via libera, e una review partita senza recensire non è verde. In roadmap entrano i guardrail per le modifiche di sistema fatte da un agente.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#pr-checks-not-a-pass">&quot;No checks reported&quot; non è un via libera</a></p></li><li><time datetime="2026-11-20">20/11/2026</time><p>Nuovo nome: How we build ora è l’Agent Playbook, su /agent-playbook/ con il comando <code>playbook</code>. I vecchi link, anche quelli a una sezione, continuano a funzionare: portano alla stessa sezione.</p></li><li><time datetime="2026-11-20">20/11/2026</time><p>La roadmap si è rimessa in pari con la realtà: Playwright MCP ora pilota le skill verify e Telemaco è stato snellito, quindi entrambe le voci rimandano alla sezione sullo strumento browser, il cui esempio di Markasso è ora la vera skill con Playwright.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#browser-tool">Scegliere lo strumento browser</a></p></li><li><time datetime="2026-11-20">20/11/2026</time><p>Una nuova pratica, un registro dei miglioramenti per il setup stesso, e un’insidia sulle impostazioni di progetto che finiscono nel file globale condiviso. Le review in sola lettura ora vietano anche i comandi che scrivono, e a un repository senza REVIEW.md viene proposta una prima versione ricavata dai suoi commit di fix.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#improvement-log">Un registro dei miglioramenti per il setup stesso</a> · <a class="reader-nav-link" href="#global-settings-drift">Le impostazioni di progetto finiscono nel file globale</a> · <a class="reader-nav-link" href="#second-opinion">Un secondo parere con Codex o opencode</a> · <a class="reader-nav-link" href="#review-md">Un REVIEW.md che la modifica non può riscrivere</a></p></li><li><time datetime="2026-11-18">18/11/2026</time><p>Due nuove pratiche, un hook Stop in modalità osservazione e un REVIEW.md letto dal branch di base, e un’insidia sui segreti nel transcript. Il secondo parere ora sceglie il modello in base al compito, la decisione sullo strumento browser è nelle regole globali, e la configurazione di Playwright corrisponde a quella reale.</p><p class="guide-changelog-sections"><a class="reader-nav-link" href="#verify-gate">Un hook Stop che osserva prima di bloccare</a> · <a class="reader-nav-link" href="#review-md">Un REVIEW.md che la modifica non può riscrivere</a> · <a class="reader-nav-link" href="#secrets-in-transcript">Un segreto stampato una volta è già perso</a> · <a class="reader-nav-link" href="#second-opinion">Un secondo parere con Codex o opencode</a> · <a class="reader-nav-link" href="#browser-tool">Scegliere lo strumento browser</a> · <a class="reader-nav-link" href="#claude-md-rules">Regole di verifica nel CLAUDE.md</a></p></li><li><time datetime="2026-11-17">17/11/2026</time><p>Prima edizione: sei pratiche, quattro insidie e una roadmap, su una pagina tutta sua con un link per ogni sezione.</p></li></ol>
 	</details>
 </section>
 </article></noscript></div>
