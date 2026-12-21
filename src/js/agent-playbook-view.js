@@ -11,7 +11,7 @@
 
 import { t, formatDate } from './i18n.js';
 import { escapeHTML } from './utils.js';
-import { inlineMarkup, guideDiagrams, guideLastModified, guideSections, sectionFreshness } from './agent-playbook.js';
+import { inlineMarkup, guideDiagrams, guideLastModified, guideSections, pitfallsByGroup, sectionFreshness } from './agent-playbook.js';
 
 /** @typedef {import('./agent-playbook.js').AgentPlaybook} AgentPlaybook */
 /** @typedef {import('./agent-playbook.js').GuideSection} GuideSection */
@@ -110,8 +110,9 @@ function sectionHTML(section, index, guide, options) {
 	<a href="${diagram.src}" target="_blank" rel="noopener" data-action="open-diagram" data-diagram="${diagrams.indexOf(diagram)}" aria-label="${t('Open diagram')}: ${escapeHTML(diagram.caption)}"><img src="${diagram.src}" alt="${escapeHTML(diagram.alt)}" loading="lazy" decoding="async"></a>
 	<figcaption>${inlineMarkup(diagram.caption)} <a class="terminal-link" href="${diagram.source}" download>${t('Markasso source')}</a></figcaption>
 </figure>`).join('');
+	const aliasAnchors = (section.aliases ?? []).map((alias) => `<span class="guide-alias" id="${alias}" aria-hidden="true"></span>`).join('');
 	return `<section class="guide-section" aria-labelledby="${section.id}">
-	<h2 class="guide-title" id="${section.id}"><span class="guide-number">${String(index + 1).padStart(2, '0')}</span><span>${inlineMarkup(section.title)}</span></h2>
+	${aliasAnchors}<h2 class="guide-title" id="${section.id}"><span class="guide-number">${String(index + 1).padStart(2, '0')}</span><span>${inlineMarkup(section.title)}</span></h2>
 	${sectionMetaHTML(section, guide, options)}
 	<div class="guide-label">${t('why')}</div>
 	<p class="guide-why">${inlineMarkup(section.why)}</p>
@@ -122,6 +123,19 @@ function sectionHTML(section, index, guide, options) {
 		${figures}
 	</details>
 </section>`;
+}
+
+/**
+ * The pitfalls under their group headings. Numbers run across groups: the
+ * data lists pitfalls in group order (the tests check it), so a pitfall's
+ * position in the array is its number on the page.
+ * @param {AgentPlaybook} guide
+ * @param {GuideRenderOptions} options
+ * @returns {string}
+ */
+function lessonsHTML(guide, options) {
+	return pitfallsByGroup(guide).map(({ group, sections }) => `${group ? `<h3 class="guide-group">${inlineMarkup(group.title)}</h3>` : ''}
+${sections.map((section) => sectionHTML(section, guide.pitfalls.indexOf(section), guide, options)).join('')}`).join('\n');
 }
 
 /**
@@ -143,23 +157,26 @@ export function guideContentsHTML(guide, options) {
 		label: inlineMarkup(section.title),
 		fresh: Boolean(sectionFreshness(section, guide.published, options.today)),
 	}));
-	/** @param {string} title @param {Parameters<typeof list>[0]} entries @param {boolean} [open] */
-	const group = (title, entries, open = false) => `<details class="guide-toc-section" name="guide-toc"${open ? ' open' : ''}>
-	<summary class="guide-toc-group">${title}</summary>${list(entries)}
+	/** @param {string} title @param {string} body @param {boolean} [open] */
+	const group = (title, body, open = false) => `<details class="guide-toc-section" name="guide-toc"${open ? ' open' : ''}>
+	<summary class="guide-toc-group">${title}</summary>${body}
 </details>`;
+	const lessons = pitfallsByGroup(guide).map(({ group: pitfallGroup, sections }) =>
+		`${pitfallGroup ? `<div class="guide-toc-subgroup">${inlineMarkup(pitfallGroup.title)}</div>` : ''}${list(sectionEntries(sections))}`
+	).join('');
 	return [
-		group(t('Workflow'), flow, true),
-		group(t('Practices'), sectionEntries(guide.practices)),
-		group(t('Mistakes'), sectionEntries(guide.pitfalls)),
-		group(t('Updates'), [
+		group(t('Workflow'), list(flow), true),
+		group(t('Practices'), list(sectionEntries(guide.practices))),
+		group(t('Lessons'), lessons),
+		group(t('Updates'), list([
 			{ id: ROADMAP_ID, label: t('Next up') },
 			{ id: CHANGELOG_ID, label: t('Changelog') },
-		]),
+		])),
 	].join('');
 }
 
 /**
- * "Inspired by ... · updated <date> · 6 practices · 4 pitfalls".
+ * "Inspired by ... · updated <date> · 11 practices · 7 lessons".
  * @param {AgentPlaybook} guide
  * @returns {string}
  */
@@ -168,7 +185,7 @@ function guideMetaHTML(guide) {
 	const credit = inspiration.url
 		? `<a class="terminal-link" href="${inspiration.url}" target="_blank" rel="noopener noreferrer">${escapeHTML(inspiration.label)} ↗</a>`
 		: `<em>${escapeHTML(inspiration.label)}</em>`;
-	return `<p class="guide-meta">${t('Inspired by')} ${credit} · ${t('updated')} ${timeHTML(guideLastModified(guide))} · ${guide.practices.length} ${t('practices')} · ${guide.pitfalls.length} ${t('pitfalls')}</p>`;
+	return `<p class="guide-meta">${t('Inspired by')} ${credit} · ${t('updated')} ${timeHTML(guideLastModified(guide))} · ${guide.practices.length} ${t('practices')} · ${guide.pitfalls.length} ${t('lessons')}</p>`;
 }
 
 /**
@@ -207,8 +224,8 @@ export function guideArticleHTML(guide, options) {
 ${options.interactive ? '' : `<nav class="guide-contents" aria-label="${t('Guide contents')}">${guideContentsHTML(guide, options)}</nav>`}
 <h2 class="guide-part">${t('Practices')}</h2>
 ${guide.practices.map((section, index) => sectionHTML(section, index, guide, options)).join('')}
-<h2 class="guide-part">${t('Pitfalls we hit')}</h2>
-${guide.pitfalls.map((section, index) => sectionHTML(section, index, guide, options)).join('')}
+<h2 class="guide-part">${t('Lessons learned')}</h2>
+${lessonsHTML(guide, options)}
 <section class="guide-closing" aria-labelledby="${ROADMAP_ID}">
 	<h2 class="guide-part" id="${ROADMAP_ID}">${t('Next up')}</h2>
 	<details class="guide-details">
@@ -244,7 +261,7 @@ export function guideCardHTML(guide) {
 ${guideMetaHTML(guide)}
 <nav class="guide-index" aria-label="${t('Guide contents')}">
 	<div class="utils-category">${t('Practices')}</div>${index(guide.practices)}
-	<div class="utils-category">${t('Pitfalls')}</div>${index(guide.pitfalls)}
+	<div class="utils-category">${t('Lessons')}</div>${index(guide.pitfalls)}
 </nav>
 <div class="output-links"><button class="inline-command command" type="button" data-action="open-guide">${t('open the guide')}</button></div>
 </div>`;
