@@ -9,7 +9,7 @@ import {
 	homeDescription, name, role, location, profile, skills, experience,
 	openSource, brewFormulas, utils, agentPlaybook, contactLinks, musicPicks, version, downloadCv, email,
 } from './index.js';
-import { inlineMarkup, guideDiagrams, guideSections, isoDay, wrapIndex } from './agent-playbook.js';
+import { inlineMarkup, guideDiagrams, guideSections, isoDay, resolveSectionId, wrapIndex } from './agent-playbook.js';
 import { guideArticleHTML, guideCardHTML, guideContentsHTML, FLOW_IDS, ROADMAP_ID, CHANGELOG_ID } from './agent-playbook-view.js';
 import { initSpaceInvaders } from './games/spaceInvaders.js';
 import { initTetris } from './games/tetris.js';
@@ -1059,10 +1059,16 @@ function isGuideLocation() {
 	return /^(?:\/it)?\/agent-playbook\/?$/.test(window.location.pathname);
 }
 
-/** @returns {string | undefined} the URL fragment, when it names a part of the guide */
+/**
+ * The URL fragment, when it names a part of the guide. The id of a section
+ * merged into another resolves to the section that holds it now, and
+ * openGuide then rewrites the URL to that id.
+ * @returns {string | undefined}
+ */
 function guideTargetFromLocation() {
 	const id = decodeURIComponent(window.location.hash.slice(1));
-	return GUIDE_TARGETS.includes(id) ? id : undefined;
+	if (GUIDE_TARGETS.includes(id)) return id;
+	return resolveSectionId(agentPlaybook, id);
 }
 
 /** @param {string} id @param {ScrollBehavior} behavior */

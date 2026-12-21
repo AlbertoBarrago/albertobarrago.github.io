@@ -962,10 +962,20 @@ button {
 	text-transform: uppercase;
 }
 
-/* Deep links land on the heading with breathing room above it. */
+/* A heading inside a part: groups the lessons that belong together. */
+.guide-group {
+	margin: 1.5rem 0 0;
+	color: var(--yellow);
+	font-size: 0.8rem;
+	letter-spacing: 0.06em;
+}
+
+/* Deep links land on the heading with breathing room above it. Merged ids
+   land on an empty anchor right before the heading of their new section. */
 .guide-flow-steps strong,
 .guide-main .guide-title,
-.guide-main .guide-part {
+.guide-main .guide-part,
+.guide-alias {
 	scroll-margin-top: 1.25rem;
 }
 
@@ -1022,6 +1032,14 @@ button {
 	color: var(--foreground);
 	font-size: 0.82rem;
 	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.guide-toc-subgroup {
+	padding: 0.5rem 0 0.2rem;
+	color: var(--muted);
+	font-size: 0.72rem;
+	letter-spacing: 0.08em;
 	text-transform: uppercase;
 }
 

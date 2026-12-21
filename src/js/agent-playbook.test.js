@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { inlineMarkup, guideDiagrams, wrapIndex, daysBetween, sectionFreshness, guideLastModified, isoDay, FRESH_DAYS } from './agent-playbook.js';
+import { inlineMarkup, guideDiagrams, wrapIndex, daysBetween, sectionFreshness, guideLastModified, isoDay, FRESH_DAYS, pitfallsByGroup, resolveSectionId } from './agent-playbook.js';
 import { guideArticleHTML, guideCardHTML, guideContentsHTML, FLOW_IDS, ROADMAP_ID, CHANGELOG_ID } from './agent-playbook-view.js';
 import { agentPlaybook } from './index.js';
 
@@ -220,6 +220,43 @@ describe('agentPlaybook guide data over time', () => {
 		for (const item of agentPlaybook.roadmap) if (item.sectionId) expect(ids.has(item.sectionId), item.sectionId).toBe(true);
 	});
 
+	it('files every pitfall under a declared group, listed in group order', () => {
+		const groupIds = agentPlaybook.pitfallGroups.map((group) => group.id);
+		expect(new Set(groupIds).size).toBe(groupIds.length);
+		for (const pitfall of agentPlaybook.pitfalls) expect(groupIds, pitfall.id).toContain(pitfall.group);
+		for (const practice of agentPlaybook.practices) expect(practice.group, practice.id).toBeUndefined();
+		const grouped = pitfallsByGroup(agentPlaybook);
+		for (const { group, sections } of grouped) expect(sections.length, group?.id).toBeGreaterThan(0);
+		// Page numbers come from the array position, so the array must follow the groups.
+		expect(grouped.flatMap(({ sections }) => sections)).toEqual(agentPlaybook.pitfalls);
+	});
+
+	it('keeps merged ids as aliases that never clash with a real target', () => {
+		const aliases = sectionsOf(agentPlaybook).flatMap((section) => section.aliases ?? []);
+		expect(new Set(aliases).size).toBe(aliases.length);
+		for (const alias of aliases) {
+			expect(alias).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+			expect(ids.has(alias), alias).toBe(false);
+			expect([...FLOW_IDS, ROADMAP_ID, CHANGELOG_ID]).not.toContain(alias);
+		}
+	});
+
+	it('resolves a merged id to the section that holds it now', () => {
+		expect(resolveSectionId(agentPlaybook, 'telemaco-no-layout')).toBe('browser-tool');
+		expect(resolveSectionId(agentPlaybook, 'scratchpad-worktrees')).toBe('worktrees');
+		expect(resolveSectionId(agentPlaybook, 'browser-tool')).toBe('browser-tool');
+		expect(resolveSectionId(agentPlaybook, 'no-such-section')).toBeUndefined();
+	});
+
+	it('translates the pitfall group titles into Italian', async () => {
+		vi.stubGlobal('location', { pathname: '/it/' });
+		vi.resetModules();
+		const { agentPlaybook: italianGuide } = await import('./index.js');
+		italianGuide.pitfallGroups.forEach((group, index) => {
+			expect(group.title, group.id).not.toBe(agentPlaybook.pitfallGroups[index].title);
+		});
+	});
+
 	it('reserves the closing fragments for the roadmap and the changelog', () => {
 		expect(ids.has(ROADMAP_ID)).toBe(false);
 		expect(ids.has(CHANGELOG_ID)).toBe(false);
@@ -311,6 +348,19 @@ describe('guide view', () => {
 		};
 		const html = guideArticleHTML(guide, { interactive: true, today: '2026-12-02' });
 		expect(html.match(/class="guide-badge"/g)).toHaveLength(1);
+	});
+
+	it.each([true, false])('renders the pitfall groups and an anchor for every merged id (interactive %s)', (interactive) => {
+		const html = guideArticleHTML(agentPlaybook, { interactive, today });
+		for (const group of agentPlaybook.pitfallGroups) expect(html).toContain(`<h3 class="guide-group">${inlineMarkup(group.title)}</h3>`);
+		for (const section of sectionsOf(agentPlaybook)) {
+			for (const alias of section.aliases ?? []) expect(html).toContain(`<span class="guide-alias" id="${alias}" aria-hidden="true"></span>`);
+		}
+	});
+
+	it('still shows a pitfall whose group is missing', () => {
+		const guide = { ...agentPlaybook, practices: [], pitfalls: [fixtureSection({ id: 'stray' })] };
+		expect(guideArticleHTML(guide, { interactive: false, today })).toContain('id="stray"');
 	});
 
 	it('links the terminal card to every section of the guide page', () => {

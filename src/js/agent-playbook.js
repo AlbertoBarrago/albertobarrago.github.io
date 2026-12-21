@@ -45,8 +45,16 @@ import { escapeHTML } from './utils.js';
  *   steps: string[],
  *   snippets: GuideSnippet[],
  *   diagrams?: GuideDiagram[],
+ *   group?: string,
+ *   aliases?: string[],
  * }} GuideSection
+ *
+ * `group` is the id of a `pitfallGroups` entry (pitfalls only). `aliases` are
+ * former ids of sections merged into this one: old deep links still land here.
  */
+
+/** A heading that gathers related pitfalls, in page order. */
+/** @typedef {{ id: string, title: string }} GuidePitfallGroup */
 
 /** `sectionId` points at the section the item became once it was done. */
 /** @typedef {{ title: string, summary: string, sectionId?: string }} GuideRoadmapItem */
@@ -63,6 +71,7 @@ import { escapeHTML } from './utils.js';
  *   inspiration: { label: string, url?: string },
  *   practices: GuideSection[],
  *   pitfalls: GuideSection[],
+ *   pitfallGroups: GuidePitfallGroup[],
  *   roadmap: GuideRoadmapItem[],
  *   changelog: GuideChangelogEntry[],
  * }} AgentPlaybook
@@ -91,6 +100,35 @@ export function inlineMarkup(text) {
  */
 export function guideSections(guide) {
 	return [...guide.practices, ...guide.pitfalls];
+}
+
+/**
+ * The pitfalls under their group headings, groups in their declared order.
+ * Pitfalls with no known group come last with no heading, so a missing or
+ * misspelled `group` never hides a section (the data tests reject it).
+ * @param {AgentPlaybook} guide
+ * @returns {{ group?: GuidePitfallGroup, sections: GuideSection[] }[]}
+ */
+export function pitfallsByGroup(guide) {
+	const groupIds = guide.pitfallGroups.map((group) => group.id);
+	const grouped = guide.pitfallGroups.map((group) => ({
+		group,
+		sections: guide.pitfalls.filter((section) => section.group === group.id),
+	}));
+	const ungrouped = guide.pitfalls.filter((section) => !section.group || !groupIds.includes(section.group));
+	return ungrouped.length ? [...grouped, { sections: ungrouped }] : grouped;
+}
+
+/**
+ * The section id a deep link means: the id itself, or the section that took
+ * over a merged section's id through `aliases`.
+ * @param {AgentPlaybook} guide
+ * @param {string} id
+ * @returns {string | undefined}
+ */
+export function resolveSectionId(guide, id) {
+	const section = guideSections(guide).find((candidate) => candidate.id === id || candidate.aliases?.includes(id));
+	return section?.id;
 }
 
 /**

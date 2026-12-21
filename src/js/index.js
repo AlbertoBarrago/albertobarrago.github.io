@@ -13,7 +13,6 @@ import verifySkillKickoff from "../content/agent-playbook/verify-skill-kickoff.s
 import verifySkillPlaywrightE2e from "../content/agent-playbook/verify-skill-playwright-e2e.md?raw";
 import playwrightMcpSetup from "../content/agent-playbook/playwright-mcp-setup.sh?raw";
 import languageIndependentSelectors from "../content/agent-playbook/language-independent-selectors.txt?raw";
-import biomeTrackedFiles from "../content/agent-playbook/biome-tracked-files.sh?raw";
 import verifyGateHook from "../content/agent-playbook/verify-gate-hook.sh?raw";
 import reviewMdTemplate from "../content/agent-playbook/review-md-template.md?raw";
 import secretKeyChecks from "../content/agent-playbook/secret-key-checks.sh?raw";
@@ -322,6 +321,7 @@ const agentPlaybook = {
 		},
 		{
 			id: "verify-skill",
+			aliases: ["lint-untracked"],
 			added: "2026-11-17",
 			status: "adopted",
 			title: t("A verify skill in every repo"),
@@ -389,8 +389,9 @@ const agentPlaybook = {
 		},
 		{
 			id: "browser-tool",
+			aliases: ["dev-server-port", "telemaco-no-layout", "ui-language"],
 			added: "2026-11-17",
-			updated: "2026-11-20",
+			updated: "2026-12-21",
 			status: "trial",
 			title: t("Choosing the browser tool"),
 			why: t("A verify skill is only as good as the browser that drives it. We ran one real test on Markasso's canvas: draw a rectangle, then check that it landed in localStorage. The results decided which tool does what."),
@@ -398,7 +399,10 @@ const agentPlaybook = {
 				t("Telemaco: FAIL. No layout engine, and `browser_evaluate` does not await Promises."),
 				t("chrome-devtools-mcp: PASS only with synthetic events dispatched from a script, since it has no drag at coordinates; about 36 s."),
 				t("Playwright MCP: PASS with real mouse input (`browser_mouse_drag_xy`), about 24 s. On the first try it even hit a panel lying over the canvas, exactly as a real user would."),
-				t("Decision, written in the global CLAUDE.md: Telemaco stays for reading the web, search and stealth fetches; driving and verifying local apps moved to Playwright MCP, pinned, headless and isolated. Markasso's verify skill now draws on the canvas with real mouse input, and Telemaco 0.3.0 dropped everything else: no CDP server, no scrape, no remote.")
+				t("Decision, written in the global CLAUDE.md: Telemaco stays for reading the web, search and stealth fetches; driving and verifying local apps moved to Playwright MCP, pinned, headless and isolated. Markasso's verify skill now draws on the canvas with real mouse input, and Telemaco 0.3.0 dropped everything else: no CDP server, no scrape, no remote."),
+				t("Telemaco has a DOM, not a layout: sizes are placeholders, computed styles come back as defaults, and `browser_evaluate` returns before a Promise settles. With it, assert on structure and state (titles, element counts, text, console errors), drive forms through the DOM with `form.requestSubmit()`, and leave canvas logic to unit tests and visual checks to a human (`Verified: manual`)."),
+				t("A real browser opens the app in the system language: on an Italian Mac a selector like `title^=\"Rectangle\"` finds nothing, because the button reads \"Rettangolo\". Select by structure, roles and `data-*` hooks you own; only when the app has none yet, force the `en-US` locale and say so in the verify skill."),
+				t("The dev server port may belong to another session, running other code. Pick a free port at runtime and start with `--strictPort`, so a race fails instead of silently moving, fail the wait loop if your own process dies, and check a marker that proves the server is yours (the page title, a health payload) before testing. Never stop a server you did not start, and start it with `BROWSER=none` so it opens no desktop tab. Playwright with a fixed port and `reuseExistingServer` has the same trap: check that the port is free before the suite runs.")
 			],
 			snippets: [
 				{
@@ -407,7 +411,16 @@ const agentPlaybook = {
 					language: "bash",
 					code: playwrightMcpSetup,
 					origin: { label: "Playwright MCP", url: "https://github.com/microsoft/playwright-mcp" }
-				}
+				},
+				{
+					id: "telemaco-dom-check",
+					title: t("A DOM-only check"),
+					language: "javascript",
+					code: telemacoDomCheck,
+					origin: { label: "Telemaco", url: "https://github.com/AlbertoBarrago/telemaco" }
+				},
+				{ id: "language-independent-selectors", title: t("Fragile and robust selectors"), language: "javascript", code: languageIndependentSelectors },
+				{ id: "dev-server-free-port", title: t("Free port, strict, checked"), language: "bash", code: devServerFreePort }
 			]
 		},
 		{
@@ -547,70 +560,83 @@ const agentPlaybook = {
 	],
 	pitfalls: [
 		{
-			id: "dev-server-port",
-			added: "2026-11-17",
-			updated: "2026-11-26",
-			title: t("The dev server port belongs to someone else"),
-			why: t("Several sessions and agents run at once. An agent that finds port 5173 busy may happily test the server another agent started, on different code, and report a pass that means nothing."),
+			id: "agent-shell",
+			group: "agent-workspace",
+			aliases: ["agent-shell-aliases", "interactive-prompts"],
+			added: "2026-11-30",
+			updated: "2026-12-21",
+			title: t("The agent's shell is not yours"),
+			why: t("The agent runs commands in a shell that looks like yours and is not. It loads your aliases, because Claude Code snapshots them from your shell config, so standard flags mean something else (`ls -t` is a time field in eza). And it has no terminal: a password, a one-time code or a yes/no prompt reads end-of-file and dies with an error that looks like a bug, or waits forever."),
 			steps: [
-				t("Pick a free port at runtime and start with `--strictPort`, so a race fails instead of silently moving."),
-				t("Fail the wait loop if your own process dies."),
-				t("Check a marker that proves the server is yours (the page title, a health payload) before testing, and never stop a server you did not start."),
-				t("Playwright with a fixed port and `reuseExistingServer` has the same trap: check that the port is free before the suite runs."),
-				t("Start it with `BROWSER=none`: a config with `server.open` opens a desktop tab on every start, and agents start many. Passing `--open false` to Vite is worse, it opens the path `/false`.")
+				t("Wrap the replacement aliases in a guard on a variable the agent sets, such as `CLAUDECODE`. A guard on interactive shells is not enough: the snapshot is taken from an interactive shell, so the aliases come along anyway."),
+				t("Check both sides: the same config with the variable set gives the system commands, and without it your own."),
+				t("Run interactive commands in a terminal pane next to the session, where the human types, and keep the pane open when the command ends."),
+				t("Read the outcome back from the pane, filtering for the lines that say how it went, and never print what the human typed or a secret the command shows."),
+				t("Prefer a non-interactive path when the tool has one: a flag, a token from the keychain, or an environment variable set by the human.")
 			],
 			snippets: [
-				{ id: "dev-server-free-port", title: t("Free port, strict, checked"), language: "bash", code: devServerFreePort }
+				{ id: "agent-shell-aliases", title: t("Aliases for humans only"), language: "bash", code: agentShellAliases },
+				{ id: "interactive-prompts", title: t("Prompts in a pane, results read back"), language: "bash", code: interactivePrompts }
 			]
 		},
 		{
-			id: "telemaco-no-layout",
-			added: "2026-11-17",
-			title: t("Telemaco has a DOM, not a layout"),
-			why: t("Telemaco runs real JavaScript and a real DOM but no layout engine: sizes are placeholders and computed styles come back as defaults. Canvas hit-testing and visual checks cannot be driven from it, `browser_evaluate` returns before a Promise settles, and pretending otherwise produces false passes."),
+			id: "compound-commands",
+			group: "agent-workspace",
+			added: "2026-12-11",
+			title: t("One risky step blocks the whole command"),
+			why: t("Claude Code's auto mode classifier judges a shell command as a whole. Chain a commit or a merge after a few reads and the entire line is blocked for its riskiest part, while a `cd` outside the working folders adds a permission prompt of its own. Two weeks of my transcripts: 238 sessions, about 11,500 of 23,500 shell calls started with `cd`, and 56 classifier blocks, most of them on compound commands that bundled a commit or a merge with reads."),
 			steps: [
-				t("Assert on structure and state: titles, element counts, text, console errors."),
-				t("Drive forms through the DOM, for example `form.requestSubmit()`."),
-				t("Cover canvas logic with unit tests, and ask a human for visual and phone-width checks (`Verified: manual`).")
+				t("Give every risky action its own shell call: commit, push, creating or merging a pull request, tag, `rm`, `kill`, and any other write with effects outside the working tree. Reads, builds and tests can still be chained."),
+				t("Drop the `cd <dir> &&` prefix: use `git -C <dir>`, the tool's own directory flag and absolute paths. A tool with no such flag is the exception: `cd` into the repo and chain nothing else."),
+				t("When you move to `git -C`, your `ask` rules must follow. Permission rules match the command text by prefix, so `Bash(git commit *)` does not match `git -C <dir> commit`: add `git -C * commit*` and `git -C * push*` (and the `git -c` forms) to `ask`, or the checkpoint silently disappears."),
+				t("Fewer prompts come from a small allowlist, but only for commands that are read-only in every flag form, not just in their usual use: several git subcommands that look harmless can run a command or write a file through a flag."),
+				t("Keep the `ask` rules for secrets, commit, push, and creating or merging a pull request: those still wait for the human's ok.")
 			],
 			snippets: [
-				{
-					id: "telemaco-dom-check",
-					title: t("A DOM-only check"),
-					language: "javascript",
-					code: telemacoDomCheck,
-					origin: { label: "Telemaco", url: "https://github.com/AlbertoBarrago/telemaco" }
-				}
+				{ id: "one-risky-action", title: t("Rule, split commands and what never to allowlist"), language: "bash", code: oneRiskyAction },
+				{ id: "one-risky-action-settings", title: t("Settings: a read-only allowlist and ask rules that cover `git -C`"), language: "json", code: oneRiskyActionSettings }
 			]
 		},
 		{
-			id: "ui-language",
-			added: "2026-11-17",
-			title: t("A real browser speaks the system language"),
-			why: t("A real Chrome opens the app in the system language. On an Italian Mac a selector like `title^=\"Rectangle\"` finds nothing, because the button now reads \"Rettangolo\", and the check fails for a reason that has nothing to do with the change."),
+			id: "worktrees",
+			group: "agent-workspace",
+			aliases: ["scratchpad-worktrees", "worktree-shared-build"],
+			added: "2026-11-30",
+			updated: "2026-12-21",
+			title: t("A worktree isolates the source, nothing else"),
+			why: t("Worktrees let agents work on several branches at once, but they only isolate the source. One created in the session's temporary folder dies with it, and its branch stays checked out in a folder that no longer exists, along with any uncommitted work. One that shared the main checkout's build folder overwrote its release binary with branch code. And removing a merged worktree once meant stopping the servers the human was still testing on: a long job died halfway."),
 			steps: [
-				t("Prefer selectors that do not depend on the language: structure, roles, `data-*` hooks you own."),
-				t("When the app has no stable hooks yet, force the `en-US` locale in the browser tool and say so in the verify skill.")
+				t("Put a worktree that must outlive the session in a stable path next to the repo, for example `<repo>-wt/<name>`."),
+				t("Keep the scratchpad for throwaway worktrees, and remove them with `git worktree remove` before the session ends."),
+				t("When git says a branch is checked out in a folder that is gone, `git worktree prune` frees it."),
+				t("Give every worktree its own build output: target dir, `dist` and caches. To skip a cold build, clone the main checkout's folder with a copy-on-write copy instead of pointing at it."),
+				t("Servers started for the human's testing belong to the human: stop them only after asking, even when the agent started them."),
+				t("Before removing a worktree, check what still runs from it and who is using it."),
+				t("Write these rules in the instructions every agent reads: a lesson that stays in a log does not change the next session.")
 			],
 			snippets: [
-				{ id: "language-independent-selectors", title: t("Fragile and robust selectors"), language: "javascript", code: languageIndependentSelectors }
+				{ id: "stable-worktrees", title: t("Stable worktrees and cleanup"), language: "bash", code: stableWorktrees },
+				{ id: "worktree-own-build", title: t("Rule, separate builds and a safe cleanup"), language: "bash", code: worktreeOwnBuild }
 			]
 		},
 		{
-			id: "lint-untracked",
-			added: "2026-11-17",
-			title: t("Untracked editor folders break the linter"),
-			why: t("`biome check .` walks every folder in the working tree, including local editor settings and scratch directories that are not part of the project, and fails on them. The agent then \"fixes\" files nobody asked it to touch, or reports a red lint that is not real."),
+			id: "pr-checks-not-a-pass",
+			group: "agent-workspace",
+			added: "2026-11-23",
+			title: t("\"No checks reported\" is not a pass"),
+			why: t("Right after a pull request is opened, its checks may not be registered yet. An agent that asks for their status at that moment gets an empty list and merges with no CI having run. A review job that errors out, or finishes in a few seconds without reviewing anything, is just as easy to read as green: one such job can keep failing silently for months."),
 			steps: [
-				t("Lint exactly what git knows about: tracked files plus new, non-ignored ones."),
-				t("Use that command in the verify skill, so humans and agents run the same check.")
+				t("Before merging, watch the checks until they have appeared and finished (`gh pr checks <n> --watch`)."),
+				t("An empty list right after `gh pr create` means \"not registered yet\": retry for about a minute. Treat it as \"no CI\" only when the repo has no workflow that runs on pull requests."),
+				t("A failing review, or one that ran without reviewing (seconds long, no output), is reported to the human and never merged past.")
 			],
 			snippets: [
-				{ id: "biome-tracked-files", title: t("Lint only what git tracks"), language: "bash", code: biomeTrackedFiles }
+				{ id: "pr-checks-wait", title: t("Wait for checks, then merge"), language: "bash", code: prChecksWait }
 			]
 		},
 		{
 			id: "secrets-in-transcript",
+			group: "secrets-config",
 			added: "2026-11-18",
 			updated: "2026-12-02",
 			title: t("A secret printed once is already gone"),
@@ -628,6 +654,7 @@ const agentPlaybook = {
 		},
 		{
 			id: "global-settings-drift",
+			group: "secrets-config",
 			added: "2026-11-20",
 			updated: "2026-11-26",
 			title: t("Project settings leak into the global file"),
@@ -644,64 +671,8 @@ const agentPlaybook = {
 			]
 		},
 		{
-			id: "pr-checks-not-a-pass",
-			added: "2026-11-23",
-			title: t("\"No checks reported\" is not a pass"),
-			why: t("Right after a pull request is opened, its checks may not be registered yet. An agent that asks for their status at that moment gets an empty list and merges with no CI having run. A review job that errors out, or finishes in a few seconds without reviewing anything, is just as easy to read as green: one such job can keep failing silently for months."),
-			steps: [
-				t("Before merging, watch the checks until they have appeared and finished (`gh pr checks <n> --watch`)."),
-				t("An empty list right after `gh pr create` means \"not registered yet\": retry for about a minute. Treat it as \"no CI\" only when the repo has no workflow that runs on pull requests."),
-				t("A failing review, or one that ran without reviewing (seconds long, no output), is reported to the human and never merged past.")
-			],
-			snippets: [
-				{ id: "pr-checks-wait", title: t("Wait for checks, then merge"), language: "bash", code: prChecksWait }
-			]
-		},
-		{
-			id: "agent-shell-aliases",
-			added: "2026-11-30",
-			title: t("Your aliases follow the agent into its shell"),
-			why: t("Aliases like `ls` for eza or `grep` for ripgrep make an interactive shell nicer, but the agent's shell loads them too: Claude Code snapshots them from your shell config. Standard flags then mean something else (`ls -t` is a time field in eza), and every failed command costs a round or reads like a real error."),
-			steps: [
-				t("Wrap the replacement aliases in a guard on a variable the agent sets, such as `CLAUDECODE`."),
-				t("A guard on interactive shells is not enough: the snapshot is taken from an interactive shell, so the aliases come along anyway."),
-				t("Check both sides: the same config with the variable set gives the system commands, and without it your own.")
-			],
-			snippets: [
-				{ id: "agent-shell-aliases", title: t("Aliases for humans only"), language: "bash", code: agentShellAliases }
-			]
-		},
-		{
-			id: "scratchpad-worktrees",
-			added: "2026-11-30",
-			title: t("Worktrees in the scratchpad die with the session"),
-			why: t("Agents often create git worktrees in their session's temporary folder. A new session gets a new folder: the old worktrees are gone, their branches stay checked out in worktrees that no longer exist, and any uncommitted work there is lost."),
-			steps: [
-				t("Put a worktree that must outlive the session in a stable path next to the repo, for example `<repo>-wt/<name>`."),
-				t("Keep the scratchpad for throwaway worktrees, and remove them with `git worktree remove` before the session ends."),
-				t("When git says a branch is checked out in a folder that is gone, `git worktree prune` frees it.")
-			],
-			snippets: [
-				{ id: "stable-worktrees", title: t("Stable worktrees and cleanup"), language: "bash", code: stableWorktrees }
-			]
-		},
-		{
-			id: "worktree-shared-build",
-			added: "2026-12-20",
-			title: t("A worktree is not a sandbox for the main checkout"),
-			why: t("A worktree isolates the source, not what lives around it. In one session a worktree build shared the main checkout's build folder and overwrote its release binary with branch code. In the same session, to remove a merged worktree, the agent stopped the servers it had started for the human's tests while the human was still using them, and a long job died halfway."),
-			steps: [
-				t("Give every worktree its own build output: target dir, `dist` and caches. To skip a cold build, clone the main checkout's folder with a copy-on-write copy instead of pointing at it."),
-				t("Servers started for the human's testing belong to the human: stop them only after asking, even when the agent started them."),
-				t("Before removing a worktree, check what still runs from it and who is using it."),
-				t("Write both rules in the instructions every agent reads, next to the rule on where worktrees live: a lesson that stays in a log does not change the next session.")
-			],
-			snippets: [
-				{ id: "worktree-own-build", title: t("Rule, separate builds and a safe cleanup"), language: "bash", code: worktreeOwnBuild }
-			]
-		},
-		{
 			id: "memory-by-folder",
+			group: "secrets-config",
 			added: "2026-12-02",
 			title: t("Agent memory follows the folder you launch from"),
 			why: t("Claude Code saves its auto memory per launch folder. Start sessions from a parent folder that holds all your repos and two things go wrong: facts about one project land in the parent's memory, out of reach when you later open that repo, and rules saved there for every project only load when a session starts in that same folder."),
@@ -713,38 +684,11 @@ const agentPlaybook = {
 			snippets: [
 				{ id: "memory-by-folder", title: t("Where memory goes, and where rules belong"), language: "bash", code: memoryByFolder }
 			]
-		},
-		{
-			id: "interactive-prompts",
-			added: "2026-12-02",
-			title: t("The agent's shell has no keyboard"),
-			why: t("Commands that ask for a password, a one-time code or a yes/no confirmation need a terminal. The agent's shell has none: the prompt reads end-of-file and the command dies with an error that looks like a bug, or it waits forever."),
-			steps: [
-				t("Run interactive commands in a terminal pane next to the session, where the human types, and keep the pane open when the command ends."),
-				t("Read the outcome back from the pane, filtering for the lines that say how it went, and never print what the human typed or a secret the command shows."),
-				t("Prefer a non-interactive path when the tool has one: a flag, a token from the keychain, or an environment variable set by the human.")
-			],
-			snippets: [
-				{ id: "interactive-prompts", title: t("Prompts in a pane, results read back"), language: "bash", code: interactivePrompts }
-			]
-		},
-		{
-			id: "compound-commands",
-			added: "2026-12-11",
-			title: t("One risky step blocks the whole command"),
-			why: t("Claude Code's auto mode classifier judges a shell command as a whole. Chain a commit or a merge after a few reads and the entire line is blocked for its riskiest part, while a `cd` outside the working folders adds a permission prompt of its own. Two weeks of my transcripts: 238 sessions, about 11,500 of 23,500 shell calls started with `cd`, and 56 classifier blocks, most of them on compound commands that bundled a commit or a merge with reads."),
-			steps: [
-				t("Give every risky action its own shell call: commit, push, creating or merging a pull request, tag, `rm`, `kill`, and any other write with effects outside the working tree. Reads, builds and tests can still be chained."),
-				t("Drop the `cd <dir> &&` prefix: use `git -C <dir>`, the tool's own directory flag and absolute paths. A tool with no such flag is the exception: `cd` into the repo and chain nothing else."),
-				t("When you move to `git -C`, your `ask` rules must follow. Permission rules match the command text by prefix, so `Bash(git commit *)` does not match `git -C <dir> commit`: add `git -C * commit*` and `git -C * push*` (and the `git -c` forms) to `ask`, or the checkpoint silently disappears."),
-				t("Fewer prompts come from a small allowlist, but only for commands that are read-only in every flag form, not just in their usual use: several git subcommands that look harmless can run a command or write a file through a flag."),
-				t("Keep the `ask` rules for secrets, commit, push, and creating or merging a pull request: those still wait for the human's ok.")
-			],
-			snippets: [
-				{ id: "one-risky-action", title: t("Rule, split commands and what never to allowlist"), language: "bash", code: oneRiskyAction },
-				{ id: "one-risky-action-settings", title: t("Settings: a read-only allowlist and ask rules that cover `git -C`"), language: "json", code: oneRiskyActionSettings }
-			]
 		}
+	],
+	pitfallGroups: [
+		{ id: "agent-workspace", title: t("The agent's workspace") },
+		{ id: "secrets-config", title: t("Secrets and configuration") }
 	],
 	roadmap: [
 		{
@@ -817,9 +761,14 @@ const agentPlaybook = {
 	],
 	changelog: [
 		{
+			date: "2026-12-21",
+			summary: t("The pitfalls become fewer, grouped lessons: seven instead of thirteen, under two headings. The three browser pitfalls move into the browser tool practice, the shell and worktree ones are merged, and one about a linter quirk is gone. Every old link still lands on the section that now holds it."),
+			sections: ["browser-tool", "agent-shell", "worktrees"]
+		},
+		{
 			date: "2026-12-20",
 			summary: t("A new practice: Claude Code and Codex now read the same instruction file, and each keeps only its own extras. Work on frontier models gets a time box chosen up front. A new pitfall: a worktree that shares the main checkout's build folder, and servers stopped while the human was still using them."),
-			sections: ["shared-instructions", "orchestrator-subagents", "worktree-shared-build"]
+			sections: ["shared-instructions", "orchestrator-subagents", "worktrees"]
 		},
 		{
 			date: "2026-12-15",
@@ -839,17 +788,17 @@ const agentPlaybook = {
 		{
 			date: "2026-12-02",
 			summary: t("Two new pitfalls: agent memory that follows the launch folder, and interactive prompts the agent's shell cannot answer. Secrets pasted from the clipboard are stripped and checked before use, and the roadmap gains a check before touching a shared checkout."),
-			sections: ["memory-by-folder", "interactive-prompts", "secrets-in-transcript"]
+			sections: ["memory-by-folder", "agent-shell", "secrets-in-transcript"]
 		},
 		{
 			date: "2026-11-30",
 			summary: t("Two new pitfalls: aliases that follow the agent into its shell, and worktrees that die with the session's scratchpad. The CLAUDE.md excerpt allows one case where a check changes with the code. Seven roadmap items are done, among them commits and merges that ask first, and two new ones cover the agent's MCP config and stale checkouts."),
-			sections: ["agent-shell-aliases", "scratchpad-worktrees", "claude-md-rules"]
+			sections: ["agent-shell", "worktrees", "claude-md-rules"]
 		},
 		{
 			date: "2026-11-26",
 			summary: t("Codex is now the default second opinion, and reviewer CLIs run with stdin closed, a log file and a timeout. Auto mode rules only work in user settings, so project risks become permission rules. The improvement log asks before writing, agent dev servers open no browser tabs, and the roadmap gains three items."),
-			sections: ["second-opinion", "global-settings-drift", "improvement-log", "dev-server-port"]
+			sections: ["second-opinion", "global-settings-drift", "improvement-log", "browser-tool"]
 		},
 		{
 			date: "2026-11-23",
