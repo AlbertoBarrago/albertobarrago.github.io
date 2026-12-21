@@ -1,4 +1,4 @@
-# Proposed rule, for the global CLAUDE.md (Workflow)
+# Rule (shared agent instructions, Workflow)
 # - A worktree never shares a build output with the main checkout:
 #   its own target dir, dist and caches.
 # - Servers started for the human's testing are stopped only after asking,

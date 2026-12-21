@@ -693,7 +693,8 @@ const agentPlaybook = {
 			steps: [
 				t("Give every worktree its own build output: target dir, `dist` and caches. To skip a cold build, clone the main checkout's folder with a copy-on-write copy instead of pointing at it."),
 				t("Servers started for the human's testing belong to the human: stop them only after asking, even when the agent started them."),
-				t("Before removing a worktree, check what still runs from it and who is using it.")
+				t("Before removing a worktree, check what still runs from it and who is using it."),
+				t("Write both rules in the instructions every agent reads, next to the rule on where worktrees live: a lesson that stays in a log does not change the next session.")
 			],
 			snippets: [
 				{ id: "worktree-own-build", title: t("Rule, separate builds and a safe cleanup"), language: "bash", code: worktreeOwnBuild }
