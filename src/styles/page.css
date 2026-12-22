@@ -2178,6 +2178,23 @@ button {
 	color: var(--bright);
 }
 
+.holiday-countdown {
+	flex: 1 0 100%;
+	min-width: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.cron-jobs {
+	display: grid;
+	grid-template-columns: repeat(4, max-content);
+	gap: 0 2ch;
+}
+
+.cron-schedule,
+.cron-hex { color: var(--muted); }
+.cron-time { color: var(--yellow); }
+.cron-time.green { color: var(--green); }
+
 .holiday-light {
 	animation: holiday-twinkle 2.4s ease-in-out infinite;
 }
@@ -2228,6 +2245,10 @@ button {
 
 @media (max-width: 680px) {
 	.holiday-greeting { gap: 0.75rem; }
+	/* Two lines per job: the schedule and command, then the time left. */
+	.cron-jobs { grid-template-columns: max-content minmax(0, 1fr); }
+	.cron-time { grid-column: 1 / -1; }
+	.cron-hex { display: none; }
 	/* Half the flakes on small screens. */
 	.snowflake:nth-child(2n) { display: none; }
 }
