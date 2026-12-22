@@ -859,7 +859,7 @@ ${o("In my headphones now:")} `);const s=document.createElement("a");s.className
 <h2 id="a-che-punto-e">A che punto è</h2>
 <p>Iris è un progetto che sviluppo e uso ogni giorno. Il codice è pubblico su GitHub sotto GPL e le build per macOS sono versioni di test: c’è ancora lavoro da fare. Iris è partita dal codice di <a href="https://github.com/c9dev/penguin-mail">Penguin Mail</a>, con la stessa licenza.</p>
 <h2 id="entra-nella-lista-dattesa">Entra nella lista d’attesa</h2>
-<p>Vuoi provare Iris quando ci sarà una build pronta per te? <a href="mailto:albertobarrago@gmail.com?subject=Iris%20waitlist%3A%20beam%20me%20in&amp;body=Ciao%20Alberto%2C%0D%0A%0D%0AAggiungimi%20alla%20lista%20d%27attesa%20di%20Iris.%20Sono%20pronto%20a%20far%20trasferire%20un%20nuovo%20client%20nella%20mia%20casella%20di%20posta.%0D%0A%0D%0ANome%3A%0D%0AVersione%20macOS%3A%0D%0A%0D%0AGrazie%21">Teletrasportami nella lista</a> e ti aggiungo alla lista d’attesa.</p>
+<p>Vuoi provare Iris quando ci sarà una build pronta per te? <a href="mailto:albertobarrago@gmail.com?subject=Iris%20waitlist%3A%20beam%20me%20in&body=Ciao%20Alberto%2C%0D%0A%0D%0AAggiungimi%20alla%20lista%20d%27attesa%20di%20Iris.%20Sono%20pronto%20a%20far%20trasferire%20un%20nuovo%20client%20nella%20mia%20casella%20di%20posta.%0D%0A%0D%0ANome%3A%0D%0AVersione%20macOS%3A%0D%0A%0D%0AGrazie%21">Teletrasportami nella lista</a> e ti aggiungo alla lista d’attesa.</p>
 <ul>
 <li>Codice: <a href="https://github.com/AlbertoBarrago/iris">github.com/AlbertoBarrago/iris</a></li>
 </ul>
@@ -1878,7 +1878,7 @@ wir --port 3000
 <h2 id="where-it-is">Where it is</h2>
 <p>Iris is a project I build and use every day. The source is public on GitHub under the GPL, and the macOS builds are test builds while there is still work ahead. Iris started from the code of <a href="https://github.com/c9dev/penguin-mail">Penguin Mail</a>, under the same license.</p>
 <h2 id="join-the-waiting-list">Join the waiting list</h2>
-<p>Want to try Iris when there&#39;s a build ready for you? <a href="mailto:albertobarrago@gmail.com?subject=Iris%20waitlist%3A%20beam%20me%20in&amp;body=Hi%20Alberto%2C%0D%0A%0D%0APlease%20add%20me%20to%20the%20Iris%20waiting%20list.%20I%27m%20ready%20to%20let%20a%20new%20client%20migrate%20into%20my%20inbox.%0D%0A%0D%0AName%3A%0D%0AmacOS%20version%3A%0D%0A%0D%0AThanks%21">Beam me onto the list</a> and I&#39;ll add you to the waiting list.</p>
+<p>Want to try Iris when there&#39;s a build ready for you? <a href="mailto:albertobarrago@gmail.com?subject=Iris%20waitlist%3A%20beam%20me%20in&body=Hi%20Alberto%2C%0D%0A%0D%0APlease%20add%20me%20to%20the%20Iris%20waiting%20list.%20I%27m%20ready%20to%20let%20a%20new%20client%20migrate%20into%20my%20inbox.%0D%0A%0D%0AName%3A%0D%0AmacOS%20version%3A%0D%0A%0D%0AThanks%21">Beam me onto the list</a> and I&#39;ll add you to the waiting list.</p>
 <ul>
 <li>Source: <a href="https://github.com/AlbertoBarrago/iris">github.com/AlbertoBarrago/iris</a></li>
 </ul>
