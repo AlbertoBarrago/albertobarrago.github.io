@@ -2253,6 +2253,40 @@ button {
 	.snowflake:nth-child(2n) { display: none; }
 }
 
+/* Wide desktop: the welcome screen fills the log, with the intro top left and
+   the greeting bottom right, just above the prompt, so tree, message and
+   countdown fit without scrolling. The `xmas` command prints the same greeting
+   in a plain block, left as is. */
+@media (min-width: 1200px) {
+	.welcome-block:has(.holiday-greeting) {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		/* The spare height goes under the intro, not between banner and text. */
+		grid-template-rows: auto 1fr;
+		column-gap: clamp(1.25rem, 2vw, 3rem);
+		max-width: none;
+		/* Full height of the log, less the block's own bottom margin. */
+		min-height: calc(100% - 2rem);
+	}
+
+	.welcome-block:has(.holiday-greeting) > .ascii-banner {
+		justify-self: start;
+	}
+
+	.welcome-block > .holiday-greeting {
+		grid-column: 2;
+		grid-row: 1 / span 2;
+		align-self: end;
+		margin-top: 0;
+	}
+}
+
+/* Narrower panes have no room for the fourth countdown column. */
+@media (min-width: 1200px) and (max-width: 1439px) {
+	.welcome-block > .holiday-greeting .cron-jobs { grid-template-columns: repeat(3, max-content); }
+	.welcome-block > .holiday-greeting .cron-hex { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.snowfall { display: none; }
 	.holiday-light,
