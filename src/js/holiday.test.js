@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isHolidaySeason, snowfallHTML, FLAKE_COUNT } from './holiday.js';
+import { isHolidaySeason, holidayHTML, holidayJobs, formatCountdown, countdownRowsHTML, snowfallHTML, FLAKE_COUNT } from './holiday.js';
 
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
 
@@ -33,6 +33,48 @@ describe('holiday greeting', () => {
 		const rows = tree.replace(/<[^>]+>/g, '').split('\n');
 		expect(rows).toHaveLength(8);
 		expect(new Set(rows.map((row) => row.length)).size).toBe(1);
+	});
+});
+
+describe('holiday countdown', () => {
+	/** @param {Date} now */
+	const secondsLeft = (now) => holidayJobs(now).map((job) => job.secondsLeft);
+
+	it('counts down to Christmas and to the next New Year', () => {
+		const jobs = holidayJobs(new Date(2026, 11, 22, 10, 22, 18));
+		expect(jobs.map(({ year, daysLeft }) => [year, daysLeft])).toEqual([[2026, 3], [2027, 10]]);
+		expect(jobs.map((job) => formatCountdown(job.secondsLeft))).toEqual(['T-2d 13:37:42', 'T-9d 13:37:42']);
+	});
+	it('reaches zero exactly at midnight, never earlier', () => {
+		expect(secondsLeft(new Date(2026, 11, 24, 23, 59, 59, 999))[0]).toBe(1);
+		expect(secondsLeft(new Date(2026, 11, 25))[0]).toBe(0);
+		expect(secondsLeft(new Date(2026, 11, 31, 23, 59, 59))).toEqual([0, 1]);
+	});
+	it('stays done on New Year\'s Day, for the year just started', () => {
+		const now = new Date(2027, 0, 1, 12);
+		expect(secondsLeft(now)).toEqual([0, 0]);
+		const html = countdownRowsHTML(now);
+		expect(html).toContain('Happy New Year 2027');
+		expect(html.match(/exit 0/g)).toHaveLength(2);
+	});
+	it('is gone from 2 January, while the greeting stays', () => {
+		const now = new Date(2027, 0, 2);
+		expect(countdownRowsHTML(now)).toBe('');
+		expect(holidayHTML(now)).toContain('Happy holidays');
+		expect(holidayHTML(now)).not.toContain('data-holiday-countdown');
+		expect(holidayJobs(new Date(2026, 10, 30))).toEqual([]);
+	});
+	it('hides the ticking rows from screen readers and gives them the days as text', () => {
+		const html = holidayHTML(new Date(2026, 11, 26));
+		expect(html).toContain('<div aria-hidden="true" data-holiday-countdown>');
+		expect(html).toContain('<p class="sr-only">Days to New Year: 6.</p>');
+	});
+	it('is translated on the Italian site', async () => {
+		vi.stubGlobal('location', { pathname: '/it/' });
+		vi.resetModules();
+		const italian = await import('./holiday.js');
+		const html = italian.holidayHTML(new Date(2026, 11, 22));
+		for (const text of ['Buon Natale', 'Buon anno 2027', 'Giorni a Natale: 3.', 'Giorni a Capodanno: 10.']) expect(html).toContain(text);
 	});
 });
 

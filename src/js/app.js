@@ -25,7 +25,7 @@ import {
 	filterArticles, articleTags, articleExcerpt,
 } from './articles.js';
 import { uniqueHeadingId } from './heading-ids.js';
-import { isHolidaySeason, holidayHTML, snowfallHTML } from './holiday.js';
+import { isHolidaySeason, holidayHTML, countdownRowsHTML, snowfallHTML } from './holiday.js';
 
 /** @typedef {'space' | 'tetris' | 'pong' | 'flappy'} GameName */
 /** @typedef {{ label: string, key: string }} GameControl */
@@ -1322,6 +1322,14 @@ function animateBannerGlitch() {
 	}, 70);
 }
 
+/** One clock for every countdown in the log: `xmas` can print more than one. */
+function startHolidayCountdown() {
+	window.setInterval(() => {
+		const rows = countdownRowsHTML(new Date());
+		for (const countdown of output.querySelectorAll('[data-holiday-countdown]')) countdown.innerHTML = rows;
+	}, 1000);
+}
+
 function launchCatEasterEgg() {
 	const block = document.createElement('div');
 	block.className = 'output-block ascii-banner accent';
@@ -1596,7 +1604,10 @@ const inputLabel = /** @type {HTMLLabelElement} */ (form.querySelector('label[fo
 const inputHint = /** @type {HTMLElement} */ (document.getElementById('terminal-hint'));
 // One block, so the boot scroll keeps the banner in view above the greeting.
 appendOutput(HOLIDAY_SEASON ? bannerHTML() + holidayHTML() : bannerHTML(), 'welcome-block');
-if (HOLIDAY_SEASON) document.body.insertAdjacentHTML('beforeend', snowfallHTML());
+if (HOLIDAY_SEASON) {
+	document.body.insertAdjacentHTML('beforeend', snowfallHTML());
+	startHolidayCountdown();
+}
 startNowPlaying(import.meta.env.VITE_SPOTIFY_ENDPOINT);
 
 /**
