@@ -1163,7 +1163,8 @@ function gamesHTML() {
 <div class="game-list">${Object.entries(GAME_TITLES).map(([game, title]) =>
 		`<button class="game-command" data-command="play ${game}"><span>${title}</span><span class="muted">play ${game}</span></button>`
 	).join('')}</div>
-<article class="project-item"><a class="terminal-link project-name" href="https://iron-doctrine-omega.vercel.app/" target="_blank" rel="noopener noreferrer">Iron Doctrine ↗</a><p>${t("A real-time strategy game with a deterministic ECS engine and lockstep online 1v1 multiplayer.")}</p></article>
+<article class="project-item"><a class="terminal-link project-name" href="https://albz.it/crest/" target="_blank" rel="noopener noreferrer">Crest ↗</a><p>${t("A driving simulator I'm currently building. Still in active development, but already playable.")}</p></article>
+<article class="project-item"><a class="terminal-link project-name" href="https://iron-doctrine-omega.vercel.app/" target="_blank" rel="noopener noreferrer">Iron Doctrine ↗</a><p>${t("A real-time strategy game with a deterministic ECS engine and lockstep online 1v1 multiplayer. Development has been discontinued due to a lack of playtesters.")}</p></article>
 <div class="output-note">${t('Games open fullscreen. Press')} <span class="key">Esc</span> ${t('to return.')}</div>`;
 }
 
