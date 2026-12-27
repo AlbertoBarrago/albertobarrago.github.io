@@ -1324,10 +1324,31 @@ function animateBannerGlitch() {
 
 /** One clock for every countdown in the log: `xmas` can print more than one. */
 function startHolidayCountdown() {
-	window.setInterval(() => {
-		const rows = countdownRowsHTML(new Date());
-		for (const countdown of output.querySelectorAll('[data-holiday-countdown]')) countdown.innerHTML = rows;
-	}, 1000);
+	let previous = new Date();
+	if (previous.getMonth() === 11 && previous.getDate() <= 25) {
+		document.body.insertAdjacentHTML('beforeend', snowfallHTML());
+	}
+
+	function tick() {
+		const now = new Date();
+		if (previous.toDateString() !== now.toDateString()) {
+			const liftoff = previous.getMonth() === 11 && now.getMonth() === 0 && now.getDate() === 1;
+			for (const greeting of output.querySelectorAll('.holiday-greeting')) {
+				greeting.outerHTML = isHolidaySeason(now) ? holidayHTML(now, liftoff) : '';
+			}
+			if (now.getMonth() !== 11 || now.getDate() > 25) document.querySelector('.snowfall')?.remove();
+		} else if (now.getMonth() === 11) {
+			const rows = countdownRowsHTML(now);
+			for (const countdown of output.querySelectorAll('[data-holiday-countdown]')) countdown.innerHTML = rows;
+		}
+		previous = now;
+		if (!isHolidaySeason(now)) return;
+		const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+		const delay = now.getMonth() === 11 ? 1000 - now.getMilliseconds() : nextMidnight.getTime() - now.getTime();
+		window.setTimeout(tick, delay);
+	}
+
+	tick();
 }
 
 function launchCatEasterEgg() {
@@ -1604,10 +1625,7 @@ const inputLabel = /** @type {HTMLLabelElement} */ (form.querySelector('label[fo
 const inputHint = /** @type {HTMLElement} */ (document.getElementById('terminal-hint'));
 // One block, so the boot scroll keeps the banner in view above the greeting.
 appendOutput(HOLIDAY_SEASON ? bannerHTML() + holidayHTML() : bannerHTML(), 'welcome-block');
-if (HOLIDAY_SEASON) {
-	document.body.insertAdjacentHTML('beforeend', snowfallHTML());
-	startHolidayCountdown();
-}
+if (HOLIDAY_SEASON) startHolidayCountdown();
 startNowPlaying(import.meta.env.VITE_SPOTIFY_ENDPOINT);
 
 /**
