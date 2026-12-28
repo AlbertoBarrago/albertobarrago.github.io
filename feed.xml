@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://albz.it/feed.xml" rel="self" type="application/rss+xml" />
   <item>
+    <title>You Took Everything. Now You’re Turning Off the Tap.</title>
+    <link>https://albz.it/articles/you-took-everything/</link>
+    <guid isPermaLink="true">https://albz.it/articles/you-took-everything/</guid>
+    <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
+    <description>If I asked you to send me a list of the open ports on your computer so I could verify that it really was you reading this article, how long would it take…</description>
+  </item>
+  <item>
     <title>From Ollama to Azure OpenAI in a Day, All of It Scripted</title>
     <link>https://albz.it/articles/local-to-azure-openai/</link>
     <guid isPermaLink="true">https://albz.it/articles/local-to-azure-openai/</guid>
