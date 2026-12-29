@@ -8,3 +8,8 @@ export function escapeHTML(value) {
 		'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;',
 	})[character] ?? character);
 }
+
+/** @returns {boolean} whether the visitor asked the system for less motion */
+export function prefersReducedMotion() {
+	return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}

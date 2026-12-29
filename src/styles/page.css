@@ -1240,7 +1240,8 @@ button {
 	transition-duration: 200ms;
 }
 
-.magic-wand {
+.magic-wand,
+.confetti {
 	position: fixed;
 	inset: 0;
 	z-index: 9;
@@ -2228,8 +2229,15 @@ button {
 	animation: thrust 160ms steps(2) infinite alternate;
 }
 
-.launch-rocket.is-launching {
-	animation: liftoff 950ms ease-in forwards;
+/* In flight (flyRocket in app.js) the rocket is a child of the body. */
+body > .launch-rocket {
+	position: fixed;
+	z-index: 9;
+	white-space: pre;
+	line-height: 1.1;
+	font-weight: 700;
+	color: var(--cyan);
+	pointer-events: none;
 }
 
 .launch-burst {
@@ -2237,21 +2245,21 @@ button {
 	top: 1em;
 	left: 0;
 	color: var(--purple);
-	animation: firework 2.4s ease-out 900ms 3 both;
+	animation: firework 2.4s ease-out var(--burst-delay, 900ms) 3 both;
 }
 
 .launch-burst:nth-of-type(2) {
 	top: 4em;
 	left: 5ch;
 	color: var(--yellow);
-	animation-delay: 1.6s;
+	animation-delay: calc(var(--burst-delay, 900ms) + 700ms);
 }
 
 .launch-burst:nth-of-type(3) {
 	top: 0;
 	left: 10ch;
 	color: var(--cyan);
-	animation-delay: 2.2s;
+	animation-delay: calc(var(--burst-delay, 900ms) + 1300ms);
 }
 
 .launch-time, .launch-digits {
@@ -2271,11 +2279,6 @@ button {
 
 @keyframes thrust {
 	to { transform: scaleY(0.65); color: var(--red); }
-}
-
-@keyframes liftoff {
-	25% { transform: translateY(0.25em); }
-	100% { transform: translateY(-110%); }
 }
 
 @keyframes firework {
@@ -2339,11 +2342,16 @@ button {
 	.snowflake:nth-child(2n) { display: none; }
 }
 
-/* Wide desktop: the welcome screen fills the log, with the intro top left and
-   the greeting bottom right, just above the prompt, so tree, message and
-   countdown fit without scrolling. The `xmas` command prints the same greeting
-   in a plain block, left as is. */
+/* Wide desktop: the welcome screen fills the whole window, with the intro top
+   left and the greeting bottom right, just above the prompt. Its text grows
+   with the window (same proportions as 1440x900), limited by the shorter side
+   so everything still fits without scrolling. The `xmas` command prints the
+   same greeting in a plain block, left as is. */
 @media (min-width: 1200px) {
+	.terminal-output:has(> .welcome-block > .holiday-greeting) {
+		width: 100%;
+	}
+
 	.welcome-block:has(.holiday-greeting) {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2353,16 +2361,20 @@ button {
 		max-width: none;
 		/* Full height of the log, less the block's own bottom margin. */
 		min-height: calc(100% - 2rem);
+		font-size: max(1em, min(1.04vw, 1.66vh));
 	}
 
 	.welcome-block:has(.holiday-greeting) > .ascii-banner {
 		justify-self: start;
+		font-size: 1em;
 	}
 
 	.welcome-block > .holiday-greeting {
 		grid-column: 2;
 		grid-row: 1 / span 2;
 		align-self: end;
+		justify-self: end;
+		max-width: 72ch;
 		margin-top: 0;
 	}
 }

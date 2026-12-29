@@ -16,7 +16,7 @@ import { initTetris } from './games/tetris.js';
 import { initPong } from './games/pong.js';
 import { initFlappyBird } from './games/flappyBird.js';
 import { printConsoleBanner } from './console-banner.js';
-import { escapeHTML } from './utils.js';
+import { escapeHTML, prefersReducedMotion } from './utils.js';
 import { startNowPlaying } from './now-playing.js';
 import { createContactChat } from './contact-chat.js';
 import { createMagicWand, readWandPreference, writeWandPreference } from './magic-wand.js';
@@ -25,18 +25,19 @@ import {
 	filterArticles, articleTags, articleExcerpt,
 } from './articles.js';
 import { uniqueHeadingId } from './heading-ids.js';
-import { isHolidaySeason, holidayHTML, countdownRowsHTML, snowfallHTML } from './holiday.js';
+import { launchConfetti } from './confetti.js';
+import { isHolidaySeason, isLaunchHour, holidayHTML, countdownRowsHTML, snowfallHTML } from './holiday.js';
 
 /** @typedef {'space' | 'tetris' | 'pong' | 'flappy'} GameName */
 /** @typedef {{ label: string, key: string }} GameControl */
 
 const PROMPT = 'alberto@portfolio:~';
-/** Page load timestamp, used as the shell's uptime origin. */
+/** Page load timestamp: the shell's uptime origin, and the date the New Year launch is decided on. */
 const BOOT_TIME = Date.now();
 /** The chat needs both the Worker and the Turnstile site key; without them `contact` stays links only. */
 const CONTACT_CHAT_ENABLED = Boolean(import.meta.env.VITE_CONTACT_ENDPOINT && import.meta.env.VITE_TURNSTILE_SITE_KEY);
 /** Seasonal decorations (1 Dec - 6 Jan), decided once per page load. */
-const HOLIDAY_SEASON = isHolidaySeason(new Date());
+const HOLIDAY_SEASON = isHolidaySeason(new Date(BOOT_TIME));
 const COMMAND_NAMES = Object.freeze([
 	'help', 'about', 'skills', 'experience', 'projects', 'articles', 'playbook', 'utils', 'contact',
 	...(CONTACT_CHAT_ENABLED ? ['contact chat', 'contact message'] : []), 'cv', 'privacy',
@@ -1323,9 +1324,91 @@ function animateBannerGlitch() {
 	}, 70);
 }
 
+/** @returns {boolean} whether a full-screen overlay (game, reader, blog index, diagrams) covers the terminal */
+function isTerminalCovered() {
+	return app.querySelector(':scope > [data-overlay]') !== null;
+}
+
+/** @param {string} html replaces every greeting in the log: `xmas` can print more than one */
+function replaceGreetings(html) {
+	for (const greeting of output.querySelectorAll('.holiday-greeting')) greeting.outerHTML = html;
+}
+
+/** @param {Date} now updates only the ticking rows, which are hidden from screen readers */
+function updateCountdowns(now) {
+	const rows = countdownRowsHTML(now);
+	for (const countdown of output.querySelectorAll('[data-holiday-countdown]')) countdown.innerHTML = rows;
+}
+
+/** Time the rocket takes to reach the top of the page. */
+const FLIGHT_MS = 1800;
+
+/**
+ * Flies the rocket from its place in the greeting to the top of the page. It
+ * moves to the body for the trip, because the scrolling log would clip it.
+ * @param {HTMLElement} rocket
+ * @returns {Promise<{ x: number, y: number }>} the point it explodes at
+ */
+async function flyRocket(rocket) {
+	const { left, top, width, height } = rocket.getBoundingClientRect();
+	// On small screens the greeting can be scrolled away: take off from the nearest edge then.
+	const start = Math.min(Math.max(top, 0), window.innerHeight);
+	rocket.style.fontSize = getComputedStyle(rocket).fontSize;
+	rocket.style.left = `${left}px`;
+	rocket.style.top = `${start}px`;
+	rocket.setAttribute('aria-hidden', 'true');
+	document.body.append(rocket);
+	await rocket.animate([
+		{ transform: 'none', easing: 'ease-out' },
+		{ transform: 'translateY(0.3em)', offset: 0.15, easing: 'cubic-bezier(0.5, 0, 0.9, 0.6)' },
+		{ transform: `translateY(${-start}px)` },
+	], { duration: FLIGHT_MS, fill: 'forwards' }).finished;
+	rocket.remove();
+	return { x: left + width / 2, y: height / 2 };
+}
+
+/** The rocket leaves, explodes at the top of the page and throws confetti over all of it. */
+async function celebrateNewYear() {
+	replaceGreetings(holidayHTML(new Date(), true));
+	// `xmas` can print more greetings: one rocket is enough.
+	const [rocket, ...spares] = /** @type {NodeListOf<HTMLElement>} */ (output.querySelectorAll('.launch-rocket'));
+	for (const spare of spares) spare.remove();
+	if (prefersReducedMotion() || isTerminalCovered()) {
+		rocket?.remove();
+		return;
+	}
+	for (const sky of /** @type {NodeListOf<HTMLElement>} */ (output.querySelectorAll('.launch-sky'))) {
+		sky.style.setProperty('--burst-delay', `${FLIGHT_MS}ms`);
+	}
+	// No rocket after `clear`: the confetti still comes.
+	const explosion = rocket ? await flyRocket(rocket) : { x: window.innerWidth / 2, y: 0 };
+	if (!isTerminalCovered()) launchConfetti(explosion);
+}
+
+/** For whoever arrives in the first hour of the year: 3, 2, 1 and the launch they missed. */
+function replayNewYearLaunch() {
+	const midnight = new Date(new Date().getFullYear(), 0, 1).getTime();
+	/** @param {number} secondsLeft @returns {Date} */
+	const beforeMidnight = (secondsLeft) => new Date(midnight - secondsLeft * 1000);
+	/** @param {number} secondsLeft */
+	const count = (secondsLeft) => {
+		if (secondsLeft === 0) {
+			void celebrateNewYear();
+			return;
+		}
+		updateCountdowns(beforeMidnight(secondsLeft));
+		window.setTimeout(count, 1000, secondsLeft - 1);
+	};
+	// The greeting as it was three seconds before midnight. Replaced once: the log is a live region.
+	replaceGreetings(holidayHTML(beforeMidnight(3)));
+	count(3);
+	// On small screens the greeting starts below the fold. Scrolled once, after the boot scroll, so the visitor stays in control.
+	requestAnimationFrame(() => { output.querySelector('.holiday-greeting')?.scrollIntoView({ block: 'end' }); });
+}
+
 /** One clock for every countdown in the log: `xmas` can print more than one. */
 function startHolidayCountdown() {
-	let previous = new Date();
+	let previous = new Date(BOOT_TIME);
 	if (previous.getMonth() === 11 && previous.getDate() <= 25) {
 		document.body.insertAdjacentHTML('beforeend', snowfallHTML());
 	}
@@ -1334,13 +1417,11 @@ function startHolidayCountdown() {
 		const now = new Date();
 		if (previous.toDateString() !== now.toDateString()) {
 			const liftoff = previous.getMonth() === 11 && now.getMonth() === 0 && now.getDate() === 1;
-			for (const greeting of output.querySelectorAll('.holiday-greeting')) {
-				greeting.outerHTML = isHolidaySeason(now) ? holidayHTML(now, liftoff) : '';
-			}
+			if (liftoff) void celebrateNewYear();
+			else replaceGreetings(holidayHTML(now));
 			if (now.getMonth() !== 11 || now.getDate() > 25) document.querySelector('.snowfall')?.remove();
 		} else if (now.getMonth() === 11) {
-			const rows = countdownRowsHTML(now);
-			for (const countdown of output.querySelectorAll('[data-holiday-countdown]')) countdown.innerHTML = rows;
+			updateCountdowns(now);
 		}
 		previous = now;
 		if (!isHolidaySeason(now)) return;
@@ -1667,11 +1748,10 @@ const contactChat = createContactChat({
 });
 animateBannerGlitch();
 printConsoleBanner();
-// Paused while any full-screen overlay (game, reader, blog index, diagrams) covers
-// the terminal: sparks drawn under it would cost CPU without being seen.
+// Paused while an overlay covers the terminal: sparks drawn under it would cost CPU without being seen.
 const magicWand = createMagicWand({
 	enabled: readWandPreference(window.localStorage),
-	shouldPause: () => app.querySelector(':scope > [data-overlay]') !== null,
+	shouldPause: isTerminalCovered,
 });
 
 /** @returns {string | undefined} */
@@ -1686,6 +1766,9 @@ else if (isBlogIndexLocation()) openBlogIndex();
 else if (isGuideLocation()) openGuide(guideTargetFromLocation());
 // The dev server answers /it/ with the English root index.html, so the home boot sets its own metadata too.
 else updatePageMetadata();
+
+// Boot time, like the countdown clock: when midnight falls during the load only one of the two launches.
+if (isLaunchHour(new Date(BOOT_TIME)) && !prefersReducedMotion() && !isTerminalCovered()) replayNewYearLaunch();
 
 window.addEventListener('popstate', () => {
 	if (isGuideLocation()) {
