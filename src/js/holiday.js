@@ -14,6 +14,18 @@ export function isHolidaySeason(date) {
 }
 
 const DAY_SECONDS = 86400;
+/** The last seconds before New Year, shown as big ASCII digits. */
+const FINAL_SECONDS = 10;
+
+/**
+ * True in the first hour of the year, in the visitor's local time: whoever
+ * opens the site then gets the launch replayed.
+ * @param {Date} date
+ * @returns {boolean}
+ */
+export function isLaunchHour(date) {
+	return date.getMonth() === 0 && date.getDate() === 1 && date.getHours() === 0;
+}
 
 /**
  * Only New Year's Day is scheduled. Keep the completed job on 1 January.
@@ -69,7 +81,7 @@ export function countdownRowsHTML(now) {
 	const progress = (now.getTime() - start) / (end - start);
 	const filled = Math.floor(progress * 20);
 	const bar = '█'.repeat(filled) + '░'.repeat(20 - filled);
-	const clock = secondsLeft <= 10
+	const clock = secondsLeft <= FINAL_SECONDS
 		? `<div class="launch-digits">${launchDigits(secondsLeft)}</div>`
 		: `<div class="launch-time">${formatCountdown(secondsLeft)}</div>`;
 	return `<div class="launch-command"><span class="green">$</span> launch --year ${year}</div>
@@ -86,7 +98,9 @@ function countdownHTML(now) {
 	const rows = countdownRowsHTML(now);
 	if (!rows) return '';
 	const [job] = holidayJobs(now);
-	return `<div class="holiday-countdown"><p class="sr-only">${t('Days to New Year:')} ${job.daysLeft}.</p><div aria-hidden="true" data-holiday-countdown>${rows}</div></div>`;
+	// A count in days makes no sense in the final seconds, nor when they are replayed after midnight.
+	const summary = job.secondsLeft > FINAL_SECONDS ? `<p class="sr-only">${t('Days to New Year:')} ${job.daysLeft}.</p>` : '';
+	return `<div class="holiday-countdown">${summary}<div aria-hidden="true" data-holiday-countdown>${rows}</div></div>`;
 }
 
 /**

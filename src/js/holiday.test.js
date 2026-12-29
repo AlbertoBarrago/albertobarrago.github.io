@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isHolidaySeason, holidayHTML, holidayJobs, formatCountdown, countdownRowsHTML, snowfallHTML, FLAKE_COUNT } from './holiday.js';
+import { isHolidaySeason, isLaunchHour, holidayHTML, holidayJobs, formatCountdown, countdownRowsHTML, snowfallHTML, FLAKE_COUNT } from './holiday.js';
 
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
 
@@ -77,6 +77,18 @@ describe('holiday countdown', () => {
 		}
 		expect(holidayJobs(new Date(2027, 0, 2))).toEqual([]);
 		expect(holidayJobs(new Date(2026, 10, 30))).toEqual([]);
+	});
+	it('replays the launch only in the first hour of the year', () => {
+		expect(isLaunchHour(new Date(2026, 11, 31, 23, 59, 59))).toBe(false);
+		expect(isLaunchHour(new Date(2027, 0, 1))).toBe(true);
+		expect(isLaunchHour(new Date(2027, 0, 1, 0, 59, 59))).toBe(true);
+		expect(isLaunchHour(new Date(2027, 0, 1, 1))).toBe(false);
+		expect(isLaunchHour(new Date(2027, 0, 2, 0, 30))).toBe(false);
+	});
+	it('drops the days left for screen readers in the final seconds', () => {
+		const html = holidayHTML(new Date(2026, 11, 31, 23, 59, 57));
+		expect(html).toContain('launch-digits');
+		expect(html).not.toContain('sr-only');
 	});
 	it('hides the ticking rows from screen readers and gives them the days as text', () => {
 		const html = holidayHTML(new Date(2026, 11, 26));
