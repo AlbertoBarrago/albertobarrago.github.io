@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://albz.it/feed.xml" rel="self" type="application/rss+xml" />
   <item>
+    <title>Crest, the joy of creating something to play</title>
+    <link>https://albz.it/articles/crest/</link>
+    <guid isPermaLink="true">https://albz.it/articles/crest/</guid>
+    <pubDate>Fri, 01 Jan 2027 00:00:00 GMT</pubDate>
+    <description>Crest started as a small experiment: building a 3D racing game directly in the browser, driven by curiosity and the joy of programming. Today there are…</description>
+  </item>
+  <item>
     <title>Benetutti, the Sardinia that invites you to slow down</title>
     <link>https://albz.it/articles/benetutti-sardegna/</link>
     <guid isPermaLink="true">https://albz.it/articles/benetutti-sardegna/</guid>
